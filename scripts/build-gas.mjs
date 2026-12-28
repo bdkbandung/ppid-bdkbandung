@@ -1,0 +1,57 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+export function escapeScriptCloseTags(source) {
+  return String(source).replace(/<\/(script)/gi, "<\\/$1");
+}
+
+export function bundleForGas(frontendDir) {
+  const htmlPath = path.join(frontendDir, "index.html");
+  const cssPath = path.join(frontendDir, "styles.css");
+  const configPath = path.join(frontendDir, "config.js");
+  const utilsPath = path.join(frontendDir, "utils.js");
+  const appPath = path.join(frontendDir, "app.js");
+
+  let html = fs.readFileSync(htmlPath, "utf8");
+  const css = fs.readFileSync(cssPath, "utf8");
+  const configJs = escapeScriptCloseTags(fs.readFileSync(configPath, "utf8"));
+  const utilsJs = escapeScriptCloseTags(fs.readFileSync(utilsPath, "utf8"));
+  const appJs = escapeScriptCloseTags(fs.readFileSync(appPath, "utf8"));
+
+  html = html.replace(
+    /<link\s+rel=["']stylesheet["']\s+href=["']\.\/styles\.css["']\s*\/?>/i,
+    () => `<style>\n${css}\n</style>`
+  );
+
+  html = html.replace(
+    /<script\s+defer\s+src=["']\.\/config\.js["']\s*><\/script>/i,
+    () => `<script>\n${configJs}\n</script>`
+  );
+  html = html.replace(
+    /<script\s+defer\s+src=["']\.\/utils\.js["']\s*><\/script>/i,
+    () => `<script>\n${utilsJs}\n</script>`
+  );
+  html = html.replace(
+    /<script\s+defer\s+src=["']\.\/app\.js["']\s*><\/script>/i,
+    () => `<script>\n${appJs}\n</script>`
+  );
+
+  return html;
+}
+
+const isCli =
+  process.argv[1] &&
+  pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
+
+if (isCli) {
+  const __dirname = path.dirname(fileURLToPath(import.meta.url));
+  const rootDir = path.resolve(__dirname, "..");
+  const frontendDir = path.join(rootDir, "frontend");
+  const outPath = path.join(rootDir, "gas", "Index.html");
+
+  const bundled = bundleForGas(frontendDir);
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  fs.writeFileSync(outPath, bundled, "utf8");
+  console.log(`Generated ${outPath} (${Buffer.byteLength(bundled, "utf8")} bytes)`);
+}

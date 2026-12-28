@@ -1,0 +1,223 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R] /Count 2 >>
+endobj
+5 0 obj
+<< /Length 9997 >>
+stream
+q 0.059 0.463 0.431 rg 42.00 796.39 511.28 3.50 re f Q
+BT /F2 8.5 Tf 0.059 0.463 0.431 rg 42.00 781.89 Td (KEMENTERIAN AGAMA RI  \225  BALAI DIKLAT KEAGAMAAN \(BDK\) BANDUNG) Tj ET
+BT /F2 15 Tf 0.059 0.090 0.165 rg 42.00 760.89 Td (Usulan Konsep Portal Website PPID Pelaksana BDK Bandung) Tj ET
+BT /F3 8.8 Tf 0.278 0.333 0.412 rg 42.00 746.39 Td (Dokumen Ringkasan Pra-Eksekusi  |  Tanggal: 28 Desember 2026  |  Status: Menunggu Arahan Pimpinan) Tj ET
+q 0.796 0.835 0.882 RG 1 w 42.00 740.89 m 553.28 740.89 l S Q
+q 0.941 0.992 0.980 rg 42.00 648.39 511.28 82.50 re f Q
+q 0.059 0.463 0.431 rg 42.00 648.39 3.50 82.50 re f Q
+BT 56.00 712.59 Td /F2 9.3 Tf 0.067 0.369 0.349 rg (Ringkasan Eksekutif: ) Tj /F1 9.3 Tf 0.118 0.161 0.231 rg (Portal PPID Pelaksana BDK Bandung dirancang untuk tayang cepat melalui Google Sites) Tj ET
+BT 56.00 699.09 Td /F1 9.3 Tf 0.118 0.161 0.231 rg (\(ditautkan dari situs resmi https://bdkbandung.kemenag.go.id/\) dengan sumber dokumen otomatis dari Google Drive) Tj ET
+BT 56.00 685.59 Td /F1 9.3 Tf 0.118 0.161 0.231 rg (dan pencatatan layanan berbasis Google Apps Script + Google Sheets. Tim pengelola cukup mengunggah file PDF) Tj ET
+BT 56.00 672.09 Td /F1 9.3 Tf 0.118 0.161 0.231 rg (sekali ke folder Drive tanpa perlu mengedit halaman web, serta kode tampilannya siap dipindahkan ke server BDK) Tj ET
+BT 56.00 658.59 Td /F1 9.3 Tf 0.118 0.161 0.231 rg (kapan saja bila diperlukan migrasi.) Tj ET
+BT /F2 11.5 Tf 0.059 0.463 0.431 rg 42.00 619.39 Td (1.) Tj ET
+BT /F2 11.5 Tf 0.059 0.090 0.165 rg 60.00 619.39 Td (Latar Belakang & Tujuan) Tj ET
+q 0.796 0.835 0.882 RG 0.7 w 42.00 613.39 m 553.28 613.39 l S Q
+BT 42.00 595.89 Td /F1 9.5 Tf 0.118 0.161 0.231 rg (Untuk mendukung pemenuhan bukti dukung \(evidence\) Pembangunan Zona Integritas \(ZI\) pada aspek Keterbukaan) Tj ET
+BT 42.00 582.09 Td /F1 9.5 Tf 0.118 0.161 0.231 rg (Informasi Publik serta menjalankan ketentuan ) Tj /F2 9.5 Tf (UU No. 14 Tahun 2008) Tj /F1 9.5 Tf ( dan ) Tj /F2 9.5 Tf (PERKI No. 1 Tahun 2021) Tj /F1 9.5 Tf (, dibutuhkan kanal) Tj ET
+BT 42.00 568.29 Td /F1 9.5 Tf 0.118 0.161 0.231 rg (khusus layanan Pejabat Pengelola Informasi dan Dokumentasi \(PPID Pelaksana BDK Bandung\) yang tertata, mudah) Tj ET
+BT 42.00 554.49 Td /F1 9.5 Tf 0.118 0.161 0.231 rg (diakses publik maupun tim penilai, serta praktis dikelola oleh tim internal.) Tj ET
+BT /F2 11.5 Tf 0.059 0.463 0.431 rg 42.00 525.19 Td (2.) Tj ET
+BT /F2 11.5 Tf 0.059 0.090 0.165 rg 60.00 525.19 Td (Arsitektur Sistem & Keunggulan Operasional) Tj ET
+q 0.796 0.835 0.882 RG 0.7 w 42.00 519.19 m 553.28 519.19 l S Q
+BT /F1 9.5 Tf 0.059 0.463 0.431 rg 44.00 501.69 Td (\225) Tj ET
+BT 58.00 501.69 Td /F2 9.5 Tf 0.118 0.161 0.231 rg (Tayang Cepat & Hemat Biaya: ) Tj /F1 9.5 Tf (Memanfaatkan 1 halaman penuh \(Full Page Embed\) di Google Sites tanpa biaya) Tj ET
+BT 58.00 487.89 Td /F1 9.5 Tf 0.118 0.161 0.231 rg (sewa server tambahan, terhubung dari website utama BDK Bandung.) Tj ET
+BT /F1 9.5 Tf 0.059 0.463 0.431 rg 44.00 469.09 Td (\225) Tj ET
+BT 58.00 469.09 Td /F2 9.5 Tf 0.118 0.161 0.231 rg (Sekali Kerja untuk Tim Pengelola: ) Tj /F1 9.5 Tf (Seluruh dokumen publik diletakkan dalam 7 folder terstruktur di Google Drive.) Tj ET
+BT 58.00 455.29 Td /F1 9.5 Tf 0.118 0.161 0.231 rg (Sistem membaca isi folder secara otomatis\227setiap file PDF baru yang diunggah ke folder Drive langsung tampil di) Tj ET
+BT 58.00 441.49 Td /F1 9.5 Tf 0.118 0.161 0.231 rg (website tanpa tim harus mengedit halaman web.) Tj ET
+BT /F1 9.5 Tf 0.059 0.463 0.431 rg 44.00 422.69 Td (\225) Tj ET
+BT 58.00 422.69 Td /F2 9.5 Tf 0.118 0.161 0.231 rg (Siap Pindah ke Server Sendiri \(Migrasi\): ) Tj /F1 9.5 Tf (Antarmuka portal dibangun menggunakan kode web standar) Tj ET
+BT 58.00 408.89 Td /F1 9.5 Tf 0.118 0.161 0.231 rg (\(HTML/CSS/JS\) yang terpisah dari mesin backend Google Apps Script. Apabila suatu saat BDK Bandung) Tj ET
+BT 58.00 395.09 Td /F1 9.5 Tf 0.118 0.161 0.231 rg (memigrasikan portal ini ke server/domain resmi sendiri, tampilannya siap dipindahkan tanpa membangun ulang dari) Tj ET
+BT 58.00 381.29 Td /F1 9.5 Tf 0.118 0.161 0.231 rg (nol.) Tj ET
+BT /F2 11.5 Tf 0.059 0.463 0.431 rg 42.00 352.99 Td (3.) Tj ET
+BT /F2 11.5 Tf 0.059 0.090 0.165 rg 60.00 352.99 Td (Struktur Konten Portal \("6 Rumah Utama"\)) Tj ET
+q 0.796 0.835 0.882 RG 0.7 w 42.00 346.99 m 553.28 346.99 l S Q
+q 0.059 0.463 0.431 rg 0.059 0.463 0.431 RG 0.6 w 42.00 316.79 28.00 22.20 re B Q
+BT 49.00 324.39 Td /F2 8.6 Tf 1.000 1.000 1.000 rg (No) Tj ET
+q 0.059 0.463 0.431 rg 0.059 0.463 0.431 RG 0.6 w 70.00 316.79 95.00 22.20 re B Q
+BT 77.00 324.39 Td /F2 8.6 Tf 1.000 1.000 1.000 rg (Menu / Rumah) Tj ET
+q 0.059 0.463 0.431 rg 0.059 0.463 0.431 RG 0.6 w 165.00 316.79 232.00 22.20 re B Q
+BT 172.00 324.39 Td /F2 8.6 Tf 1.000 1.000 1.000 rg (Isi & Fungsi Utama) Tj ET
+q 0.059 0.463 0.431 rg 0.059 0.463 0.431 RG 0.6 w 397.00 316.79 156.28 22.20 re B Q
+BT 404.00 324.39 Td /F2 8.6 Tf 1.000 1.000 1.000 rg (Sumber Data & Mekanisme) Tj ET
+q 1.000 1.000 1.000 rg 0.796 0.835 0.882 RG 0.6 w 42.00 257.99 28.00 58.80 re B Q
+BT 49.00 302.19 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (1) Tj ET
+q 1.000 1.000 1.000 rg 0.796 0.835 0.882 RG 0.6 w 70.00 257.99 95.00 58.80 re B Q
+BT 77.00 302.19 Td /F2 8.6 Tf 0.118 0.161 0.231 rg (Beranda) Tj ET
+q 1.000 1.000 1.000 rg 0.796 0.835 0.882 RG 0.6 w 165.00 257.99 232.00 58.80 re B Q
+BT 172.00 302.19 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (Identitas PPID Pelaksana BDK Bandung, pencarian) Tj ET
+BT 172.00 289.99 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (dokumen terpadu lintas folder, kartu pintasan 4 kategori) Tj ET
+BT 172.00 277.79 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (& formulir, ringkasan jam/biaya/waktu layanan, serta) Tj ET
+BT 172.00 265.59 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (tautan ke web utama BDK Bandung & PPID Kemenag.) Tj ET
+q 1.000 1.000 1.000 rg 0.796 0.835 0.882 RG 0.6 w 397.00 257.99 156.28 58.80 re B Q
+BT 404.00 302.19 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (Statis + pencarian otomatis ke) Tj ET
+BT 404.00 289.99 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (seluruh 7 folder Google Drive publik.) Tj ET
+q 0.973 0.980 0.988 rg 0.796 0.835 0.882 RG 0.6 w 42.00 211.39 28.00 46.60 re B Q
+BT 49.00 243.39 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (2) Tj ET
+q 0.973 0.980 0.988 rg 0.796 0.835 0.882 RG 0.6 w 70.00 211.39 95.00 46.60 re B Q
+BT 77.00 243.39 Td /F2 8.6 Tf 0.118 0.161 0.231 rg (Profil PPID) Tj ET
+q 0.973 0.980 0.988 rg 0.796 0.835 0.882 RG 0.6 w 165.00 211.39 232.00 46.60 re B Q
+BT 172.00 243.39 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (Gambaran umum PPID BDK Bandung, visi & misi) Tj ET
+BT 172.00 231.19 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (layanan informasi, tugas dan fungsi, serta struktur) Tj ET
+BT 172.00 218.99 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (organisasi \(Atasan PPID & PPID Pelaksana\).) Tj ET
+q 0.973 0.980 0.988 rg 0.796 0.835 0.882 RG 0.6 w 397.00 211.39 156.28 46.60 re B Q
+BT 404.00 243.39 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (Teks profil + PDF otomatis dari folder) Tj ET
+BT 404.00 231.19 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (01_Profil_dan_SK_PPID \(SK) Tj ET
+BT 404.00 218.99 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (Penetapan PPID\).) Tj ET
+q 1.000 1.000 1.000 rg 0.796 0.835 0.882 RG 0.6 w 42.00 128.19 28.00 83.20 re B Q
+BT 49.00 196.79 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (3) Tj ET
+q 1.000 1.000 1.000 rg 0.796 0.835 0.882 RG 0.6 w 70.00 128.19 95.00 83.20 re B Q
+BT 77.00 196.79 Td /F2 8.6 Tf 0.118 0.161 0.231 rg (Informasi Publik) Tj ET
+q 1.000 1.000 1.000 rg 0.796 0.835 0.882 RG 0.6 w 165.00 128.19 232.00 83.20 re B Q
+BT 172.00 196.79 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (Sub-tab: ) Tj /F2 8.6 Tf (DIP & DIK) Tj /F1 8.6 Tf (, ) Tj /F2 8.6 Tf (Berkala) Tj /F1 8.6 Tf ( \(profil, program,) Tj ET
+BT 172.00 184.59 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (DIPA/realisasi, LKJiP, SKM/SPAK\), ) Tj /F2 8.6 Tf (Serta-Merta) Tj ET
+BT 172.00 172.39 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (\(dengan pesan status resmi bila belum ada kondisi) Tj ET
+BT 172.00 160.19 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (darurat\), ) Tj /F2 8.6 Tf (Setiap Saat) Tj /F1 8.6 Tf ( \(SOP layanan, MoU, statistik) Tj ET
+BT 172.00 147.99 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (diklat\), dan ) Tj /F2 8.6 Tf (Dikecualikan) Tj /F1 8.6 Tf ( \(daftar jenis pengecualian) Tj ET
+BT 172.00 135.79 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (saja\).) Tj ET
+q 1.000 1.000 1.000 rg 0.796 0.835 0.882 RG 0.6 w 397.00 128.19 156.28 83.20 re B Q
+BT 404.00 196.79 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (PDF otomatis dari folder) Tj ET
+BT 404.00 184.59 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (02_Daftar_Informasi_DIP_DIK s.d.) Tj ET
+BT 404.00 172.39 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (05_Informasi_Setiap_Saat.) Tj ET
+q 0.973 0.980 0.988 rg 0.796 0.835 0.882 RG 0.6 w 42.00 81.59 28.00 46.60 re B Q
+BT 49.00 113.59 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (4) Tj ET
+q 0.973 0.980 0.988 rg 0.796 0.835 0.882 RG 0.6 w 70.00 81.59 95.00 46.60 re B Q
+BT 77.00 113.59 Td /F2 8.6 Tf 0.118 0.161 0.231 rg (Standar Layanan &) Tj ET
+BT 77.00 101.39 Td /F2 8.6 Tf 0.118 0.161 0.231 rg (Regulasi) Tj ET
+q 0.973 0.980 0.988 rg 0.796 0.835 0.882 RG 0.6 w 165.00 81.59 232.00 46.60 re B Q
+BT 172.00 113.59 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (Maklumat Pelayanan, alur layanan \(10+7 hari kerja;) Tj ET
+BT 172.00 101.39 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (keberatan maks. 30 hari kerja\), rincian biaya \(Gratis\),) Tj ET
+BT 172.00 89.19 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (serta dasar hukum KIP.) Tj ET
+q 0.973 0.980 0.988 rg 0.796 0.835 0.882 RG 0.6 w 397.00 81.59 156.28 46.60 re B Q
+BT 404.00 113.59 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (Alur visual + PDF otomatis dari folder) Tj ET
+BT 404.00 101.39 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (06_Standar_Layanan_dan_SOP) Tj ET
+BT 404.00 89.19 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (\(SOP Layanan & Keberatan\).) Tj ET
+q 0.796 0.835 0.882 RG 0.6 w 42 35 m 553.28 35 l S Q
+BT /F1 8 Tf 0.278 0.333 0.412 rg 42 24 Td (Usulan Pembangunan Portal PPID Pelaksana BDK Bandung  |  Dokumen Pra-Eksekusi) Tj ET
+BT /F1 8 Tf 0.278 0.333 0.412 rg 492.37 24 Td (Halaman 1 dari 2) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 6966 >>
+stream
+q 0.059 0.463 0.431 rg 0.059 0.463 0.431 RG 0.6 w 42.00 777.69 28.00 22.20 re B Q
+BT 49.00 785.29 Td /F2 8.6 Tf 1.000 1.000 1.000 rg (No) Tj ET
+q 0.059 0.463 0.431 rg 0.059 0.463 0.431 RG 0.6 w 70.00 777.69 95.00 22.20 re B Q
+BT 77.00 785.29 Td /F2 8.6 Tf 1.000 1.000 1.000 rg (Menu / Rumah) Tj ET
+q 0.059 0.463 0.431 rg 0.059 0.463 0.431 RG 0.6 w 165.00 777.69 232.00 22.20 re B Q
+BT 172.00 785.29 Td /F2 8.6 Tf 1.000 1.000 1.000 rg (Isi & Fungsi Utama) Tj ET
+q 0.059 0.463 0.431 rg 0.059 0.463 0.431 RG 0.6 w 397.00 777.69 156.28 22.20 re B Q
+BT 404.00 785.29 Td /F2 8.6 Tf 1.000 1.000 1.000 rg (Sumber Data & Mekanisme) Tj ET
+q 1.000 1.000 1.000 rg 0.796 0.835 0.882 RG 0.6 w 42.00 706.69 28.00 71.00 re B Q
+BT 49.00 763.09 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (5) Tj ET
+q 1.000 1.000 1.000 rg 0.796 0.835 0.882 RG 0.6 w 70.00 706.69 95.00 71.00 re B Q
+BT 77.00 763.09 Td /F2 8.6 Tf 0.118 0.161 0.231 rg (Permohonan &) Tj ET
+BT 77.00 750.89 Td /F2 8.6 Tf 0.118 0.161 0.231 rg (Keberatan) Tj ET
+q 1.000 1.000 1.000 rg 0.796 0.835 0.882 RG 0.6 w 165.00 706.69 232.00 71.00 re B Q
+BT 172.00 763.09 Td /F2 8.6 Tf 0.118 0.161 0.231 rg (Form Permohonan Informasi) Tj /F1 8.6 Tf ( dinamis 3 klasifikasi) Tj ET
+BT 172.00 750.89 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (pemohon sesuai PERKI No. 1/2021 \(Perorangan,) Tj ET
+BT 172.00 738.69 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (Kelompok Tak Berbadan Hukum, Badan Hukum\) beserta) Tj ET
+BT 172.00 726.49 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (unggah syarat dokumen, ) Tj /F2 8.6 Tf (Form Keberatan) Tj /F1 8.6 Tf (, dan tab ) Tj /F2 8.6 Tf (Cek) Tj ET
+BT 172.00 714.29 Td /F2 8.6 Tf 0.118 0.161 0.231 rg (Status Tiket) Tj /F1 8.6 Tf ( \(tanpa membuka data pribadi\).) Tj ET
+q 1.000 1.000 1.000 rg 0.796 0.835 0.882 RG 0.6 w 397.00 706.69 156.28 71.00 re B Q
+BT 404.00 763.09 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (Masuk otomatis ke Google Sheets &) Tj ET
+BT 404.00 750.89 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (folder lampiran internal \(private\) +) Tj ET
+BT 404.00 738.69 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (penerbitan Nomor Tiket & email) Tj ET
+BT 404.00 726.49 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (tanda terima otomatis.) Tj ET
+q 0.973 0.980 0.988 rg 0.796 0.835 0.882 RG 0.6 w 42.00 660.09 28.00 46.60 re B Q
+BT 49.00 692.09 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (6) Tj ET
+q 0.973 0.980 0.988 rg 0.796 0.835 0.882 RG 0.6 w 70.00 660.09 95.00 46.60 re B Q
+BT 77.00 692.09 Td /F2 8.6 Tf 0.118 0.161 0.231 rg (Laporan Layanan) Tj ET
+q 0.973 0.980 0.988 rg 0.796 0.835 0.882 RG 0.6 w 165.00 660.09 232.00 46.60 re B Q
+BT 172.00 692.09 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (Ringkasan statistik jumlah permohonan masuk dan) Tj ET
+BT 172.00 679.89 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (status penyelesaian, disertai arsip PDF Laporan) Tj ET
+BT 172.00 667.69 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (Layanan Informasi Publik berkala.) Tj ET
+q 0.973 0.980 0.988 rg 0.796 0.835 0.882 RG 0.6 w 397.00 660.09 156.28 46.60 re B Q
+BT 404.00 692.09 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (Rekap angka dari Sheets + PDF) Tj ET
+BT 404.00 679.89 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (otomatis dari folder) Tj ET
+BT 404.00 667.69 Td /F1 8.6 Tf 0.118 0.161 0.231 rg (07_Laporan_Layanan_PPID.) Tj ET
+BT /F2 11.5 Tf 0.059 0.463 0.431 rg 42.00 633.09 Td (4.) Tj ET
+BT /F2 11.5 Tf 0.059 0.090 0.165 rg 60.00 633.09 Td (Pemisahan Akses Data Publik vs. Rahasia) Tj ET
+q 0.796 0.835 0.882 RG 0.7 w 42.00 627.09 m 553.28 627.09 l S Q
+q 0.941 0.992 0.980 rg 0.059 0.463 0.431 RG 0.7 w 42.00 519.59 250.64 99.50 re B Q
+BT /F2 9.5 Tf 0.059 0.090 0.165 rg 52.00 601.59 Td (Jalur Publik \(Google Drive Publik\)) Tj ET
+BT /F1 8.8 Tf 0.059 0.463 0.431 rg 52.00 581.29 Td (\225) Tj ET
+BT 62.00 581.29 Td /F1 8.8 Tf 0.118 0.161 0.231 rg (Berisi 7 folder dokumen keterbukaan informasi \(hanya) Tj ET
+BT 62.00 568.79 Td /F1 8.8 Tf 0.118 0.161 0.231 rg (lihat / Viewer\).) Tj ET
+BT /F1 8.8 Tf 0.059 0.463 0.431 rg 52.00 553.29 Td (\225) Tj ET
+BT 62.00 553.29 Td /F1 8.8 Tf 0.118 0.161 0.231 rg (Izin dikunci sekali di folder induk agar semua file) Tj ET
+BT 62.00 540.79 Td /F1 8.8 Tf 0.118 0.161 0.231 rg (otomatis dapat dibuka tim penilai ZI tanpa kendala) Tj ET
+BT 62.00 528.29 Td /F1 8.8 Tf 0.118 0.161 0.231 rg (Request Access.) Tj ET
+q 1.000 0.984 0.922 rg 0.961 0.720 0.250 RG 0.7 w 302.64 519.59 250.64 99.50 re B Q
+BT /F2 9.5 Tf 0.059 0.090 0.165 rg 312.64 601.59 Td (Jalur Internal \(Drive & Sheets Private\)) Tj ET
+BT /F1 8.8 Tf 0.059 0.463 0.431 rg 312.64 581.29 Td (\225) Tj ET
+BT 322.64 581.29 Td /F1 8.8 Tf 0.118 0.161 0.231 rg (Menyimpan rekap Form Permohonan, Keberatan, dan) Tj ET
+BT 322.64 568.79 Td /F1 8.8 Tf 0.118 0.161 0.231 rg (lampiran identitas \(KTP/Surat Kuasa/Akta\).) Tj ET
+BT /F1 8.8 Tf 0.059 0.463 0.431 rg 312.64 553.29 Td (\225) Tj ET
+BT 322.64 553.29 Td /F1 8.8 Tf 0.118 0.161 0.231 rg (Hanya dapat dibuka akun tim pengelola PPID BDK) Tj ET
+BT 322.64 540.79 Td /F1 8.8 Tf 0.118 0.161 0.231 rg (Bandung sehingga privasi pemohon tetap aman.) Tj ET
+BT /F2 11.5 Tf 0.059 0.463 0.431 rg 42.00 492.59 Td (5.) Tj ET
+BT /F2 11.5 Tf 0.059 0.090 0.165 rg 60.00 492.59 Td (Dukungan yang Dibutuhkan Sebelum Eksekusi) Tj ET
+q 0.796 0.835 0.882 RG 0.7 w 42.00 486.59 m 553.28 486.59 l S Q
+BT /F2 9.5 Tf 0.059 0.463 0.431 rg 44.00 469.09 Td (1.) Tj ET
+BT 58.00 469.09 Td /F2 9.5 Tf 0.118 0.161 0.231 rg (Penentuan Akun Google Resmi: ) Tj /F1 9.5 Tf (Penetapan akun Google pemilik \(owner\) Google Sites, Google Drive, dan Apps) Tj ET
+BT 58.00 455.29 Td /F1 9.5 Tf 0.118 0.161 0.231 rg (Script, termasuk uji singkat izin akses publik Web App apabila memakai akun Google Workspace instansi.) Tj ET
+BT /F2 9.5 Tf 0.059 0.463 0.431 rg 44.00 436.49 Td (2.) Tj ET
+BT 58.00 436.49 Td /F2 9.5 Tf 0.118 0.161 0.231 rg (Kelengkapan Dokumen Awal: ) Tj /F1 9.5 Tf (Penyiapan berkas PDF awal dari unit terkait \(SK PPID, SK DIP/DIK, Maklumat) Tj ET
+BT 58.00 422.69 Td /F1 9.5 Tf 0.118 0.161 0.231 rg (Pelayanan, SOP Layanan & Keberatan, ringkasan DIPA/LKJiP/SKM, serta Laporan Layanan bila tersedia\).) Tj ET
+BT /F2 9.5 Tf 0.059 0.463 0.431 rg 44.00 403.89 Td (3.) Tj ET
+BT 58.00 403.89 Td /F2 9.5 Tf 0.118 0.161 0.231 rg (Data Operasional Resmi: ) Tj /F1 9.5 Tf (Konfirmasi alamat meja layanan PPID, jam pelayanan, email resmi PPID, nomor) Tj ET
+BT 58.00 390.09 Td /F1 9.5 Tf 0.118 0.161 0.231 rg (WhatsApp/telepon layanan, serta susunan nama dan jabatan Atasan PPID & PPID Pelaksana.) Tj ET
+BT /F2 9.5 Tf 0.059 0.463 0.431 rg 44.00 371.29 Td (4.) Tj ET
+BT 58.00 371.29 Td /F2 9.5 Tf 0.118 0.161 0.231 rg (Integrasi dengan Website Utama: ) Tj /F1 9.5 Tf (Koordinasi penautan menu PPID pada situs resmi) Tj ET
+BT 58.00 357.49 Td /F1 9.5 Tf 0.118 0.161 0.231 rg (https://bdkbandung.kemenag.go.id/ menuju portal yang telah dibangun.) Tj ET
+q 0.796 0.835 0.882 RG 0.6 w 42 35 m 553.28 35 l S Q
+BT /F1 8 Tf 0.278 0.333 0.412 rg 42 24 Td (Usulan Pembangunan Portal PPID Pelaksana BDK Bandung  |  Dokumen Pra-Eksekusi) Tj ET
+BT /F1 8 Tf 0.278 0.333 0.412 rg 492.37 24 Td (Halaman 2 dari 2) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Type /Catalog /Pages 4 0 R >>
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000009 00000 n 
+0000000106 00000 n 
+0000000208 00000 n 
+0000000313 00000 n 
+0000000376 00000 n 
+0000010425 00000 n 
+0000010577 00000 n 
+0000017595 00000 n 
+0000017747 00000 n 
+trailer
+<< /Size 10 /Root 9 0 R >>
+startxref
+17796
+%%EOF

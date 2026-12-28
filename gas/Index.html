@@ -1,0 +1,2808 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PPID Pelaksana BDK Bandung | Layanan Keterbukaan Informasi Publik</title>
+  <meta name="description" content="Portal resmi Pejabat Pengelola Informasi dan Dokumentasi (PPID) Pelaksana Balai Diklat Keagamaan Bandung, Kementerian Agama RI.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PPID Pelaksana BDK Bandung | Keterbukaan Informasi Publik">
+  <meta property="og:description" content="Layanan Informasi Publik, Daftar Informasi Publik (DIP), Permohonan Informasi, Keberatan, dan Laporan PPID Balai Diklat Keagamaan Bandung.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230D5C56'%3E%3Cpath d='M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.06 13.54L7.4 12l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41-5.64 5.66z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Lexend:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+:root {
+  --color-primary: #0D5C56;
+  --color-primary-hover: #0A4641;
+  --color-primary-soft: #F0FDFA;
+  --color-primary-border: #99F6E4;
+  --color-accent: #B45309;
+  --color-accent-soft: #FEF3C7;
+  --color-accent-text: #78350F;
+  --color-bg: #F8FAFC;
+  --color-surface: #FFFFFF;
+  --color-surface-alt: #F1F5F9;
+  --color-text: #0F172A;
+  --color-text-secondary: #334155;
+  --color-text-muted: #475569;
+  --color-border: #CBD5E1;
+  --color-border-light: #E2E8F0;
+  --color-danger: #B91C1C;
+  --color-danger-bg: #FEF2F2;
+  --color-danger-border: #FECACA;
+  --color-success: #047857;
+  --color-success-bg: #ECFDF5;
+  --color-focus: #0369A1;
+
+  --font-heading: "Lexend", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-body: "Source Sans 3", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --max-width: 1120px;
+  --transition-fast: 150ms ease;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg {
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+a {
+  color: var(--color-primary);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--color-primary-hover);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -64px;
+  z-index: 100;
+  background: var(--color-primary);
+  color: #FFFFFF;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* Top Utility Bar */
+.top-utility {
+  background: #0F172A;
+  color: #E2E8F0;
+  font-size: 0.875rem;
+}
+
+.top-utility__inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.top-utility__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.top-utility a {
+  color: #F8FAFC;
+  text-decoration: underline;
+}
+
+/* Sticky Header & Main Navigation */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.site-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--color-text);
+  min-height: 44px;
+}
+
+.brand__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.brand__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.brand__title {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.brand__subtitle {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.nav-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.main-nav {
+  width: 100%;
+  display: none;
+  border-top: 1px solid var(--color-border-light);
+  padding-top: 8px;
+}
+
+.main-nav.is-open {
+  display: block;
+}
+
+.main-nav__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.nav-link:hover {
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+}
+
+.nav-link.is-active {
+  background: var(--color-primary);
+  color: #FFFFFF;
+}
+
+/* Main Content */
+.site-main {
+  flex: 1 0 auto;
+  padding: 24px 0 40px 0;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-heading);
+  color: var(--color-text);
+  margin-top: 0;
+  line-height: 1.25;
+}
+
+h1 {
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+}
+
+h2 {
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+}
+
+h3 {
+  font-size: 1.125rem;
+}
+
+.prose-measure {
+  max-width: 68ch;
+}
+
+.stack-sm > * + * {
+  margin-top: 8px;
+}
+
+.stack-md > * + * {
+  margin-top: 16px;
+}
+
+.stack-lg > * + * {
+  margin-top: 24px;
+}
+
+/* Cards & Banners */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+}
+
+.card--soft {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary-border);
+}
+
+.card--warning {
+  background: var(--color-accent-soft);
+  border-color: #FCD34D;
+  color: var(--color-accent-text);
+}
+
+.hero {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--color-primary);
+  border-radius: var(--radius-lg);
+  padding: 24px 20px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  margin-bottom: 8px;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 0.98rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.btn--primary {
+  background: var(--color-primary);
+  color: #FFFFFF;
+}
+
+.btn--primary:hover {
+  background: var(--color-primary-hover);
+  color: #FFFFFF;
+}
+
+.btn--secondary {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.btn--secondary:hover {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-hover);
+}
+
+.btn--sm {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 0.92rem;
+}
+
+.btn[disabled] {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Grids */
+.grid-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.grid-4 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.shortcut-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  text-decoration: none;
+  color: var(--color-text);
+  min-width: 0;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.shortcut-card:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+}
+
+.shortcut-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Badges & Pills */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badge--neutral {
+  background: var(--color-surface-alt);
+  color: var(--color-text-secondary);
+}
+
+.badge--teal {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary-border);
+}
+
+.badge--amber {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.badge--success {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.badge--danger {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Search Bar & Document Rows */
+.search-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.search-bar__input-wrap {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.doc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.doc-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  min-width: 0;
+}
+
+.doc-item__info {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.doc-item__name {
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0 0 4px 0;
+  overflow-wrap: anywhere;
+}
+
+.doc-item__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.doc-item__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Tabs */
+.tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 2px solid var(--color-border-light);
+  padding-bottom: 10px;
+}
+
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tab-btn[aria-selected="true"] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #FFFFFF;
+}
+
+/* Empty & Alert States */
+.notice-box {
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  padding: 14px 16px;
+}
+
+.notice-box--info {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary-border);
+  border-left-color: var(--color-primary);
+}
+
+.notice-box--warning {
+  background: var(--color-accent-soft);
+  border-color: #FCD34D;
+  border-left-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.notice-box--error {
+  background: var(--color-danger-bg);
+  border-color: var(--color-danger-border);
+  border-left-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.notice-box--success {
+  background: var(--color-success-bg);
+  border-color: #A7F3D0;
+  border-left-color: var(--color-success);
+  color: #065F46;
+}
+
+.maklumat-quote {
+  margin: 0;
+  padding: 18px 20px;
+  background: var(--color-primary-soft);
+  border-left: 5px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* Stepper */
+.steps-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.step-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+
+.step-card__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 0.875rem;
+  margin-bottom: 8px;
+}
+
+/* Forms */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field__label {
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.field__req {
+  color: var(--color-danger);
+}
+
+.field__hint {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.field__error {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-danger);
+  margin: 0;
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+}
+
+.textarea {
+  min-height: 104px;
+  resize: vertical;
+}
+
+.input.is-invalid,
+.select.is-invalid,
+.textarea.is-invalid {
+  border-color: var(--color-danger);
+}
+
+.category-group {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.category-group__legend {
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.category-options {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.category-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.category-option.is-selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.category-option input {
+  margin-top: 4px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.honeypot-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* Stats KPI */
+.kpi-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+}
+
+.kpi-card__value {
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-card__label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+/* Skeleton Loader */
+.skeleton-line {
+  height: 16px;
+  border-radius: 4px;
+  background: var(--color-surface-alt);
+  margin-bottom: 10px;
+  animation: pulseFade 1.4s ease-in-out infinite;
+}
+
+.skeleton-line--lg { width: 65%; height: 24px; }
+.skeleton-line--md { width: 90%; }
+.skeleton-line--sm { width: 45%; margin-bottom: 0; }
+
+@keyframes pulseFade {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .skeleton-line {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Footer */
+.site-footer {
+  background: #0F172A;
+  color: #E2E8F0;
+  padding: 24px 0;
+  margin-top: auto;
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.site-footer__brand p {
+  margin: 4px 0 0 0;
+  color: #CBD5E1;
+  font-size: 0.92rem;
+}
+
+.site-footer__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+
+.site-footer a {
+  color: #99F6E4;
+}
+
+/* Tablet & Desktop Breakpoints */
+@media (min-width: 768px) {
+  .container {
+    padding: 0 24px;
+  }
+  .grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid-4,
+  .steps-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .form-grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .category-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .nav-toggle {
+    display: none;
+  }
+  .main-nav {
+    display: block;
+    width: auto;
+    border-top: 0;
+    padding-top: 0;
+  }
+  .main-nav__list {
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+  }
+  .nav-link {
+    width: auto;
+    padding: 8px 12px;
+    font-size: 0.95rem;
+  }
+  .grid-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .grid-4,
+  .steps-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+</style>
+</head>
+<body>
+  <a id="skip-link" class="skip-link" href="#main-content">Langsung ke konten utama</a>
+
+  <div class="top-utility" role="region" aria-label="Tautan resmi instansi">
+    <div class="container top-utility__inner">
+      <span class="top-utility__label">Kementerian Agama RI &bull; Balai Diklat Keagamaan Bandung</span>
+      <div class="top-utility__links">
+        <a href="https://bdkbandung.kemenag.go.id/" target="_blank" rel="noopener noreferrer">Situs Utama BDK Bandung</a>
+        <span aria-hidden="true">|</span>
+        <a href="https://ppid.kemenag.go.id/" target="_blank" rel="noopener noreferrer">PPID Utama Kemenag</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="#beranda" aria-label="Beranda PPID Pelaksana BDK Bandung">
+        <span class="brand__mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <strong class="brand__title">PPID Pelaksana</strong>
+          <span class="brand__subtitle">BDK Bandung</span>
+        </span>
+      </a>
+
+      <button
+        id="nav-toggle"
+        class="nav-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="main-nav"
+        aria-label="Buka atau tutup menu navigasi"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+        <span>Menu</span>
+      </button>
+
+      <nav id="main-nav" class="main-nav" aria-label="Navigasi utama">
+        <ul class="main-nav__list">
+          <li><a class="nav-link" href="#beranda" data-page="beranda">Beranda</a></li>
+          <li><a class="nav-link" href="#profil" data-page="profil">Profil PPID</a></li>
+          <li><a class="nav-link" href="#informasi" data-page="informasi">Informasi Publik</a></li>
+          <li><a class="nav-link" href="#standar-layanan" data-page="standar-layanan">Standar Layanan</a></li>
+          <li><a class="nav-link" href="#permohonan" data-page="permohonan">Permohonan &amp; Keberatan</a></li>
+          <li><a class="nav-link" href="#laporan" data-page="laporan">Laporan</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="site-main" tabindex="-1">
+    <div class="container">
+      <div id="live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+      <div id="app">
+        <section class="card skeleton-panel" aria-label="Memuat portal PPID">
+          <div class="skeleton-line skeleton-line--lg"></div>
+          <div class="skeleton-line skeleton-line--md"></div>
+          <div class="skeleton-line skeleton-line--sm"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div class="site-footer__brand">
+        <strong>PPID Pelaksana Balai Diklat Keagamaan (BDK) Bandung</strong>
+        <p id="footer-tagline">Layanan Informasi Publik yang Transparan, Akuntabel, dan Responsif</p>
+      </div>
+      <div class="site-footer__meta">
+        <a href="https://bdkbandung.kemenag.go.id/" target="_blank" rel="noopener noreferrer">Website Resmi BDK Bandung</a>
+        <a href="https://ppid.kemenag.go.id/" target="_blank" rel="noopener noreferrer">Portal PPID Kemenag RI</a>
+        <a href="#permohonan/status">Cek Status Tiket</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+(function (root) {
+  "use strict";
+
+  var PPID_CONFIG = {
+    // Ganti dengan URL Deployment Web App Apps Script (/exec) setelah deploy pertama selesai.
+    API_BASE_URL: "",
+    ADMIN_EMAIL_PLACEHOLDER: "bdkbdg82@gmail.com",
+
+    INSTITUTION: {
+      ministry: "Kementerian Agama Republik Indonesia",
+      unitName: "Balai Diklat Keagamaan (BDK) Bandung",
+      ppidTitle: "PPID Pelaksana BDK Bandung",
+      tagline: "Layanan Informasi Publik yang Transparan, Akuntabel, dan Responsif",
+      workCulture: "JUARA (Jujur, Unggul, Akuntabel, Responsif, Amanah)"
+    },
+
+    LINKS: {
+      mainSite: "https://bdkbandung.kemenag.go.id/",
+      ppidKemenag: "https://ppid.kemenag.go.id/",
+      kemenagPortal: "https://kemenag.go.id/"
+    },
+
+    SERVICE_INFO: {
+      address: "[Isi alamat resmi Meja Layanan PPID BDK Bandung]",
+      serviceHours: "Senin - Kamis: 08.00 - 16.00 WIB | Jumat: 08.00 - 16.30 WIB [Sesuaikan]",
+      email: "bdkbdg82@gmail.com",
+      whatsapp: "[Isi nomor WhatsApp/telepon resmi PPID BDK Bandung]",
+      cost: "Gratis (Tidak dipungut biaya; biaya penggandaan/pengiriman hardcopy ditanggung pemohon sesuai ketentuan)",
+      responseSla: "Maksimal 10 hari kerja (dapat diperpanjang 1 x 7 hari kerja)",
+      objectionSla: "Pengajuan maksimal 30 hari kerja; tanggapan Atasan PPID maksimal 30 hari kerja"
+    },
+
+    MAKLUMAT:
+      "Dengan ini, Pejabat Pengelola Informasi dan Dokumentasi (PPID) Pelaksana Balai Diklat Keagamaan (BDK) Bandung menyatakan sanggup menyelenggarakan pelayanan informasi publik sesuai standar layanan yang telah ditetapkan, memberikan informasi secara cepat, tepat, dan sederhana sesuai ketentuan peraturan perundang-undangan, serta siap menerima sanksi apabila tidak menepati janji pelayanan ini.",
+
+    OFFICIALS: [
+      {
+        role: "Atasan PPID Pelaksana",
+        position: "Kepala Balai Diklat Keagamaan Bandung",
+        name: "[Isi Nama Kepala BDK Bandung]"
+      },
+      {
+        role: "PPID Pelaksana",
+        position: "Pejabat Pengelola Informasi dan Dokumentasi BDK Bandung",
+        name: "[Isi Nama Pejabat PPID Pelaksana]"
+      },
+      {
+        role: "Bidang Pelayanan & Dokumentasi Informasi",
+        position: "Petugas Meja Layanan / Pengelola Arsip & Pengaduan",
+        name: "[Isi Nama Koordinator / Petugas Layanan]"
+      }
+    ],
+
+    FOLDERS: [
+      {
+        key: "profil",
+        code: "01",
+        title: "Profil & SK PPID",
+        shortTitle: "Profil & SK",
+        description: "SK Penetapan PPID Pelaksana, struktur pengelola informasi, dan dokumen profil kelembagaan PPID BDK Bandung.",
+        emptyMessage: "Dokumen SK dan profil PPID sedang disiapkan oleh tim pengelola."
+      },
+      {
+        key: "dip",
+        code: "02",
+        title: "Daftar Informasi Publik (DIP & DIK)",
+        shortTitle: "DIP & DIK",
+        description: "SK Penetapan Daftar Informasi Publik (DIP) serta Daftar Informasi yang Dikecualikan (DIK) di lingkungan BDK Bandung.",
+        emptyMessage: "Dokumen Daftar Informasi Publik (DIP/DIK) sedang diperbarui oleh tim pengelola."
+      },
+      {
+        key: "berkala",
+        code: "03",
+        title: "Informasi Berkala",
+        shortTitle: "Berkala",
+        description: "Informasi yang wajib disediakan dan diumumkan secara rutin: profil satker, rencana/program kerja, ringkasan DIPA/realisasi anggaran, LKJiP/LAKIP, dan hasil survei SKM/SPAK.",
+        emptyMessage: "Dokumen informasi berkala sedang diunggah oleh tim pengelola."
+      },
+      {
+        key: "sertaMerta",
+        code: "04",
+        title: "Informasi Serta-Merta",
+        shortTitle: "Serta-Merta",
+        description: "Informasi darurat atau mendesak yang dapat mengancam hajat hidup orang banyak dan ketertiban umum di lingkungan layanan kediklatan.",
+        emptyMessage: "Saat ini belum terdapat pengumuman informasi serta-merta yang perlu disampaikan."
+      },
+      {
+        key: "setiapSaat",
+        code: "05",
+        title: "Informasi Setiap Saat",
+        shortTitle: "Setiap Saat",
+        description: "Informasi yang wajib tersedia setiap saat: SOP layanan satker, data statistik kediklatan, perjanjian kerja sama/MoU, serta regulasi internal.",
+        emptyMessage: "Dokumen informasi setiap saat sedang dilengkapi oleh tim pengelola."
+      },
+      {
+        key: "standar",
+        code: "06",
+        title: "Standar Layanan & Regulasi",
+        shortTitle: "Standar & SOP",
+        description: "Maklumat Pelayanan Informasi Publik, SOP Pelayanan Informasi, SOP Penanganan Keberatan, serta regulasi keterbukaan informasi.",
+        emptyMessage: "Dokumen SOP dan standar layanan sedang disiapkan oleh tim pengelola."
+      },
+      {
+        key: "laporan",
+        code: "07",
+        title: "Laporan Layanan PPID",
+        shortTitle: "Laporan",
+        description: "Rekapitulasi laporan pelaksanaan layanan informasi publik BDK Bandung secara berkala (bulanan, triwulanan, atau tahunan).",
+        emptyMessage: "Dokumen laporan layanan PPID belum tersedia atau sedang disusun untuk periode berjalan."
+      }
+    ],
+
+    LIMITS: {
+      maxFileSizeBytes: 2 * 1024 * 1024,
+      maxFileSizeLabel: "2 MB",
+      allowedMimeTypes: ["application/pdf", "image/jpeg", "image/png"],
+      allowedExtensions: [".pdf", ".jpg", ".jpeg", ".png"]
+    },
+
+    PERKI_CATEGORIES: {
+      perorangan: {
+        label: "Perorangan",
+        description: "Warga negara / individu yang mengajukan permohonan informasi atas nama pribadi.",
+        orgFieldLabel: "",
+        requiresOrgName: false,
+        fileSlots: [
+          {
+            slot: "ktp",
+            label: "Salinan KTP / Identitas Diri (KTP/SIM/Paspor/KTM)",
+            required: true,
+            hint: "Format PDF, JPG, atau PNG. Maksimal 2 MB."
+          }
+        ]
+      },
+      kelompok: {
+        label: "Kelompok Orang (Tak Berbadan Hukum)",
+        description: "Kelompok masyarakat, komunitas, atau organisasi yang belum berbadan hukum.",
+        orgFieldLabel: "Nama Kelompok / Komunitas",
+        requiresOrgName: true,
+        fileSlots: [
+          {
+            slot: "surat_kuasa",
+            label: "Surat Kuasa Khusus dari Kelompok",
+            required: true,
+            hint: "Format PDF, JPG, atau PNG. Maksimal 2 MB."
+          },
+          {
+            slot: "ktp_penerima_kuasa",
+            label: "Salinan KTP Penerima Kuasa (Perwakilan)",
+            required: true,
+            hint: "Format PDF, JPG, atau PNG. Maksimal 2 MB."
+          },
+          {
+            slot: "ktp_pemberi_kuasa",
+            label: "Salinan KTP Pemberi Kuasa (Gabungkan 1 file jika lebih dari 1 orang)",
+            required: true,
+            hint: "Format PDF, JPG, atau PNG. Maksimal 2 MB."
+          }
+        ]
+      },
+      badan_hukum: {
+        label: "Badan Hukum",
+        description: "Yayasan, perusahaan, lembaga pendidikan, atau organisasi resmi berbadan hukum.",
+        orgFieldLabel: "Nama Badan Hukum / Instansi",
+        requiresOrgName: true,
+        fileSlots: [
+          {
+            slot: "akta_kemenkumham",
+            label: "Salinan Akta Pendirian & Pengesahan Kemenkumham",
+            required: true,
+            hint: "Format PDF, JPG, atau PNG. Maksimal 2 MB."
+          },
+          {
+            slot: "ktp_pengurus",
+            label: "Salinan KTP Pengurus / Penanggung Jawab",
+            required: true,
+            hint: "Format PDF, JPG, atau PNG. Maksimal 2 MB."
+          },
+          {
+            slot: "surat_kuasa",
+            label: "Surat Kuasa (Opsional, wajib bila dikuasakan ke pihak lain)",
+            required: false,
+            hint: "Format PDF, JPG, atau PNG. Maksimal 2 MB."
+          }
+        ]
+      }
+    },
+
+    CARA_MEMPEROLEH_OPTIONS: [
+      "Melihat / Membaca / Mendengarkan / Mencatat",
+      "Mendapatkan Salinan Informasi (Softcopy / Hardcopy)"
+    ],
+
+    CARA_SALINAN_OPTIONS: [
+      "Email / Unduhan Digital (Softcopy)",
+      "Mengambil Langsung di Meja Layanan PPID BDK Bandung",
+      "Pengiriman POS / Kurir (Biaya ditanggung pemohon)"
+    ],
+
+    KEBERATAN_REASONS: [
+      "Penolakan atas permohonan informasi berdasarkan alasan pengecualian (Pasal 17 UU KIP)",
+      "Tidak disediakannya informasi berkala sebagaimana wajib diumumkan",
+      "Tidak ditanggapinya permohonan informasi dalam jangka waktu yang ditentukan",
+      "Permohonan informasi ditanggapi tidak sebagaimana yang diminta",
+      "Tidak dipenuhinya permohonan informasi",
+      "Pengenaan biaya yang tidak wajar",
+      "Penyampaian informasi yang melebihi jangka waktu yang diatur dalam UU KIP"
+    ]
+  };
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = PPID_CONFIG;
+  }
+  root.PPID_CONFIG = PPID_CONFIG;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+</script>
+  <script>
+(function (root) {
+  "use strict";
+
+  var MONTHS_ID = [
+    "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+    "Jul", "Agu", "Sep", "Okt", "Nov", "Des"
+  ];
+
+  function escapeHtml(value) {
+    if (value === null || value === undefined) return "";
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function formatFileSize(bytes) {
+    var num = Number(bytes);
+    if (!Number.isFinite(num) || num <= 0) return "0 B";
+    if (num < 1024) return Math.round(num) + " B";
+    if (num < 1024 * 1024) return (num / 1024).toFixed(1).replace(/\.0$/, "") + " KB";
+    return (num / (1024 * 1024)).toFixed(2).replace(/\.00$/, "") + " MB";
+  }
+
+  function formatDateId(dateInput) {
+    if (!dateInput) return "-";
+    var d = new Date(dateInput);
+    if (Number.isNaN(d.getTime())) return String(dateInput);
+    var day = String(d.getDate()).padStart(2, "0");
+    var month = MONTHS_ID[d.getMonth()] || "";
+    var year = d.getFullYear();
+    return day + " " + month + " " + year;
+  }
+
+  function normalizeInfoTab(raw) {
+    var key = String(raw || "").trim().toLowerCase();
+    var map = {
+      "dip": "dip",
+      "berkala": "berkala",
+      "serta-merta": "sertaMerta",
+      "sertamerta": "sertaMerta",
+      "setiap-saat": "setiapSaat",
+      "setiapsaat": "setiapSaat",
+      "dikecualikan": "dikecualikan"
+    };
+    return map[key] || "dip";
+  }
+
+  function normalizePermohonanTab(raw) {
+    var key = String(raw || "").trim().toLowerCase();
+    var map = {
+      "permohonan": "permohonan",
+      "keberatan": "keberatan",
+      "status": "status"
+    };
+    return map[key] || "permohonan";
+  }
+
+  function parseHashRoute(hash) {
+    var cleaned = String(hash || "").replace(/^#\/?/, "").trim();
+    if (!cleaned) return { page: "beranda", tab: null };
+
+    var parts = cleaned.split("/");
+    var page = parts[0].toLowerCase();
+    var sub = parts[1] || "";
+
+    if (page === "beranda" || page === "profil" || page === "standar-layanan" || page === "laporan") {
+      return { page: page, tab: null };
+    }
+    if (page === "informasi") {
+      return { page: "informasi", tab: normalizeInfoTab(sub) };
+    }
+    if (page === "permohonan") {
+      return { page: "permohonan", tab: normalizePermohonanTab(sub) };
+    }
+    return { page: "beranda", tab: null };
+  }
+
+  function filterDocuments(foldersObj, query, folderKey) {
+    var src = foldersObj || {};
+    var q = String(query || "").trim().toLowerCase();
+    var keys = folderKey ? [folderKey] : Object.keys(src);
+    var results = [];
+
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      var list = Array.isArray(src[k]) ? src[k] : [];
+      for (var j = 0; j < list.length; j++) {
+        var doc = list[j];
+        var name = String((doc && doc.name) || "");
+        if (!q || name.toLowerCase().indexOf(q) !== -1) {
+          results.push(Object.assign({}, doc, { folderKey: k }));
+        }
+      }
+    }
+
+    results.sort(function (a, b) {
+      var ta = a && a.updatedAt ? new Date(a.updatedAt).getTime() : 0;
+      var tb = b && b.updatedAt ? new Date(b.updatedAt).getTime() : 0;
+      if (Number.isNaN(ta)) ta = 0;
+      if (Number.isNaN(tb)) tb = 0;
+      return tb - ta;
+    });
+
+    return results;
+  }
+
+  function isTicketFormatValid(ticketNumber) {
+    return /^(PPID|KEB)-\d{4}-\d{4,6}$/i.test(String(ticketNumber || "").trim());
+  }
+
+  function isEmailValid(email) {
+    return /^[^\s@,;<>]+@[^\s@,;<>]+\.[A-Za-z]{2,}$/.test(String(email || "").trim());
+  }
+
+  function isPhoneValid(phone) {
+    var digits = String(phone || "").replace(/[^\d+]/g, "");
+    return digits.length >= 8 && digits.length <= 16;
+  }
+
+  function validateFileObject(fileObj, limits) {
+    if (!fileObj) return "Berkas belum dipilih.";
+    var maxBytes = (limits && limits.maxFileSizeBytes) || 2 * 1024 * 1024;
+    var maxLabel = (limits && limits.maxFileSizeLabel) || "2 MB";
+    var allowedMimes = (limits && limits.allowedMimeTypes) || ["application/pdf", "image/jpeg", "image/png"];
+    var allowedExts = (limits && limits.allowedExtensions) || [".pdf", ".jpg", ".jpeg", ".png"];
+
+    var size = Number(fileObj.size || 0);
+    if (size <= 0) return "Berkas kosong atau tidak terbaca.";
+    if (size > maxBytes) return "Ukuran berkas melebihi batas maksimal " + maxLabel + ".";
+
+    var mime = String(fileObj.type || "").toLowerCase();
+    var name = String(fileObj.name || "").toLowerCase();
+    var extOk = allowedExts.some(function (ext) { return name.endsWith(ext); });
+    var effectiveMime = mime === "application/octet-stream" ? "" : mime;
+    var mimeOk = effectiveMime ? allowedMimes.indexOf(effectiveMime) !== -1 : extOk;
+
+    if (!mimeOk || (name && !extOk)) {
+      return "Format berkas harus PDF, JPG, atau PNG.";
+    }
+    return "";
+  }
+
+  function requireTextField(fields, key, label, errors, minLen) {
+    var val = String((fields && fields[key]) || "").trim();
+    if (!val) {
+      errors[key] = label + " wajib diisi.";
+      return;
+    }
+    if (minLen && val.length < minLen) {
+      errors[key] = label + " minimal " + minLen + " karakter.";
+    }
+  }
+
+  function validatePermohonanForm(fields, filesBySlot, config) {
+    var f = fields || {};
+    var files = filesBySlot || {};
+    var cfg = config || root.PPID_CONFIG || {};
+    var errors = {};
+
+    if (String(f.website_url || "").trim() !== "") {
+      errors._form = "Pengiriman tidak valid terdeteksi sebagai spam.";
+    }
+
+    var catKey = String(f.kategori_pemohon || "");
+    var cat = cfg.PERKI_CATEGORIES && cfg.PERKI_CATEGORIES[catKey];
+    if (!cat) {
+      errors.kategori_pemohon = "Kategori pemohon wajib dipilih.";
+    } else {
+      if (cat.requiresOrgName) {
+        requireTextField(f, "nama_organisasi", cat.orgFieldLabel || "Nama organisasi", errors, 2);
+      }
+      var slots = cat.fileSlots || [];
+      for (var i = 0; i < slots.length; i++) {
+        var slot = slots[i];
+        var fileObj = files[slot.slot];
+        if (slot.required && !fileObj) {
+          errors["file_" + slot.slot] = slot.label + " wajib diunggah.";
+        } else if (fileObj) {
+          var fileErr = validateFileObject(fileObj, cfg.LIMITS);
+          if (fileErr) errors["file_" + slot.slot] = fileErr;
+        }
+      }
+    }
+
+    requireTextField(f, "nama_lengkap", "Nama lengkap", errors, 2);
+    requireTextField(f, "pekerjaan", "Pekerjaan / instansi", errors, 2);
+    requireTextField(f, "no_identitas", "Nomor identitas", errors, 5);
+    requireTextField(f, "alamat", "Alamat lengkap", errors, 8);
+
+    var email = String(f.email || "").trim();
+    if (!email) errors.email = "Alamat email wajib diisi.";
+    else if (!isEmailValid(email)) errors.email = "Format alamat email tidak valid.";
+
+    var phone = String(f.no_hp || "").trim();
+    if (!phone) errors.no_hp = "Nomor HP/WhatsApp wajib diisi.";
+    else if (!isPhoneValid(phone)) errors.no_hp = "Nomor HP/WhatsApp minimal 8 digit angka.";
+
+    requireTextField(f, "rincian_informasi", "Rincian informasi yang dibutuhkan", errors, 10);
+    requireTextField(f, "tujuan_penggunaan", "Tujuan penggunaan informasi", errors, 5);
+    requireTextField(f, "cara_memperoleh", "Cara memperoleh informasi", errors);
+    requireTextField(f, "cara_salinan", "Cara mendapatkan salinan", errors);
+
+    return { valid: Object.keys(errors).length === 0, errors: errors };
+  }
+
+  function validateKeberatanForm(fields, fileObj, config) {
+    var f = fields || {};
+    var cfg = config || root.PPID_CONFIG || {};
+    var errors = {};
+
+    if (String(f.website_url || "").trim() !== "") {
+      errors._form = "Pengiriman tidak valid terdeteksi sebagai spam.";
+    }
+
+    var refTicket = String(f.nomor_tiket_permohonan || "").trim();
+    if (refTicket && !isTicketFormatValid(refTicket)) {
+      errors.nomor_tiket_permohonan = "Format nomor tiket harus seperti PPID-2026-0001.";
+    }
+
+    requireTextField(f, "nama_pemohon", "Nama pemohon / kuasa", errors, 2);
+
+    var email = String(f.email || "").trim();
+    if (!email) errors.email = "Alamat email wajib diisi.";
+    else if (!isEmailValid(email)) errors.email = "Format alamat email tidak valid.";
+
+    var phone = String(f.no_hp || "").trim();
+    if (!phone) errors.no_hp = "Nomor HP/WhatsApp wajib diisi.";
+    else if (!isPhoneValid(phone)) errors.no_hp = "Nomor HP/WhatsApp minimal 8 digit angka.";
+
+    requireTextField(f, "alasan_keberatan", "Alasan pengajuan keberatan", errors);
+    requireTextField(f, "uraian_keberatan", "Uraian kasus posisi keberatan", errors, 10);
+
+    if (fileObj) {
+      var fileErr = validateFileObject(fileObj, cfg.LIMITS);
+      if (fileErr) errors.file_lampiran = fileErr;
+    }
+
+    return { valid: Object.keys(errors).length === 0, errors: errors };
+  }
+
+  var api = {
+    escapeHtml: escapeHtml,
+    formatFileSize: formatFileSize,
+    formatDateId: formatDateId,
+    parseHashRoute: parseHashRoute,
+    filterDocuments: filterDocuments,
+    isTicketFormatValid: isTicketFormatValid,
+    validateFileObject: validateFileObject,
+    validatePermohonanForm: validatePermohonanForm,
+    validateKeberatanForm: validateKeberatanForm
+  };
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = api;
+  }
+  root.PPIDUtils = api;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+</script>
+  <script>
+(function (root) {
+  "use strict";
+
+  function getConfig() {
+    return root.PPID_CONFIG || {};
+  }
+
+  function getUtils() {
+    return root.PPIDUtils || {};
+  }
+
+  function safeUrl(url) {
+    var s = String(url || "").trim();
+    if (/^https?:\/\//i.test(s)) return s;
+    return "#";
+  }
+
+  function iconSvg(name) {
+    var icons = {
+      doc: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
+      eye: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+      download: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+      search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+      check: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
+      alert: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+      refresh: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>',
+      external: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>'
+    };
+    return icons[name] || "";
+  }
+
+  function folderTitleMap(config) {
+    var map = {};
+    var folders = (config && config.FOLDERS) || [];
+    for (var i = 0; i < folders.length; i++) {
+      map[folders[i].key] = folders[i].shortTitle || folders[i].title;
+    }
+    return map;
+  }
+
+  function findFolderMeta(config, key) {
+    var folders = (config && config.FOLDERS) || [];
+    for (var i = 0; i < folders.length; i++) {
+      if (folders[i].key === key) return folders[i];
+    }
+    return { key: key, title: key, shortTitle: key, description: "", emptyMessage: "Belum ada dokumen tersedia." };
+  }
+
+  function renderDocumentsList(docs, folderMeta, options) {
+    var u = getUtils();
+    var esc = u.escapeHtml;
+    var opts = options || {};
+    var list = Array.isArray(docs) ? docs : [];
+
+    if (list.length === 0) {
+      var emptyMsg = (opts.customEmptyMessage) || (folderMeta && folderMeta.emptyMessage) || "Belum ada dokumen pada kategori ini.";
+      return (
+        '<div class="notice-box notice-box--info" role="status">' +
+        "<p style=\"margin:0\"><strong>Status Dokumen:</strong> " + esc(emptyMsg) + "</p>" +
+        "</div>"
+      );
+    }
+
+    var titleMap = opts.folderTitles || {};
+    var html = '<ul class="doc-list">';
+    for (var i = 0; i < list.length; i++) {
+      var d = list[i] || {};
+      var docName = esc(d.name || "Dokumen tanpa judul");
+      var sizeText = esc(u.formatFileSize(d.sizeBytes || 0));
+      var dateText = esc(u.formatDateId(d.updatedAt));
+      var vUrl = esc(safeUrl(d.viewUrl));
+      var dlUrl = esc(safeUrl(d.downloadUrl || d.viewUrl));
+      var catBadge = opts.showFolderBadge && d.folderKey
+        ? '<span class="badge badge--teal">' + esc(titleMap[d.folderKey] || d.folderKey) + "</span>"
+        : "";
+
+      html +=
+        '<li class="doc-item">' +
+        '<div class="doc-item__info">' +
+        '<p class="doc-item__name">' + iconSvg("doc") + " " + docName + "</p>" +
+        '<div class="doc-item__meta">' +
+        catBadge +
+        "<span>Diperbarui: " + dateText + "</span>" +
+        '<span class="mono">Ukuran: ' + sizeText + "</span>" +
+        "</div>" +
+        "</div>" +
+        '<div class="doc-item__actions">' +
+        '<a class="btn btn--secondary btn--sm" href="' + vUrl + '" target="_blank" rel="noopener noreferrer">' +
+        iconSvg("eye") + ' <span>Lihat</span><span class="sr-only"> ' + docName + "</span></a>" +
+        '<a class="btn btn--primary btn--sm" href="' + dlUrl + '" target="_blank" rel="noopener noreferrer">' +
+        iconSvg("download") + ' <span>Unduh</span><span class="sr-only"> ' + docName + "</span></a>" +
+        "</div>" +
+        "</li>";
+    }
+    html += "</ul>";
+    return html;
+  }
+
+  function renderPreviewBanner(state) {
+    if (!state.previewMode && !state.error) return "";
+    if (state.error) {
+      return (
+        '<div class="notice-box notice-box--error stack-sm" role="alert">' +
+        "<p style=\"margin:0\"><strong>Gagal memuat data server:</strong> " + getUtils().escapeHtml(state.error) + "</p>" +
+        '<div><button type="button" class="btn btn--secondary btn--sm" data-action="refresh-data">' + iconSvg("refresh") + " Coba Muat Ulang</button></div>" +
+        "</div>"
+      );
+    }
+    return (
+      '<div class="notice-box notice-box--warning" role="status">' +
+      "<p style=\"margin:0\"><strong>Mode Pratinjau Konfigurasi:</strong> <code>API_BASE_URL</code> di <code>frontend/config.js</code> belum diisi URL deployment Apps Script (<code>/exec</code>). Struktur 6 Rumah sudah aktif; dokumen Drive dan pengiriman form akan aktif setelah URL API terpasang.</p>" +
+      "</div>"
+    );
+  }
+
+  function renderBeranda(state, config) {
+    var u = getUtils();
+    var esc = u.escapeHtml;
+    var inst = config.INSTITUTION || {};
+    var svc = config.SERVICE_INFO || {};
+    var links = config.LINKS || {};
+    var titleMap = folderTitleMap(config);
+    var query = String(state.searchQuery || "").trim();
+    var searchResults = query ? u.filterDocuments(state.folders, query) : [];
+
+    var searchHtml = "";
+    if (query) {
+      searchHtml =
+        '<div class="stack-sm" style="margin-top:16px">' +
+        "<p style=\"margin:0;font-weight:700\">Hasil pencarian untuk &ldquo;" + esc(query) + "&rdquo; (" + searchResults.length + " dokumen):</p>" +
+        renderDocumentsList(searchResults, null, {
+          showFolderBadge: true,
+          folderTitles: titleMap,
+          customEmptyMessage: "Tidak ditemukan dokumen yang cocok dengan kata kunci tersebut. Coba kata kunci lain seperti SK, DIP, DIPA, SOP, atau Laporan."
+        }) +
+        "</div>";
+    }
+
+    var shortcutKeys = ["dip", "berkala", "sertaMerta", "setiapSaat", "dikecualikan", "laporan"];
+    var shortcutsHtml = '<div class="grid-cards">';
+    for (var i = 0; i < shortcutKeys.length; i++) {
+      var k = shortcutKeys[i];
+      if (k === "dikecualikan") {
+        shortcutsHtml +=
+          '<a class="shortcut-card" href="#informasi/dikecualikan">' +
+          '<div class="shortcut-card__head"><strong>Informasi Dikecualikan</strong><span class="badge badge--amber">Pasal 17 UU KIP</span></div>' +
+          "<p style=\"margin:0;font-size:0.93rem;color:var(--color-text-muted)\">Penjelasan hukum &amp; daftar jenis informasi yang dikecualikan berdasarkan uji konsekuensi.</p>" +
+          "</a>";
+        continue;
+      }
+      var meta = findFolderMeta(config, k);
+      var count = Array.isArray(state.folders[k]) ? state.folders[k].length : 0;
+      var href = k === "laporan" ? "#laporan" : "#informasi/" + k;
+      shortcutsHtml +=
+        '<a class="shortcut-card" href="' + href + '">' +
+        '<div class="shortcut-card__head"><strong>' + esc(meta.title) + '</strong><span class="badge badge--teal mono">' + count + " file</span></div>" +
+        '<p style="margin:0;font-size:0.93rem;color:var(--color-text-muted)">' + esc(meta.description) + "</p>" +
+        "</a>";
+    }
+    shortcutsHtml += "</div>";
+
+    return (
+      '<div class="stack-lg">' +
+      renderPreviewBanner(state) +
+      '<section class="hero">' +
+      '<span class="eyebrow">' + esc(inst.ministry) + " &bull; " + esc(inst.unitName) + "</span>" +
+      "<h1>" + esc(inst.ppidTitle) + "</h1>" +
+      '<p class="prose-measure" style="margin:0;color:var(--color-text-secondary)">' +
+      esc(inst.tagline) + ". Portal ini menyediakan akses informasi publik serta layanan permohonan dan keberatan informasi secara daring sesuai UU No. 14 Tahun 2008." +
+      "</p>" +
+      '<div class="hero__actions">' +
+      '<a class="btn btn--primary" href="#permohonan">Ajukan Permohonan Informasi</a>' +
+      '<a class="btn btn--secondary" href="#informasi">Jelajahi Daftar Informasi Publik</a>' +
+      '<a class="btn btn--secondary" href="#permohonan/status">Cek Status Tiket</a>' +
+      "</div>" +
+      "</section>" +
+      '<section class="card stack-sm" aria-labelledby="search-heading">' +
+      '<h2 id="search-heading">Pencarian Dokumen Informasi Publik</h2>' +
+      '<form id="global-search-form" class="search-bar" role="search">' +
+      '<div class="field search-bar__input-wrap">' +
+      '<label class="field__label" for="global-search-input">Cari nama dokumen lintas seluruh kategori PPID</label>' +
+      '<input id="global-search-input" class="input" type="search" value="' + esc(state.searchQuery) + '" placeholder="Contoh: SK PPID, DIP, DIPA, LKJiP, SOP, SKM...">' +
+      "</div>" +
+      '<button type="submit" class="btn btn--primary">' + iconSvg("search") + " <span>Cari Dokumen</span></button>" +
+      (query ? '<button type="button" class="btn btn--secondary" data-action="clear-search">Reset</button>' : "") +
+      "</form>" +
+      searchHtml +
+      "</section>" +
+      '<section class="stack-sm" aria-labelledby="shortcuts-heading">' +
+      '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">' +
+      '<h2 id="shortcuts-heading" style="margin:0">Akses Cepat Kategori Informasi</h2>' +
+      '<button type="button" class="btn btn--secondary btn--sm" data-action="refresh-data">' + iconSvg("refresh") + " <span>Segarkan Data Drive</span></button>" +
+      "</div>" +
+      shortcutsHtml +
+      "</section>" +
+      '<section class="grid-2" aria-label="Ringkasan standar layanan dan kontak">' +
+      '<div class="card stack-sm">' +
+      "<h3>Standar Biaya &amp; Jangka Waktu</h3>" +
+      '<p style="margin:0"><strong>Biaya Layanan:</strong> ' + esc(svc.cost) + "</p>" +
+      '<p style="margin:0"><strong>Waktu Tanggapan Permohonan:</strong> ' + esc(svc.responseSla) + "</p>" +
+      '<p style="margin:0"><strong>Waktu Layanan Keberatan:</strong> ' + esc(svc.objectionSla) + "</p>" +
+      '<div><a href="#standar-layanan">Lihat Maklumat &amp; Alur Lengkap</a></div>' +
+      "</div>" +
+      '<div class="card stack-sm">' +
+      "<h3>Meja Layanan &amp; Tautan Resmi</h3>" +
+      '<p style="margin:0"><strong>Alamat:</strong> ' + esc(svc.address) + "</p>" +
+      '<p style="margin:0"><strong>Jam Layanan:</strong> ' + esc(svc.serviceHours) + "</p>" +
+      '<p style="margin:0"><strong>Email PPID:</strong> ' + esc(svc.email) + " | <strong>WA/Telp:</strong> " + esc(svc.whatsapp) + "</p>" +
+      '<div style="display:flex;flex-wrap:wrap;gap:12px">' +
+      '<a href="' + esc(safeUrl(links.mainSite)) + '" target="_blank" rel="noopener noreferrer">Website BDK Bandung ' + iconSvg("external") + "</a>" +
+      '<a href="' + esc(safeUrl(links.ppidKemenag)) + '" target="_blank" rel="noopener noreferrer">PPID Utama Kemenag ' + iconSvg("external") + "</a>" +
+      "</div>" +
+      "</div>" +
+      "</section>" +
+      "</div>"
+    );
+  }
+
+  function renderProfil(state, config) {
+    var esc = getUtils().escapeHtml;
+    var inst = config.INSTITUTION || {};
+    var officials = config.OFFICIALS || [];
+    var folderMeta = findFolderMeta(config, "profil");
+    var docs = (state.folders && state.folders.profil) || [];
+
+    var officialsHtml = '<div class="grid-cards">';
+    for (var i = 0; i < officials.length; i++) {
+      var o = officials[i];
+      officialsHtml +=
+        '<div class="card stack-sm">' +
+        '<span class="badge badge--teal">' + esc(o.role) + "</span>" +
+        '<h3 style="margin:0">' + esc(o.name) + "</h3>" +
+        '<p style="margin:0;color:var(--color-text-muted)">' + esc(o.position) + "</p>" +
+        "</div>";
+    }
+    officialsHtml += "</div>";
+
+    return (
+      '<div class="stack-lg">' +
+      renderPreviewBanner(state) +
+      '<section class="card stack-sm">' +
+      "<h1>Profil PPID Pelaksana BDK Bandung</h1>" +
+      '<p class="prose-measure" style="margin:0">' +
+      "PPID Pelaksana " + esc(inst.unitName) + " bertugas mengelola, menyimpan, mendokumentasikan, mengamankan, serta melayani permohonan informasi publik di lingkungan satuan kerja sesuai ketentuan UU No. 14 Tahun 2008 dan regulasi PPID Kementerian Agama RI, selaras dengan budaya kerja " + esc(inst.workCulture) + "." +
+      "</p>" +
+      "</section>" +
+      '<section class="grid-2">' +
+      '<div class="card stack-sm">' +
+      "<h2>Visi &amp; Misi Layanan Informasi</h2>" +
+      '<p style="margin:0"><strong>Visi:</strong> Mewujudkan layanan informasi publik kediklatan keagamaan yang transparan, akuntabel, cepat, dan mudah diakses oleh seluruh masyarakat.</p>' +
+      '<ul style="margin:0;padding-left:18px">' +
+      "<li>Menyediakan dan memutakhirkan Daftar Informasi Publik (DIP) secara berkala.</li>" +
+      "<li>Memberikan pelayanan permohonan informasi yang ramah, tepat waktu, dan bebas biaya layanan.</li>" +
+      "<li>Menjaga kerahasiaan data pribadi pemohon dan informasi yang dikecualikan sesuai peraturan perundang-undangan.</li>" +
+      "</ul>" +
+      "</div>" +
+      '<div class="card stack-sm">' +
+      "<h2>Tugas &amp; Fungsi Utama</h2>" +
+      '<ul style="margin:0;padding-left:18px">' +
+      "<li>Menghimpun, mengklasifikasikan, dan mendokumentasikan informasi publik di lingkungan BDK Bandung.</li>" +
+      "<li>Menyusun dan memperbarui Daftar Informasi Publik (DIP) serta usulan informasi yang dikecualikan.</li>" +
+      "<li>Melayani permohonan informasi publik, pencatatan register, dan koordinasi penyelesaian keberatan dengan Atasan PPID serta PPID Utama Kemenag.</li>" +
+      "<li>Menyusun laporan layanan informasi publik secara berkala.</li>" +
+      "</ul>" +
+      "</div>" +
+      "</section>" +
+      '<section class="stack-sm">' +
+      "<h2>Struktur Organisasi Pengelola PPID</h2>" +
+      officialsHtml +
+      "</section>" +
+      '<section class="card stack-sm">' +
+      "<h2>Dokumen Resmi &amp; SK Penetapan PPID</h2>" +
+      '<p style="margin:0;color:var(--color-text-muted)">Dokumen di bawah ditarik otomatis dari folder Drive <code>01_Profil_dan_SK_PPID</code>.</p>' +
+      renderDocumentsList(docs, folderMeta) +
+      "</section>" +
+      "</div>"
+    );
+  }
+
+  function renderInformasiPublik(state, tabKey, config) {
+    var u = getUtils();
+    var esc = u.escapeHtml;
+    var activeTab = tabKey || "dip";
+    var tabs = [
+      { key: "dip", label: "DIP & DIK" },
+      { key: "berkala", label: "Informasi Berkala" },
+      { key: "sertaMerta", label: "Informasi Serta-Merta" },
+      { key: "setiapSaat", label: "Informasi Setiap Saat" },
+      { key: "dikecualikan", label: "Informasi Dikecualikan" }
+    ];
+
+    var tabButtons = '<div class="tablist" role="tablist" aria-label="Kategori Informasi Publik">';
+    for (var i = 0; i < tabs.length; i++) {
+      var t = tabs[i];
+      var selected = t.key === activeTab;
+      tabButtons +=
+        '<button type="button" class="tab-btn" role="tab" id="tab-info-' + t.key + '" aria-selected="' + (selected ? "true" : "false") + '" aria-controls="panel-info" data-route="#informasi/' + t.key + '">' +
+        esc(t.label) +
+        "</button>";
+    }
+    tabButtons += "</div>";
+
+    var targetFolderKey = activeTab === "dikecualikan" ? "dip" : activeTab;
+    var folderMeta = findFolderMeta(config, targetFolderKey);
+    var filterQ = String(state.folderFilterQuery || "");
+    var docs = u.filterDocuments(state.folders, filterQ, targetFolderKey);
+
+    var extraBanner = "";
+    if (activeTab === "dikecualikan") {
+      extraBanner =
+        '<div class="notice-box notice-box--warning stack-sm">' +
+        "<p style=\"margin:0\"><strong>Ketentuan Informasi Dikecualikan (Pasal 17 UU No. 14 Tahun 2008):</strong></p>" +
+        "<p style=\"margin:0\">Informasi yang dikecualikan bersifat rahasia dan tidak dapat diakses umum berdasarkan hasil uji konsekuensi (misalnya data pribadi pegawai/peserta diklat atau materi investigasi internal yang masih berjalan). Yang dipublikasikan pada laman ini adalah <strong>Daftar/SK Informasi yang Dikecualikan (DIK)</strong> beserta dasar hukumnya.</p>" +
+        "</div>";
+    }
+
+    var headingTitle = activeTab === "dikecualikan" ? "Informasi yang Dikecualikan" : folderMeta.title;
+    var headingDesc = activeTab === "dikecualikan"
+      ? "Daftar jenis informasi yang dikecualikan beserta penetapan SK dari folder DIP & DIK."
+      : folderMeta.description;
+
+    return (
+      '<div class="stack-lg">' +
+      renderPreviewBanner(state) +
+      '<section class="card stack-md">' +
+      "<h1>Daftar &amp; Klasifikasi Informasi Publik</h1>" +
+      tabButtons +
+      '<div id="panel-info" role="tabpanel" aria-labelledby="tab-info-' + activeTab + '" class="stack-md">' +
+      "<div>" +
+      '<h2 style="margin-bottom:4px">' + esc(headingTitle) + "</h2>" +
+      '<p class="prose-measure" style="margin:0;color:var(--color-text-muted)">' + esc(headingDesc) + "</p>" +
+      "</div>" +
+      extraBanner +
+      '<div class="field">' +
+      '<label class="field__label" for="folder-search-input">Saring dokumen pada kategori ini</label>' +
+      '<input id="folder-search-input" class="input" type="search" value="' + esc(filterQ) + '" placeholder="Ketik kata kunci nama file...">' +
+      "</div>" +
+      renderDocumentsList(docs, folderMeta, {
+        customEmptyMessage: filterQ
+          ? "Tidak ada dokumen yang cocok dengan filter \"" + filterQ + "\" pada kategori ini."
+          : folderMeta.emptyMessage
+      }) +
+      "</div>" +
+      "</section>" +
+      "</div>"
+    );
+  }
+
+  function renderStandarLayanan(state, config) {
+    var esc = getUtils().escapeHtml;
+    var svc = config.SERVICE_INFO || {};
+    var folderMeta = findFolderMeta(config, "standar");
+    var docs = (state.folders && state.folders.standar) || [];
+
+    return (
+      '<div class="stack-lg">' +
+      renderPreviewBanner(state) +
+      '<section class="card stack-md">' +
+      "<h1>Standar Layanan &amp; Regulasi PPID</h1>" +
+      "<div>" +
+      "<h2>Maklumat Pelayanan Informasi Publik</h2>" +
+      '<blockquote class="maklumat-quote">' + esc(config.MAKLUMAT) + "</blockquote>" +
+      "</div>" +
+      "</section>" +
+      '<section class="stack-sm">' +
+      "<h2>Alur Permohonan &amp; Pengajuan Keberatan (UU KIP)</h2>" +
+      '<ol class="steps-grid">' +
+      '<li class="step-card"><span class="step-card__num">1</span><h3>Ajukan Permohonan</h3><p style="margin:0">Pemohon mengisi formulir permohonan daring atau di Meja Layanan PPID dengan melampirkan syarat identitas sesuai kategori PERKI.</p></li>' +
+      '<li class="step-card"><span class="step-card__num">2</span><h3>Registrasi &amp; Verifikasi</h3><p style="margin:0">Sistem menerbitkan Nomor Tiket Registrasi dan mengirimkan tanda terima ke email pemohon untuk pelacakan proses.</p></li>' +
+      '<li class="step-card"><span class="step-card__num">3</span><h3>Jawaban Tertulis</h3><p style="margin:0">PPID menyampaikan pemberitahuan tertulis paling lambat <strong>10 hari kerja</strong> (dapat diperpanjang <strong>1 x 7 hari kerja</strong>).</p></li>' +
+      '<li class="step-card"><span class="step-card__num">4</span><h3>Hak Pengajuan Keberatan</h3><p style="margin:0">Jika tidak puas atau lewat batas waktu, pemohon dapat mengajukan keberatan ke Atasan PPID paling lambat <strong>30 hari kerja</strong>.</p></li>' +
+      "</ol>" +
+      "</section>" +
+      '<section class="grid-2">' +
+      '<div class="card stack-sm">' +
+      "<h2>Jadwal, Lokasi, &amp; Biaya</h2>" +
+      '<p style="margin:0"><strong>Alamat Meja Layanan:</strong> ' + esc(svc.address) + "</p>" +
+      '<p style="margin:0"><strong>Jam Operasional:</strong> ' + esc(svc.serviceHours) + "</p>" +
+      '<p style="margin:0"><strong>Biaya Pelayanan:</strong> ' + esc(svc.cost) + "</p>" +
+      "</div>" +
+      '<div class="card stack-sm">' +
+      "<h2>Dasar Hukum Keterbukaan Informasi</h2>" +
+      '<ul style="margin:0;padding-left:18px">' +
+      "<li>Undang-Undang Nomor 14 Tahun 2008 tentang Keterbukaan Informasi Publik</li>" +
+      "<li>Peraturan Pemerintah Nomor 61 Tahun 2010 tentang Pelaksanaan UU KIP</li>" +
+      "<li>Peraturan Komisi Informasi Nomor 1 Tahun 2021 tentang Standar Layanan Informasi Publik</li>" +
+      "<li>Keputusan Menteri Agama RI tentang Pejabat Pengelola Informasi dan Dokumentasi</li>" +
+      "</ul>" +
+      "</div>" +
+      "</section>" +
+      '<section class="card stack-sm">' +
+      "<h2>Dokumen SOP, Maklumat, &amp; Regulasi</h2>" +
+      '<p style="margin:0;color:var(--color-text-muted)">Dokumen di bawah ditarik otomatis dari folder Drive <code>06_Standar_Layanan_dan_SOP</code>.</p>' +
+      renderDocumentsList(docs, folderMeta) +
+      "</section>" +
+      "</div>"
+    );
+  }
+
+  function renderErrorSummary(errors, errorSummaryId) {
+    var esc = getUtils().escapeHtml;
+    var keys = Object.keys(errors || {});
+    if (keys.length === 0) return "";
+    var items = "";
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      var targetId = k === "_form"
+        ? ""
+        : k === "kategori_pemohon"
+          ? "kategori_pemohon_perorangan"
+          : k;
+      items += targetId
+        ? '<li><a href="#' + esc(targetId) + '" data-focus-field="' + esc(targetId) + '">' + esc(errors[k]) + "</a></li>"
+        : "<li>" + esc(errors[k]) + "</li>";
+    }
+    return (
+      '<div id="' + esc(errorSummaryId) + '" class="notice-box notice-box--error stack-sm" role="alert" tabindex="-1">' +
+      "<p style=\"margin:0\"><strong>Periksa kembali isian formulir Anda (" + keys.length + " hal perlu diperbaiki):</strong></p>" +
+      '<ul style="margin:0;padding-left:18px">' + items + "</ul>" +
+      "</div>"
+    );
+  }
+
+  function fieldErrorHtml(errors, key) {
+    if (!errors || !errors[key]) return "";
+    return '<p id="err-' + getUtils().escapeHtml(key) + '" class="field__error">' + getUtils().escapeHtml(errors[key]) + "</p>";
+  }
+
+  function renderPermohonanForm(state, config) {
+    var esc = getUtils().escapeHtml;
+    var draft = state.permohonanDraft || {};
+    var catKey = state.permohonanCategory || "perorangan";
+    var categories = config.PERKI_CATEGORIES || {};
+    var activeCat = categories[catKey] || categories.perorangan;
+    var errors = state.permohonanErrors || {};
+    var filesMeta = state.permohonanFilesMeta || {};
+
+    if (state.permohonanSuccess) {
+      var s = state.permohonanSuccess;
+      return (
+        '<div class="notice-box notice-box--success stack-sm" role="status">' +
+        '<h2 style="margin:0;color:#065F46">' + iconSvg("check") + " Permohonan Informasi Berhasil Tercatat</h2>" +
+        '<p style="margin:0">Nomor Registrasi Tiket Anda: <strong class="mono">' + esc(s.ticketNumber) + "</strong></p>" +
+        '<p style="margin:0">Tanggal Pengajuan: ' + esc(s.submittedAt) + " &bull; " +
+        (s.emailSent ? "Tanda terima otomatis telah dikirim ke email Anda." : "Simpan nomor tiket di atas untuk memantau perkembangan layanan.") +
+        "</p>" +
+        '<div class="hero__actions">' +
+        '<a class="btn btn--primary" href="#permohonan/status">Cek Status Tiket Sekarang</a>' +
+        '<button type="button" class="btn btn--secondary" data-action="reset-permohonan">Ajukan Permohonan Lain</button>' +
+        "</div>" +
+        "</div>"
+      );
+    }
+
+    var catCardsHtml = '<fieldset class="category-group"><legend class="category-group__legend">1. Kategori Pemohon (Sesuai PERKI No. 1 Tahun 2021) <span class="field__req">*</span></legend><div class="category-options">';
+    var catKeys = Object.keys(categories);
+    for (var i = 0; i < catKeys.length; i++) {
+      var ck = catKeys[i];
+      var cat = categories[ck];
+      var checked = ck === catKey;
+      catCardsHtml +=
+        '<label class="category-option' + (checked ? " is-selected" : "") + '">' +
+        '<input id="kategori_pemohon_' + esc(ck) + '" type="radio" name="kategori_pemohon" value="' + esc(ck) + '"' + (checked ? " checked" : "") + ">" +
+        "<span><strong>" + esc(cat.label) + '</strong><br><span style="font-size:0.875rem;color:var(--color-text-muted)">' + esc(cat.description) + "</span></span>" +
+        "</label>";
+    }
+    catCardsHtml += "</div></fieldset>";
+
+    var orgHtml = "";
+    if (activeCat && activeCat.requiresOrgName) {
+      var orgErr = errors.nama_organisasi;
+      orgHtml =
+        '<div class="field">' +
+        '<label class="field__label" for="nama_organisasi">' + esc(activeCat.orgFieldLabel) + ' <span class="field__req">*</span></label>' +
+        '<input id="nama_organisasi" name="nama_organisasi" class="input' + (orgErr ? " is-invalid" : "") + '" type="text" required value="' + esc(draft.nama_organisasi || "") + '"' + (orgErr ? ' aria-invalid="true" aria-describedby="err-nama_organisasi"' : "") + ">" +
+        fieldErrorHtml(errors, "nama_organisasi") +
+        "</div>";
+    }
+
+    var fileSlotsHtml = '<div class="card card--soft stack-sm"><h3 style="margin:0">3. Unggah Dokumen Persyaratan (' + esc(activeCat.label) + ')</h3>';
+    var slots = (activeCat && activeCat.fileSlots) || [];
+    for (var j = 0; j < slots.length; j++) {
+      var slot = slots[j];
+      var fKey = "file_" + slot.slot;
+      var fErr = errors[fKey];
+      var chosen = filesMeta[slot.slot];
+      fileSlotsHtml +=
+        '<div class="field">' +
+        '<label class="field__label" for="' + esc(fKey) + '">' + esc(slot.label) + (slot.required ? ' <span class="field__req">*</span>' : "") + "</label>" +
+        '<input id="' + esc(fKey) + '" name="' + esc(fKey) + '" data-file-slot="' + esc(slot.slot) + '" class="input' + (fErr ? " is-invalid" : "") + '" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"' + (fErr ? ' aria-invalid="true" aria-describedby="err-' + esc(fKey) + '"' : "") + ">" +
+        '<p class="field__hint">' + esc(slot.hint) + (chosen ? " — Dipilih: <strong>" + esc(chosen.name) + " (" + esc(getUtils().formatFileSize(chosen.size)) + ")</strong>" : "") + "</p>" +
+        (chosen ? '<div><button type="button" class="btn btn--secondary btn--sm" data-clear-file-slot="' + esc(slot.slot) + '">Hapus berkas</button></div>' : "") +
+        fieldErrorHtml(errors, fKey) +
+        "</div>";
+    }
+    fileSlotsHtml += "</div>";
+
+    var memOptions = (config.CARA_MEMPEROLEH_OPTIONS || []).map(function (opt) {
+      var sel = (draft.cara_memperoleh || "") === opt ? " selected" : "";
+      return '<option value="' + esc(opt) + '"' + sel + ">" + esc(opt) + "</option>";
+    }).join("");
+
+    var salinanOptions = (config.CARA_SALINAN_OPTIONS || []).map(function (opt) {
+      var sel = (draft.cara_salinan || "") === opt ? " selected" : "";
+      return '<option value="' + esc(opt) + '"' + sel + ">" + esc(opt) + "</option>";
+    }).join("");
+
+    return (
+      '<form id="form-permohonan" class="stack-md" novalidate>' +
+      renderErrorSummary(errors, "permohonan-error-summary") +
+      catCardsHtml +
+      '<div class="stack-sm"><h3>2. Identitas &amp; Rincian Informasi</h3>' +
+      '<div class="form-grid form-grid--2">' +
+      orgHtml +
+      '<div class="field"><label class="field__label" for="nama_lengkap">Nama Lengkap Pemohon / Penanggung Jawab <span class="field__req">*</span></label><input id="nama_lengkap" name="nama_lengkap" class="input' + (errors.nama_lengkap ? " is-invalid" : "") + '" type="text" autocomplete="name" value="' + esc(draft.nama_lengkap || "") + '"' + (errors.nama_lengkap ? ' aria-invalid="true" aria-describedby="err-nama_lengkap"' : "") + ">" + fieldErrorHtml(errors, "nama_lengkap") + "</div>" +
+      '<div class="field"><label class="field__label" for="pekerjaan">Pekerjaan / Instansi <span class="field__req">*</span></label><input id="pekerjaan" name="pekerjaan" class="input' + (errors.pekerjaan ? " is-invalid" : "") + '" type="text" value="' + esc(draft.pekerjaan || "") + '"' + (errors.pekerjaan ? ' aria-invalid="true" aria-describedby="err-pekerjaan"' : "") + ">" + fieldErrorHtml(errors, "pekerjaan") + "</div>" +
+      '<div class="field"><label class="field__label" for="no_identitas">Nomor Identitas (KTP/SIM/Paspor/KTM) <span class="field__req">*</span></label><input id="no_identitas" name="no_identitas" class="input' + (errors.no_identitas ? " is-invalid" : "") + '" type="text" value="' + esc(draft.no_identitas || "") + '"' + (errors.no_identitas ? ' aria-invalid="true" aria-describedby="err-no_identitas"' : "") + ">" + fieldErrorHtml(errors, "no_identitas") + "</div>" +
+      '<div class="field"><label class="field__label" for="email">Alamat Email Aktif <span class="field__req">*</span></label><input id="email" name="email" class="input' + (errors.email ? " is-invalid" : "") + '" type="email" autocomplete="email" value="' + esc(draft.email || "") + '"' + (errors.email ? ' aria-invalid="true" aria-describedby="err-email"' : "") + ">" + fieldErrorHtml(errors, "email") + "</div>" +
+      '<div class="field"><label class="field__label" for="no_hp">Nomor HP / WhatsApp <span class="field__req">*</span></label><input id="no_hp" name="no_hp" class="input' + (errors.no_hp ? " is-invalid" : "") + '" type="tel" autocomplete="tel" value="' + esc(draft.no_hp || "") + '"' + (errors.no_hp ? ' aria-invalid="true" aria-describedby="err-no_hp"' : "") + ">" + fieldErrorHtml(errors, "no_hp") + "</div>" +
+      "</div>" +
+      '<div class="field"><label class="field__label" for="alamat">Alamat Lengkap <span class="field__req">*</span></label><textarea id="alamat" name="alamat" class="textarea' + (errors.alamat ? " is-invalid" : "") + '"' + (errors.alamat ? ' aria-invalid="true" aria-describedby="err-alamat"' : "") + ">" + esc(draft.alamat || "") + "</textarea>" + fieldErrorHtml(errors, "alamat") + "</div>" +
+      '<div class="field"><label class="field__label" for="rincian_informasi">Rincian Informasi yang Dibutuhkan <span class="field__req">*</span></label><textarea id="rincian_informasi" name="rincian_informasi" class="textarea' + (errors.rincian_informasi ? " is-invalid" : "") + '" placeholder="Jelaskan dokumen atau data yang dimohonkan secara spesifik..."' + (errors.rincian_informasi ? ' aria-invalid="true" aria-describedby="err-rincian_informasi"' : "") + ">" + esc(draft.rincian_informasi || "") + "</textarea>" + fieldErrorHtml(errors, "rincian_informasi") + "</div>" +
+      '<div class="field"><label class="field__label" for="tujuan_penggunaan">Tujuan Penggunaan Informasi <span class="field__req">*</span></label><textarea id="tujuan_penggunaan" name="tujuan_penggunaan" class="textarea' + (errors.tujuan_penggunaan ? " is-invalid" : "") + '"' + (errors.tujuan_penggunaan ? ' aria-invalid="true" aria-describedby="err-tujuan_penggunaan"' : "") + ">" + esc(draft.tujuan_penggunaan || "") + "</textarea>" + fieldErrorHtml(errors, "tujuan_penggunaan") + "</div>" +
+      '<div class="form-grid form-grid--2">' +
+      '<div class="field"><label class="field__label" for="cara_memperoleh">Cara Memperoleh Informasi <span class="field__req">*</span></label><select id="cara_memperoleh" name="cara_memperoleh" class="select' + (errors.cara_memperoleh ? " is-invalid" : "") + '"' + (errors.cara_memperoleh ? ' aria-invalid="true" aria-describedby="err-cara_memperoleh"' : "") + '><option value="">-- Pilih cara memperoleh --</option>' + memOptions + "</select>" + fieldErrorHtml(errors, "cara_memperoleh") + "</div>" +
+      '<div class="field"><label class="field__label" for="cara_salinan">Cara Mendapatkan Salinan <span class="field__req">*</span></label><select id="cara_salinan" name="cara_salinan" class="select' + (errors.cara_salinan ? " is-invalid" : "") + '"' + (errors.cara_salinan ? ' aria-invalid="true" aria-describedby="err-cara_salinan"' : "") + '><option value="">-- Pilih cara salinan --</option>' + salinanOptions + "</select>" + fieldErrorHtml(errors, "cara_salinan") + "</div>" +
+      "</div>" +
+      "</div>" +
+      fileSlotsHtml +
+      '<div class="honeypot-field" aria-hidden="true"><label for="permohonan_website_url">Website</label><input id="permohonan_website_url" name="website_url" type="text" tabindex="-1" autocomplete="off"></div>' +
+      '<div><button type="submit" class="btn btn--primary"' + (state.permohonanSubmitting ? ' disabled aria-busy="true"' : "") + ">" +
+      (state.permohonanSubmitting ? "Mengirim Permohonan..." : "Kirim Permohonan Informasi") +
+      "</button></div>" +
+      "</form>"
+    );
+  }
+
+  function renderKeberatanForm(state, config) {
+    var esc = getUtils().escapeHtml;
+    var draft = state.keberatanDraft || {};
+    var errors = state.keberatanErrors || {};
+    var fileMeta = state.keberatanFileMeta;
+
+    if (state.keberatanSuccess) {
+      var s = state.keberatanSuccess;
+      return (
+        '<div class="notice-box notice-box--success stack-sm" role="status">' +
+        '<h2 style="margin:0;color:#065F46">' + iconSvg("check") + " Pengajuan Keberatan Berhasil Tercatat</h2>" +
+        '<p style="margin:0">Nomor Tiket Keberatan: <strong class="mono">' + esc(s.ticketNumber) + "</strong></p>" +
+        '<p style="margin:0">Tanggal Pengajuan: ' + esc(s.submittedAt) + " &bull; " +
+        (s.emailSent ? "Tanda terima otomatis telah dikirim ke email Anda." : "Simpan nomor tiket di atas untuk memantau tindak lanjut Atasan PPID.") +
+        "</p>" +
+        '<div class="hero__actions">' +
+        '<a class="btn btn--primary" href="#permohonan/status">Cek Status Tiket</a>' +
+        '<button type="button" class="btn btn--secondary" data-action="reset-keberatan">Kirim Keberatan Lain</button>' +
+        "</div>" +
+        "</div>"
+      );
+    }
+
+    var reasonOptions = (config.KEBERATAN_REASONS || []).map(function (r) {
+      var sel = (draft.alasan_keberatan || "") === r ? " selected" : "";
+      return '<option value="' + esc(r) + '"' + sel + ">" + esc(r) + "</option>";
+    }).join("");
+
+    return (
+      '<form id="form-keberatan" class="stack-md" novalidate>' +
+      renderErrorSummary(errors, "keberatan-error-summary") +
+      '<div class="form-grid form-grid--2">' +
+      '<div class="field"><label class="field__label" for="nomor_tiket_permohonan">Nomor Tiket Permohonan Sebelumnya (Jika Ada)</label><input id="nomor_tiket_permohonan" name="nomor_tiket_permohonan" class="input' + (errors.nomor_tiket_permohonan ? " is-invalid" : "") + '" type="text" placeholder="Contoh: PPID-2026-0001" value="' + esc(draft.nomor_tiket_permohonan || "") + '"' + (errors.nomor_tiket_permohonan ? ' aria-invalid="true" aria-describedby="err-nomor_tiket_permohonan"' : "") + ">" + fieldErrorHtml(errors, "nomor_tiket_permohonan") + "</div>" +
+      '<div class="field"><label class="field__label" for="nama_pemohon">Nama Pemohon / Kuasa <span class="field__req">*</span></label><input id="nama_pemohon" name="nama_pemohon" class="input' + (errors.nama_pemohon ? " is-invalid" : "") + '" type="text" value="' + esc(draft.nama_pemohon || "") + '"' + (errors.nama_pemohon ? ' aria-invalid="true" aria-describedby="err-nama_pemohon"' : "") + ">" + fieldErrorHtml(errors, "nama_pemohon") + "</div>" +
+      '<div class="field"><label class="field__label" for="keb_email">Alamat Email Aktif <span class="field__req">*</span></label><input id="keb_email" name="email" class="input' + (errors.email ? " is-invalid" : "") + '" type="email" value="' + esc(draft.email || "") + '"' + (errors.email ? ' aria-invalid="true" aria-describedby="err-email"' : "") + ">" + fieldErrorHtml(errors, "email") + "</div>" +
+      '<div class="field"><label class="field__label" for="keb_no_hp">Nomor HP / WhatsApp <span class="field__req">*</span></label><input id="keb_no_hp" name="no_hp" class="input' + (errors.no_hp ? " is-invalid" : "") + '" type="tel" value="' + esc(draft.no_hp || "") + '"' + (errors.no_hp ? ' aria-invalid="true" aria-describedby="err-no_hp"' : "") + ">" + fieldErrorHtml(errors, "no_hp") + "</div>" +
+      "</div>" +
+      '<div class="field"><label class="field__label" for="alasan_keberatan">Alasan Pengajuan Keberatan (Pasal 35 UU KIP) <span class="field__req">*</span></label><select id="alasan_keberatan" name="alasan_keberatan" class="select' + (errors.alasan_keberatan ? " is-invalid" : "") + '"' + (errors.alasan_keberatan ? ' aria-invalid="true" aria-describedby="err-alasan_keberatan"' : "") + '><option value="">-- Pilih alasan keberatan --</option>' + reasonOptions + "</select>" + fieldErrorHtml(errors, "alasan_keberatan") + "</div>" +
+      '<div class="field"><label class="field__label" for="uraian_keberatan">Kasus Posisi / Uraian Keberatan <span class="field__req">*</span></label><textarea id="uraian_keberatan" name="uraian_keberatan" class="textarea' + (errors.uraian_keberatan ? " is-invalid" : "") + '"' + (errors.uraian_keberatan ? ' aria-invalid="true" aria-describedby="err-uraian_keberatan"' : "") + ">" + esc(draft.uraian_keberatan || "") + "</textarea>" + fieldErrorHtml(errors, "uraian_keberatan") + "</div>" +
+      '<div class="field"><label class="field__label" for="file_lampiran">Lampiran Pendukung / Surat Kuasa Keberatan (Opsional)</label><input id="file_lampiran" name="file_lampiran" data-keberatan-file="true" class="input' + (errors.file_lampiran ? " is-invalid" : "") + '" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"' + (errors.file_lampiran ? ' aria-invalid="true" aria-describedby="err-file_lampiran"' : "") + '><p class="field__hint">Format PDF, JPG, atau PNG. Maksimal 2 MB.' + (fileMeta ? " — Dipilih: <strong>" + esc(fileMeta.name) + " (" + esc(getUtils().formatFileSize(fileMeta.size)) + ")</strong>" : "") + "</p>" + (fileMeta ? '<div><button type="button" class="btn btn--secondary btn--sm" data-clear-keberatan-file="true">Hapus berkas</button></div>' : "") + fieldErrorHtml(errors, "file_lampiran") + "</div>" +
+      '<div class="honeypot-field" aria-hidden="true"><label for="keb_website_url">Website</label><input id="keb_website_url" name="website_url" type="text" tabindex="-1" autocomplete="off"></div>' +
+      '<div><button type="submit" class="btn btn--primary"' + (state.keberatanSubmitting ? ' disabled aria-busy="true"' : "") + ">" +
+      (state.keberatanSubmitting ? "Mengirim Keberatan..." : "Kirim Pengajuan Keberatan") +
+      "</button></div>" +
+      "</form>"
+    );
+  }
+
+  function statusBadgeClass(status) {
+    var s = String(status || "").toLowerCase();
+    if (s === "selesai") return "badge--success";
+    if (s === "ditolak") return "badge--danger";
+    if (s.indexOf("perpanjangan") !== -1) return "badge--amber";
+    return "badge--teal";
+  }
+
+  function renderStatusLookup(state) {
+    var esc = getUtils().escapeHtml;
+    var resultHtml = "";
+
+    if (state.statusError) {
+      resultHtml = '<div class="notice-box notice-box--error" role="alert"><p style="margin:0">' + esc(state.statusError) + "</p></div>";
+    } else if (state.statusResult) {
+      if (!state.statusResult.found) {
+        resultHtml = '<div class="notice-box notice-box--warning" role="status"><p style="margin:0">Nomor tiket tersebut tidak ditemukan. Periksa kembali penulisan huruf dan angka tiket Anda (contoh: <code>PPID-2026-0001</code>).</p></div>';
+      } else {
+        var t = state.statusResult.ticket || {};
+        resultHtml =
+          '<div class="card card--soft stack-sm" role="status">' +
+          '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">' +
+          '<strong class="mono" style="font-size:1.15rem">' + esc(t.ticketNumber) + "</strong>" +
+          '<span class="badge ' + statusBadgeClass(t.status) + '">' + esc(t.status) + "</span>" +
+          "</div>" +
+          '<p style="margin:0"><strong>Jenis Layanan:</strong> ' + esc(t.type) + "</p>" +
+          '<p style="margin:0"><strong>Tanggal Masuk:</strong> ' + esc(t.submittedAt) + "</p>" +
+          '<p style="margin:0"><strong>Catatan Petugas:</strong> ' + esc(t.statusNote || "-") + "</p>" +
+          '<p style="margin:0;color:var(--color-text-muted);font-size:0.9rem">Terakhir diperbarui: ' + esc(t.updatedAt || "-") + "</p>" +
+          "</div>";
+      }
+    }
+
+    return (
+      '<div class="stack-md">' +
+      '<p class="prose-measure" style="margin:0;color:var(--color-text-muted)">Masukkan nomor registrasi tiket untuk melihat status layanan. Demi perlindungan data pribadi, halaman ini hanya menampilkan progres tiket tanpa memunculkan identitas pemohon.</p>' +
+      '<form id="form-cek-status" class="search-bar">' +
+      '<div class="field search-bar__input-wrap">' +
+      '<label class="field__label" for="status-ticket-input">Nomor Tiket Registrasi</label>' +
+      '<input id="status-ticket-input" class="input mono" type="text" value="' + esc(state.statusTicketQuery || "") + '" placeholder="Contoh: PPID-2026-0001 atau KEB-2026-0001" required>' +
+      "</div>" +
+      '<button type="submit" class="btn btn--primary"' + (state.statusLoading ? ' disabled aria-busy="true"' : "") + ">" +
+      (state.statusLoading ? "Memeriksa..." : "Cek Status") +
+      "</button>" +
+      "</form>" +
+      resultHtml +
+      "</div>"
+    );
+  }
+
+  function renderPermohonanSection(state, tabKey, config) {
+    var activeTab = tabKey || "permohonan";
+    var tabs = [
+      { key: "permohonan", label: "Form Permohonan Informasi" },
+      { key: "keberatan", label: "Form Pengajuan Keberatan" },
+      { key: "status", label: "Cek Status Tiket" }
+    ];
+
+    var tabButtons = '<div class="tablist" role="tablist" aria-label="Layanan Permohonan dan Keberatan">';
+    for (var i = 0; i < tabs.length; i++) {
+      var t = tabs[i];
+      var selected = t.key === activeTab;
+      tabButtons +=
+        '<button type="button" class="tab-btn" role="tab" id="tab-layanan-' + t.key + '" aria-selected="' + (selected ? "true" : "false") + '" aria-controls="panel-layanan" data-route="#permohonan/' + t.key + '">' +
+        getUtils().escapeHtml(t.label) +
+        "</button>";
+    }
+    tabButtons += "</div>";
+
+    var bodyHtml = "";
+    if (activeTab === "keberatan") bodyHtml = renderKeberatanForm(state, config);
+    else if (activeTab === "status") bodyHtml = renderStatusLookup(state);
+    else bodyHtml = renderPermohonanForm(state, config);
+
+    return (
+      '<div class="stack-lg">' +
+      renderPreviewBanner(state) +
+      '<section class="card stack-md">' +
+      "<h1>Loket Layanan Permohonan &amp; Keberatan Informasi</h1>" +
+      tabButtons +
+      '<div id="panel-layanan" role="tabpanel" aria-labelledby="tab-layanan-' + activeTab + '">' +
+      bodyHtml +
+      "</div>" +
+      "</section>" +
+      "</div>"
+    );
+  }
+
+  function renderLaporan(state, config) {
+    var stats = state.stats || {};
+    var folderMeta = findFolderMeta(config, "laporan");
+    var docs = (state.folders && state.folders.laporan) || [];
+
+    return (
+      '<div class="stack-lg">' +
+      renderPreviewBanner(state) +
+      '<section class="stack-sm">' +
+      "<h1>Laporan Layanan Informasi Publik</h1>" +
+      '<div class="grid-4">' +
+      '<div class="kpi-card"><div class="kpi-card__value">' + Number(stats.totalPermohonan || 0) + '</div><div class="kpi-card__label">Total Permohonan Masuk</div></div>' +
+      '<div class="kpi-card"><div class="kpi-card__value">' + Number(stats.prosesPermohonan || 0) + '</div><div class="kpi-card__label">Sedang Diproses</div></div>' +
+      '<div class="kpi-card"><div class="kpi-card__value">' + Number(stats.selesaiPermohonan || 0) + '</div><div class="kpi-card__label">Permohonan Selesai</div></div>' +
+      '<div class="kpi-card"><div class="kpi-card__value">' + Number(stats.totalKeberatan || 0) + '</div><div class="kpi-card__label">Total Keberatan</div></div>' +
+      "</div>" +
+      "</section>" +
+      '<section class="card stack-sm">' +
+      "<h2>Arsip Laporan Layanan PPID</h2>" +
+      '<p style="margin:0;color:var(--color-text-muted)">Dokumen di bawah ditarik otomatis dari folder Drive <code>07_Laporan_Layanan_PPID</code>.</p>' +
+      renderDocumentsList(docs, folderMeta) +
+      "</section>" +
+      "</div>"
+    );
+  }
+
+  function getPageTitle(route, config) {
+    var r = route || { page: "beranda", tab: null };
+    var cfg = config || getConfig();
+    var base = (cfg.INSTITUTION && cfg.INSTITUTION.ppidTitle) || "PPID Pelaksana BDK Bandung";
+    var pageTitles = {
+      "beranda": "Beranda",
+      "profil": "Profil PPID",
+      "standar-layanan": "Standar Layanan & Regulasi",
+      "laporan": "Laporan Layanan"
+    };
+    if (r.page === "informasi") {
+      var infoLabels = {
+        "dip": "DIP & DIK",
+        "berkala": "Informasi Berkala",
+        "sertaMerta": "Informasi Serta-Merta",
+        "setiapSaat": "Informasi Setiap Saat",
+        "dikecualikan": "Informasi Dikecualikan"
+      };
+      return (infoLabels[r.tab] || "Informasi Publik") + " | " + base;
+    }
+    if (r.page === "permohonan") {
+      var formLabels = {
+        "permohonan": "Form Permohonan Informasi",
+        "keberatan": "Form Pengajuan Keberatan",
+        "status": "Cek Status Tiket"
+      };
+      return (formLabels[r.tab] || "Permohonan & Keberatan") + " | " + base;
+    }
+    return (pageTitles[r.page] || "Beranda") + " | " + base;
+  }
+
+  function renderAppPage(route, state, config) {
+    var page = (route && route.page) || "beranda";
+    if (page === "profil") return renderProfil(state, config);
+    if (page === "informasi") return renderInformasiPublik(state, route.tab, config);
+    if (page === "standar-layanan") return renderStandarLayanan(state, config);
+    if (page === "permohonan") return renderPermohonanSection(state, route.tab, config);
+    if (page === "laporan") return renderLaporan(state, config);
+    return renderBeranda(state, config);
+  }
+
+  function inferMimeType(file) {
+    var mime = String((file && file.type) || "").toLowerCase().trim();
+    if (mime && mime !== "application/octet-stream") return mime;
+    var name = String((file && file.name) || "").toLowerCase().trim();
+    if (name.endsWith(".pdf")) return "application/pdf";
+    if (name.endsWith(".png")) return "image/png";
+    if (name.endsWith(".jpg") || name.endsWith(".jpeg")) return "image/jpeg";
+    return "application/octet-stream";
+  }
+
+  function shouldApplyFatalBootstrapError(state, silent) {
+    if (silent) return false;
+    if (state && (state.permohonanSuccess || state.keberatanSuccess)) return false;
+    return true;
+  }
+
+  function shouldRerenderAfterBootstrap(route, silent) {
+    if (silent && route && route.page === "permohonan") return false;
+    return true;
+  }
+
+  function stripDataUrlPrefix(dataUrl) {
+    var s = String(dataUrl || "");
+    var idx = s.indexOf("base64,");
+    return idx !== -1 ? s.slice(idx + 7) : s;
+  }
+
+  function buildSubmissionPayload(action, fields, encodedFiles) {
+    var files = (encodedFiles || []).map(function (f) {
+      return {
+        slot: f.slot,
+        name: f.name,
+        mimeType: f.mimeType,
+        sizeBytes: f.sizeBytes,
+        base64: stripDataUrlPrefix(f.base64 || f.dataUrl || "")
+      };
+    });
+    return {
+      action: action,
+      payload: Object.assign({}, fields),
+      files: files
+    };
+  }
+
+  function buildQueryUrl(baseUrl, params) {
+    var sep = baseUrl.indexOf("?") === -1 ? "?" : "&";
+    var pairs = [];
+    var keys = Object.keys(params || {});
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (params[k] !== undefined && params[k] !== null && params[k] !== "") {
+        pairs.push(encodeURIComponent(k) + "=" + encodeURIComponent(String(params[k])));
+      }
+    }
+    return baseUrl + (pairs.length ? sep + pairs.join("&") : "");
+  }
+
+  function browserJsonp(url) {
+    return new Promise(function (resolve, reject) {
+      var cbName = "__ppidCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+      var script = document.createElement("script");
+      var timer = setTimeout(function () {
+        cleanup();
+        reject(new Error("Waktu tunggu koneksi ke layanan PPID habis."));
+      }, 15000);
+
+      function cleanup() {
+        clearTimeout(timer);
+        if (script.parentNode) script.parentNode.removeChild(script);
+        try {
+          delete root[cbName];
+        } catch (e) {
+          root[cbName] = undefined;
+        }
+      }
+
+      root[cbName] = function (data) {
+        cleanup();
+        resolve(data);
+      };
+
+      script.onerror = function () {
+        cleanup();
+        reject(new Error("Tidak dapat menghubungi server Apps Script."));
+      };
+
+      script.src = buildQueryUrl(url, { callback: cbName });
+      document.head.appendChild(script);
+    });
+  }
+
+  function fetchApiGetWithFallback(baseUrl, params, deps) {
+    var url = String(baseUrl || "").trim();
+    if (!url) return Promise.reject(new Error("API_BASE_URL belum dikonfigurasi."));
+
+    var fullUrl = buildQueryUrl(url, params);
+    var fetchFn = (deps && deps.fetchImpl) || (typeof fetch === "function" ? fetch : null);
+    var jsonpFn = (deps && deps.jsonpImpl) || browserJsonp;
+
+    if (!fetchFn) return jsonpFn(fullUrl);
+
+    return fetchFn(fullUrl, { method: "GET", redirect: "follow" })
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .catch(function () {
+        return jsonpFn(fullUrl);
+      });
+  }
+
+  function postApiJson(baseUrl, bodyObj, deps) {
+    var url = String(baseUrl || "").trim();
+    if (!url) return Promise.reject(new Error("API_BASE_URL belum dikonfigurasi."));
+    var fetchFn = (deps && deps.fetchImpl) || (typeof fetch === "function" ? fetch : null);
+    if (!fetchFn) return Promise.reject(new Error("Fetch API tidak tersedia pada browser ini."));
+
+    return fetchFn(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(bodyObj),
+      redirect: "follow"
+    }).then(function (res) {
+      if (!res.ok) throw new Error("Server mengembalikan status HTTP " + res.status);
+      return res.text().then(function (txt) {
+        try {
+          return JSON.parse(txt);
+        } catch (parseErr) {
+          throw new Error("Respons server Apps Script bukan format JSON yang valid (pastikan akses Web App diset 'Anyone' dan URL /exec benar).");
+        }
+      });
+    });
+  }
+
+  function readFileAsDataUrl(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () { resolve(reader.result); };
+      reader.onerror = function () { reject(new Error("Gagal membaca berkas " + file.name)); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function initBrowserApp() {
+    if (typeof document === "undefined") return;
+
+    var config = getConfig();
+    var utils = getUtils();
+    var appEl = document.getElementById("app");
+    var navEl = document.getElementById("main-nav");
+    var navToggle = document.getElementById("nav-toggle");
+    var liveStatus = document.getElementById("live-status");
+    if (!appEl) return;
+
+    var state = {
+      loading: true,
+      error: "",
+      previewMode: !String(config.API_BASE_URL || "").trim(),
+      folders: { profil: [], dip: [], berkala: [], sertaMerta: [], setiapSaat: [], standar: [], laporan: [] },
+      stats: { totalPermohonan: 0, prosesPermohonan: 0, selesaiPermohonan: 0, totalKeberatan: 0 },
+      searchQuery: "",
+      folderFilterQuery: "",
+      permohonanCategory: "perorangan",
+      permohonanDraft: {},
+      permohonanFiles: {},
+      permohonanFilesMeta: {},
+      permohonanErrors: {},
+      permohonanSubmitting: false,
+      permohonanSuccess: null,
+      keberatanDraft: {},
+      keberatanFile: null,
+      keberatanFileMeta: null,
+      keberatanErrors: {},
+      keberatanSubmitting: false,
+      keberatanSuccess: null,
+      statusTicketQuery: "",
+      statusLoading: false,
+      statusError: "",
+      statusResult: null
+    };
+
+    function syncActiveNav(page) {
+      if (!navEl) return;
+      var links = navEl.querySelectorAll(".nav-link");
+      for (var i = 0; i < links.length; i++) {
+        var link = links[i];
+        var active = link.getAttribute("data-page") === page;
+        link.classList.toggle("is-active", active);
+        if (active) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      }
+    }
+
+    function announce(msg) {
+      if (liveStatus) liveStatus.textContent = msg;
+    }
+
+    function render() {
+      var route = utils.parseHashRoute(window.location.hash);
+      syncActiveNav(route.page);
+      document.title = getPageTitle(route, config);
+      appEl.innerHTML = renderAppPage(route, state, config);
+    }
+
+    function loadBootstrap(forceRefresh, silent) {
+      if (state.previewMode) {
+        state.loading = false;
+        render();
+        return;
+      }
+      if (!silent) {
+        state.loading = true;
+        state.error = "";
+      }
+      var params = { action: "bootstrap" };
+      if (forceRefresh) params.refresh = "1";
+
+      fetchApiGetWithFallback(config.API_BASE_URL, params)
+        .then(function (data) {
+          if (!data || !data.ok) throw new Error((data && data.error) || "Respons server tidak valid.");
+          state.folders = data.folders || state.folders;
+          state.stats = data.stats || state.stats;
+          state.loading = false;
+          var currentRoute = utils.parseHashRoute(window.location.hash);
+          if (shouldRerenderAfterBootstrap(currentRoute, !!silent)) {
+            render();
+          }
+          if (!silent) announce("Data dokumen PPID berhasil dimuat.");
+        })
+        .catch(function (err) {
+          state.loading = false;
+          if (shouldApplyFatalBootstrapError(state, !!silent)) {
+            state.error = err.message || "Gagal memuat data dari Apps Script.";
+            var currentRoute = utils.parseHashRoute(window.location.hash);
+            if (shouldRerenderAfterBootstrap(currentRoute, !!silent)) render();
+          }
+        });
+    }
+
+    function capturePermohonanDraft(form) {
+      var fields = {};
+      var fd = new FormData(form);
+      fd.forEach(function (val, key) {
+        if (typeof val === "string") fields[key] = val;
+      });
+      state.permohonanDraft = fields;
+      return fields;
+    }
+
+    function captureKeberatanDraft(form) {
+      var fields = {};
+      var fd = new FormData(form);
+      fd.forEach(function (val, key) {
+        if (typeof val === "string") fields[key] = val;
+      });
+      state.keberatanDraft = fields;
+      return fields;
+    }
+
+    if (navToggle && navEl) {
+      navToggle.addEventListener("click", function () {
+        var open = navEl.classList.toggle("is-open");
+        navToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      navEl.addEventListener("click", function (e) {
+        if (e.target.closest(".nav-link") && navEl.classList.contains("is-open")) {
+          navEl.classList.remove("is-open");
+          navToggle.setAttribute("aria-expanded", "false");
+        }
+      });
+    }
+
+    window.addEventListener("hashchange", function () {
+      state.folderFilterQuery = "";
+      render();
+      var main = document.getElementById("main-content");
+      if (main) main.focus({ preventScroll: true });
+    });
+
+    appEl.addEventListener("click", function (e) {
+      var tabBtn = e.target.closest("[data-route]");
+      if (tabBtn) {
+        window.location.hash = tabBtn.getAttribute("data-route");
+        return;
+      }
+
+      var actionBtn = e.target.closest("[data-action]");
+      if (actionBtn) {
+        var act = actionBtn.getAttribute("data-action");
+        if (act === "clear-search") {
+          state.searchQuery = "";
+          render();
+        } else if (act === "refresh-data") {
+          loadBootstrap(true);
+        } else if (act === "reset-permohonan") {
+          state.permohonanSuccess = null;
+          state.permohonanDraft = {};
+          state.permohonanFiles = {};
+          state.permohonanFilesMeta = {};
+          state.permohonanErrors = {};
+          render();
+        } else if (act === "reset-keberatan") {
+          state.keberatanSuccess = null;
+          state.keberatanDraft = {};
+          state.keberatanFile = null;
+          state.keberatanFileMeta = null;
+          state.keberatanErrors = {};
+          render();
+        }
+        return;
+      }
+
+      var clearSlot = e.target.closest("[data-clear-file-slot]");
+      if (clearSlot) {
+        var pForm = document.getElementById("form-permohonan");
+        if (pForm) capturePermohonanDraft(pForm);
+        var slotToClear = clearSlot.getAttribute("data-clear-file-slot");
+        delete state.permohonanFiles[slotToClear];
+        delete state.permohonanFilesMeta[slotToClear];
+        delete state.permohonanErrors["file_" + slotToClear];
+        render();
+        return;
+      }
+
+      var clearKeb = e.target.closest("[data-clear-keberatan-file]");
+      if (clearKeb) {
+        var kForm = document.getElementById("form-keberatan");
+        if (kForm) captureKeberatanDraft(kForm);
+        state.keberatanFile = null;
+        state.keberatanFileMeta = null;
+        delete state.keberatanErrors.file_lampiran;
+        render();
+        return;
+      }
+
+      var focusLink = e.target.closest("[data-focus-field]");
+      if (focusLink) {
+        e.preventDefault();
+        var targetId = focusLink.getAttribute("data-focus-field");
+        var el = document.getElementById(targetId) || document.getElementById("file_" + targetId) || document.getElementById("keb_" + targetId);
+        if (el) el.focus();
+      }
+    });
+
+    appEl.addEventListener("change", function (e) {
+      if (e.target.name === "kategori_pemohon") {
+        var form = document.getElementById("form-permohonan");
+        if (form) capturePermohonanDraft(form);
+        state.permohonanCategory = e.target.value;
+        state.permohonanFiles = {};
+        state.permohonanFilesMeta = {};
+        state.permohonanErrors = {};
+        render();
+        var radio = document.getElementById("kategori_pemohon_" + state.permohonanCategory);
+        if (radio) radio.focus();
+        return;
+      }
+
+      var slot = e.target.getAttribute("data-file-slot");
+      if (slot) {
+        var pForm = document.getElementById("form-permohonan");
+        if (pForm) capturePermohonanDraft(pForm);
+        var file = e.target.files && e.target.files[0];
+        if (file) {
+          state.permohonanFiles[slot] = file;
+          state.permohonanFilesMeta[slot] = { name: file.name, size: file.size, type: inferMimeType(file) };
+          delete state.permohonanErrors["file_" + slot];
+        } else {
+          delete state.permohonanFiles[slot];
+          delete state.permohonanFilesMeta[slot];
+        }
+        render();
+        return;
+      }
+
+      if (e.target.getAttribute("data-keberatan-file")) {
+        var kForm = document.getElementById("form-keberatan");
+        if (kForm) captureKeberatanDraft(kForm);
+        var kebFile = e.target.files && e.target.files[0];
+        state.keberatanFile = kebFile || null;
+        state.keberatanFileMeta = kebFile ? { name: kebFile.name, size: kebFile.size, type: inferMimeType(kebFile) } : null;
+        delete state.keberatanErrors.file_lampiran;
+        render();
+      }
+    });
+
+    appEl.addEventListener("input", function (e) {
+      if (e.target.id === "folder-search-input") {
+        var pos = e.target.selectionStart;
+        state.folderFilterQuery = e.target.value;
+        render();
+        var reInput = document.getElementById("folder-search-input");
+        if (reInput) {
+          reInput.focus();
+          if (typeof pos === "number") reInput.setSelectionRange(pos, pos);
+        }
+      }
+    });
+
+    appEl.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var form = e.target;
+
+      if (form.id === "global-search-form") {
+        var searchInput = document.getElementById("global-search-input");
+        state.searchQuery = searchInput ? searchInput.value : "";
+        render();
+        return;
+      }
+
+      if (form.id === "form-cek-status") {
+        var ticketInput = document.getElementById("status-ticket-input");
+        var ticket = ticketInput ? ticketInput.value.trim().toUpperCase() : "";
+        state.statusTicketQuery = ticket;
+        state.statusError = "";
+        state.statusResult = null;
+
+        if (!utils.isTicketFormatValid(ticket)) {
+          state.statusError = "Format nomor tiket tidak valid. Gunakan format seperti PPID-2026-0001.";
+          render();
+          return;
+        }
+        if (state.previewMode) {
+          state.statusError = "API_BASE_URL belum diisi pada config.js sehingga pengecekan server belum aktif.";
+          render();
+          return;
+        }
+
+        state.statusLoading = true;
+        render();
+        fetchApiGetWithFallback(config.API_BASE_URL, { action: "status", ticket: ticket })
+          .then(function (res) {
+            state.statusLoading = false;
+            if (!res || !res.ok) throw new Error((res && res.error) || "Gagal mengecek status tiket.");
+            state.statusResult = res;
+            render();
+          })
+          .catch(function (err) {
+            state.statusLoading = false;
+            state.statusError = err.message || "Terjadi kesalahan saat memeriksa tiket.";
+            render();
+          });
+        return;
+      }
+
+      if (form.id === "form-permohonan") {
+        var pFields = capturePermohonanDraft(form);
+        pFields.kategori_pemohon = state.permohonanCategory;
+        var pCheck = utils.validatePermohonanForm(pFields, state.permohonanFiles, config);
+        if (!pCheck.valid) {
+          state.permohonanErrors = pCheck.errors;
+          render();
+          var sum = document.getElementById("permohonan-error-summary");
+          if (sum) sum.focus();
+          return;
+        }
+        if (state.previewMode) {
+          state.permohonanErrors = { _form: "API_BASE_URL belum diisi pada config.js. Silakan deploy Code.gs terlebih dahulu." };
+          render();
+          return;
+        }
+
+        state.permohonanErrors = {};
+        state.permohonanSubmitting = true;
+        render();
+
+        var slotKeys = Object.keys(state.permohonanFiles);
+        Promise.all(slotKeys.map(function (sk) {
+          var f = state.permohonanFiles[sk];
+          return readFileAsDataUrl(f).then(function (dataUrl) {
+            return { slot: sk, name: f.name, mimeType: inferMimeType(f), sizeBytes: f.size, dataUrl: dataUrl };
+          });
+        }))
+          .then(function (encoded) {
+            return postApiJson(config.API_BASE_URL, buildSubmissionPayload("submitPermohonan", pFields, encoded));
+          })
+          .then(function (res) {
+            state.permohonanSubmitting = false;
+            if (!res || !res.ok) throw new Error((res && res.error) || "Pengiriman permohonan gagal.");
+            state.permohonanSuccess = res;
+            state.permohonanFiles = {};
+            state.permohonanFilesMeta = {};
+            loadBootstrap(true, true);
+            render();
+          })
+          .catch(function (err) {
+            state.permohonanSubmitting = false;
+            state.permohonanErrors = { _form: err.message || "Gagal mengirim permohonan ke server." };
+            render();
+            var sum = document.getElementById("permohonan-error-summary");
+            if (sum) sum.focus();
+          });
+        return;
+      }
+
+      if (form.id === "form-keberatan") {
+        var kFields = captureKeberatanDraft(form);
+        var kCheck = utils.validateKeberatanForm(kFields, state.keberatanFile, config);
+        if (!kCheck.valid) {
+          state.keberatanErrors = kCheck.errors;
+          render();
+          var kSum = document.getElementById("keberatan-error-summary");
+          if (kSum) kSum.focus();
+          return;
+        }
+        if (state.previewMode) {
+          state.keberatanErrors = { _form: "API_BASE_URL belum diisi pada config.js. Silakan deploy Code.gs terlebih dahulu." };
+          render();
+          return;
+        }
+
+        state.keberatanErrors = {};
+        state.keberatanSubmitting = true;
+        render();
+
+        var filePromise = state.keberatanFile
+          ? readFileAsDataUrl(state.keberatanFile).then(function (dataUrl) {
+              return [{ slot: "lampiran", name: state.keberatanFile.name, mimeType: inferMimeType(state.keberatanFile), sizeBytes: state.keberatanFile.size, dataUrl: dataUrl }];
+            })
+          : Promise.resolve([]);
+
+        filePromise
+          .then(function (encoded) {
+            return postApiJson(config.API_BASE_URL, buildSubmissionPayload("submitKeberatan", kFields, encoded));
+          })
+          .then(function (res) {
+            state.keberatanSubmitting = false;
+            if (!res || !res.ok) throw new Error((res && res.error) || "Pengiriman keberatan gagal.");
+            state.keberatanSuccess = res;
+            state.keberatanFile = null;
+            state.keberatanFileMeta = null;
+            loadBootstrap(true, true);
+            render();
+          })
+          .catch(function (err) {
+            state.keberatanSubmitting = false;
+            state.keberatanErrors = { _form: err.message || "Gagal mengirim keberatan ke server." };
+            render();
+            var kSum = document.getElementById("keberatan-error-summary");
+            if (kSum) kSum.focus();
+          });
+      }
+    });
+
+    render();
+    loadBootstrap(false);
+  }
+
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initBrowserApp);
+    } else {
+      initBrowserApp();
+    }
+  }
+
+  var api = {
+    renderDocumentsList: renderDocumentsList,
+    renderAppPage: renderAppPage,
+    getPageTitle: getPageTitle,
+    buildSubmissionPayload: buildSubmissionPayload,
+    fetchApiGetWithFallback: fetchApiGetWithFallback,
+    postApiJson: postApiJson,
+    inferMimeType: inferMimeType,
+    shouldApplyFatalBootstrapError: shouldApplyFatalBootstrapError,
+    shouldRerenderAfterBootstrap: shouldRerenderAfterBootstrap
+  };
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = api;
+  }
+  root.PPIDApp = api;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+</script>
+</body>
+</html>

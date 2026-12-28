@@ -1,0 +1,10 @@
+{
+  "name": "ppid-bdk-bandung",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Portal Layanan Informasi Publik PPID Pelaksana Balai Diklat Keagamaan (BDK) Bandung",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "build:gas": "node scripts/build-gas.mjs"
+  }
+}
