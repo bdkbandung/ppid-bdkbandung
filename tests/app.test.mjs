@@ -187,3 +187,37 @@ test("shouldRenderBootstrapUpdate mencegah overwrite input form aktif dan error 
   assert.equal(app.shouldRerenderAfterBootstrap({ page: "permohonan", tab: "permohonan" }, true), false);
   assert.equal(app.shouldRerenderAfterBootstrap({ page: "beranda", tab: null }, true), true);
 });
+
+test("Desain modern Beranda dan sub-halaman menyertakan logo Kemenag, hero split, page-header, dan status pratinjau non-intrusif", () => {
+  const previewState = {
+    loading: false,
+    error: "",
+    previewMode: true,
+    folders: { profil: [], dip: [], berkala: [], sertaMerta: [], setiapSaat: [], standar: [], laporan: [] },
+    stats: { totalPermohonan: 3, prosesPermohonan: 1, selesaiPermohonan: 2, totalKeberatan: 0 },
+    searchQuery: "",
+    folderFilterQuery: ""
+  };
+
+  const berandaHtml = app.renderAppPage({ page: "beranda", tab: null }, previewState, config);
+  assert.ok(berandaHtml.includes("hero__grid"), "Beranda memakai layout split hero modern");
+  assert.ok(berandaHtml.includes("hero__panel"), "Beranda menyertakan panel ringkasan layanan di hero");
+  assert.ok(berandaHtml.includes("logo-kemenag.png"), "Hero menampilkan logo Kementerian Agama RI");
+  assert.ok(berandaHtml.includes("preview-status"), "Mode pratinjau memakai strip status halus");
+  assert.ok(
+    berandaHtml.indexOf('class="hero') < berandaHtml.indexOf("preview-status"),
+    "Hero harus tampil paling atas sebelum catatan mode pratinjau"
+  );
+  assert.ok(berandaHtml.includes("shortcut-card__icon"), "Kartu kategori memiliki ikon SVG modern");
+
+  for (const r of [
+    { page: "profil", tab: null },
+    { page: "informasi", tab: "dip" },
+    { page: "standar-layanan", tab: null },
+    { page: "permohonan", tab: "permohonan" },
+    { page: "laporan", tab: null }
+  ]) {
+    const subHtml = app.renderAppPage(r, previewState, config);
+    assert.ok(subHtml.includes("page-header"), `Halaman ${r.page} harus memakai page-header modern`);
+  }
+});

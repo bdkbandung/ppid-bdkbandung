@@ -12,12 +12,19 @@ export function bundleForGas(frontendDir) {
   const configPath = path.join(frontendDir, "config.js");
   const utilsPath = path.join(frontendDir, "utils.js");
   const appPath = path.join(frontendDir, "app.js");
+  const logoPath = path.join(frontendDir, "assets", "logo-kemenag.png");
 
   let html = fs.readFileSync(htmlPath, "utf8");
   const css = fs.readFileSync(cssPath, "utf8");
   const configJs = escapeScriptCloseTags(fs.readFileSync(configPath, "utf8"));
   const utilsJs = escapeScriptCloseTags(fs.readFileSync(utilsPath, "utf8"));
   const appJs = escapeScriptCloseTags(fs.readFileSync(appPath, "utf8"));
+
+  if (fs.existsSync(logoPath)) {
+    const logoBase64 = fs.readFileSync(logoPath).toString("base64");
+    const logoDataUri = `data:image/png;base64,${logoBase64}`;
+    html = html.replace(/\.\/assets\/logo-kemenag\.png/g, () => logoDataUri);
+  }
 
   html = html.replace(
     /<link\s+rel=["']stylesheet["']\s+href=["']\.\/styles\.css["']\s*\/?>/i,

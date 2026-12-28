@@ -15,6 +15,24 @@
     return "#";
   }
 
+  function getLogoSrc() {
+    if (typeof document !== "undefined") {
+      var img = document.querySelector(".brand__logo");
+      if (img && img.getAttribute("src")) return img.getAttribute("src");
+    }
+    return "./assets/" + "logo-kemenag.png";
+  }
+
+  function countTotalDocs(folders) {
+    var total = 0;
+    var map = folders || {};
+    var keys = Object.keys(map);
+    for (var i = 0; i < keys.length; i++) {
+      if (Array.isArray(map[keys[i]])) total += map[keys[i]].length;
+    }
+    return total;
+  }
+
   function iconSvg(name) {
     var icons = {
       doc: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
@@ -24,7 +42,18 @@
       check: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
       alert: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
       refresh: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>',
-      external: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>'
+      external: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>',
+      shield: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+      clock: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+      building: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9h1"/><path d="M9 13h1"/><path d="M9 17h1"/></svg>',
+      folder: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',
+      calendar: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+      bolt: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+      layers: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+      lock: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+      chart: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+      user: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+      arrowRight: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>'
     };
     return icons[name] || "";
   }
@@ -76,12 +105,15 @@
 
       html +=
         '<li class="doc-item">' +
+        '<div class="doc-item__lead">' +
+        '<span class="doc-item__icon">' + iconSvg("doc") + "</span>" +
         '<div class="doc-item__info">' +
-        '<p class="doc-item__name">' + iconSvg("doc") + " " + docName + "</p>" +
+        '<p class="doc-item__name">' + docName + "</p>" +
         '<div class="doc-item__meta">' +
         catBadge +
         "<span>Diperbarui: " + dateText + "</span>" +
         '<span class="mono">Ukuran: ' + sizeText + "</span>" +
+        "</div>" +
         "</div>" +
         "</div>" +
         '<div class="doc-item__actions">' +
@@ -96,19 +128,22 @@
     return html;
   }
 
-  function renderPreviewBanner(state) {
-    if (!state.previewMode && !state.error) return "";
-    if (state.error) {
-      return (
-        '<div class="notice-box notice-box--error stack-sm" role="alert">' +
-        "<p style=\"margin:0\"><strong>Gagal memuat data server:</strong> " + getUtils().escapeHtml(state.error) + "</p>" +
-        '<div><button type="button" class="btn btn--secondary btn--sm" data-action="refresh-data">' + iconSvg("refresh") + " Coba Muat Ulang</button></div>" +
-        "</div>"
-      );
-    }
+  function renderErrorBanner(state) {
+    if (!state.error) return "";
     return (
-      '<div class="notice-box notice-box--warning" role="status">' +
-      "<p style=\"margin:0\"><strong>Mode Pratinjau Konfigurasi:</strong> <code>API_BASE_URL</code> di <code>frontend/config.js</code> belum diisi URL deployment Apps Script (<code>/exec</code>). Struktur 6 Rumah sudah aktif; dokumen Drive dan pengiriman form akan aktif setelah URL API terpasang.</p>" +
+      '<div class="notice-box notice-box--error stack-sm" role="alert">' +
+      "<p style=\"margin:0\"><strong>Gagal memuat data server:</strong> " + getUtils().escapeHtml(state.error) + "</p>" +
+      '<div><button type="button" class="btn btn--secondary btn--sm" data-action="refresh-data">' + iconSvg("refresh") + " Coba Muat Ulang</button></div>" +
+      "</div>"
+    );
+  }
+
+  function renderPreviewBanner(state) {
+    if (!state.previewMode) return "";
+    return (
+      '<div class="preview-status" role="status">' +
+      '<span class="badge badge--neutral">Mode Pratinjau</span>' +
+      "<span><code>API_BASE_URL</code> di <code>frontend/config.js</code> belum diisi URL Web App Apps Script (<code>/exec</code>). Tampilan portal siap; sinkronisasi dokumen Drive dan kirim formulir akan aktif setelah backend terpasang.</span>" +
       "</div>"
     );
   }
@@ -119,9 +154,11 @@
     var inst = config.INSTITUTION || {};
     var svc = config.SERVICE_INFO || {};
     var links = config.LINKS || {};
+    var stats = state.stats || {};
     var titleMap = folderTitleMap(config);
     var query = String(state.searchQuery || "").trim();
     var searchResults = query ? u.filterDocuments(state.folders, query) : [];
+    var totalDocs = countTotalDocs(state.folders);
 
     var searchHtml = "";
     if (query) {
@@ -136,15 +173,31 @@
         "</div>";
     }
 
+    var shortcutIcons = {
+      dip: "folder",
+      berkala: "calendar",
+      sertaMerta: "bolt",
+      setiapSaat: "layers",
+      dikecualikan: "lock",
+      laporan: "chart"
+    };
     var shortcutKeys = ["dip", "berkala", "sertaMerta", "setiapSaat", "dikecualikan", "laporan"];
     var shortcutsHtml = '<div class="grid-cards">';
     for (var i = 0; i < shortcutKeys.length; i++) {
       var k = shortcutKeys[i];
+      var iconMarkup = iconSvg(shortcutIcons[k] || "folder");
       if (k === "dikecualikan") {
         shortcutsHtml +=
           '<a class="shortcut-card" href="#informasi/dikecualikan">' +
-          '<div class="shortcut-card__head"><strong>Informasi Dikecualikan</strong><span class="badge badge--amber">Pasal 17 UU KIP</span></div>' +
-          "<p style=\"margin:0;font-size:0.93rem;color:var(--color-text-muted)\">Penjelasan hukum &amp; daftar jenis informasi yang dikecualikan berdasarkan uji konsekuensi.</p>" +
+          '<div class="shortcut-card__head">' +
+          '<span class="shortcut-card__icon shortcut-card__icon--amber">' + iconMarkup + "</span>" +
+          '<span class="badge badge--amber">Pasal 17 UU KIP</span>' +
+          "</div>" +
+          "<div>" +
+          '<strong class="shortcut-card__title">Informasi Dikecualikan</strong>' +
+          '<p class="shortcut-card__desc">Penjelasan hukum &amp; daftar jenis informasi yang dikecualikan berdasarkan uji konsekuensi.</p>' +
+          "</div>" +
+          '<span class="shortcut-card__cta">Lihat ketentuan ' + iconSvg("arrowRight") + "</span>" +
           "</a>";
         continue;
       }
@@ -153,65 +206,115 @@
       var href = k === "laporan" ? "#laporan" : "#informasi/" + k;
       shortcutsHtml +=
         '<a class="shortcut-card" href="' + href + '">' +
-        '<div class="shortcut-card__head"><strong>' + esc(meta.title) + '</strong><span class="badge badge--teal mono">' + count + " file</span></div>" +
-        '<p style="margin:0;font-size:0.93rem;color:var(--color-text-muted)">' + esc(meta.description) + "</p>" +
+        '<div class="shortcut-card__head">' +
+        '<span class="shortcut-card__icon">' + iconMarkup + "</span>" +
+        '<span class="badge badge--teal mono">' + count + " file</span>" +
+        "</div>" +
+        "<div>" +
+        '<strong class="shortcut-card__title">' + esc(meta.title) + "</strong>" +
+        '<p class="shortcut-card__desc">' + esc(meta.description) + "</p>" +
+        "</div>" +
+        '<span class="shortcut-card__cta">Buka kategori ' + iconSvg("arrowRight") + "</span>" +
         "</a>";
     }
     shortcutsHtml += "</div>";
 
     return (
       '<div class="stack-lg">' +
-      renderPreviewBanner(state) +
-      '<section class="hero">' +
-      '<span class="eyebrow">' + esc(inst.ministry) + " &bull; " + esc(inst.unitName) + "</span>" +
+      renderErrorBanner(state) +
+      '<section class="hero" aria-label="Pengantar PPID BDK Bandung">' +
+      '<div class="hero__grid">' +
+      "<div>" +
+      '<span class="hero__badge">' + iconSvg("shield") + " " + esc(inst.ministry) + " &bull; UU No. 14 Tahun 2008</span>" +
       "<h1>" + esc(inst.ppidTitle) + "</h1>" +
-      '<p class="prose-measure" style="margin:0;color:var(--color-text-secondary)">' +
-      esc(inst.tagline) + ". Portal ini menyediakan akses informasi publik serta layanan permohonan dan keberatan informasi secara daring sesuai UU No. 14 Tahun 2008." +
+      '<p class="hero__lead prose-measure">' +
+      esc(inst.tagline) + ". Portal ini menyediakan layanan informasi publik, Daftar Informasi Publik (DIP), serta pengajuan permohonan dan keberatan informasi secara daring." +
       "</p>" +
       '<div class="hero__actions">' +
-      '<a class="btn btn--primary" href="#permohonan">Ajukan Permohonan Informasi</a>' +
-      '<a class="btn btn--secondary" href="#informasi">Jelajahi Daftar Informasi Publik</a>' +
-      '<a class="btn btn--secondary" href="#permohonan/status">Cek Status Tiket</a>' +
+      '<a class="btn btn--hero-primary" href="#permohonan">Ajukan Permohonan Informasi</a>' +
+      '<a class="btn btn--hero-secondary" href="#informasi">Jelajahi Daftar Informasi</a>' +
+      '<a class="btn btn--hero-secondary" href="#permohonan/status">Cek Status Tiket</a>' +
+      "</div>" +
+      "</div>" +
+      '<aside class="hero__panel" aria-label="Identitas lembaga dan ringkasan layanan">' +
+      '<div class="hero__seal">' +
+      '<div class="hero__logo-wrap">' +
+      '<img class="hero__logo" src="' + esc(getLogoSrc()) + '" alt="Logo Kementerian Agama Republik Indonesia" width="48" height="43">' +
+      "</div>" +
+      '<div class="hero__seal-text">' +
+      "<strong>" + esc(inst.unitName) + "</strong>" +
+      "<span>Budaya Kerja: " + esc(inst.workCulture) + "</span>" +
+      "</div>" +
+      "</div>" +
+      '<div class="hero__stats">' +
+      '<div class="hero__stat"><span class="hero__stat-val">' + totalDocs + '</span><span class="hero__stat-label">Dokumen Publik</span></div>' +
+      '<div class="hero__stat"><span class="hero__stat-val">' + Number(stats.selesaiPermohonan || 0) + '</span><span class="hero__stat-label">Permohonan Selesai</span></div>' +
+      '<div class="hero__stat"><span class="hero__stat-val">10 HK</span><span class="hero__stat-label">Standar Jawaban</span></div>' +
+      '<div class="hero__stat"><span class="hero__stat-val">Rp 0</span><span class="hero__stat-label">Biaya Layanan</span></div>' +
+      "</div>" +
+      "</aside>" +
       "</div>" +
       "</section>" +
-      '<section class="card stack-sm" aria-labelledby="search-heading">' +
-      '<h2 id="search-heading">Pencarian Dokumen Informasi Publik</h2>' +
+      '<section class="search-card stack-sm" aria-labelledby="search-heading">' +
+      '<div class="section-head">' +
+      "<div>" +
+      '<h2 id="search-heading" style="margin:0">Pencarian Dokumen Informasi Publik</h2>' +
+      '<p class="section-head__sub">Telusuri seluruh dokumen resmi lintas 7 folder kategori PPID BDK Bandung.</p>' +
+      "</div>" +
+      '<button type="button" class="btn btn--secondary btn--sm" data-action="refresh-data">' + iconSvg("refresh") + " <span>Segarkan Data</span></button>" +
+      "</div>" +
       '<form id="global-search-form" class="search-bar" role="search">' +
       '<div class="field search-bar__input-wrap">' +
-      '<label class="field__label" for="global-search-input">Cari nama dokumen lintas seluruh kategori PPID</label>' +
-      '<input id="global-search-input" class="input" type="search" value="' + esc(state.searchQuery) + '" placeholder="Contoh: SK PPID, DIP, DIPA, LKJiP, SOP, SKM...">' +
+      '<label class="field__label sr-only" for="global-search-input">Cari nama dokumen lintas seluruh kategori PPID</label>' +
+      '<div class="input-icon-wrap">' +
+      '<span class="input-icon-wrap__icon">' + iconSvg("search") + "</span>" +
+      '<input id="global-search-input" class="input input--with-icon" type="search" value="' + esc(state.searchQuery) + '" placeholder="Contoh: SK PPID, DIP, DIPA, LKJiP, SOP, SKM...">' +
+      "</div>" +
       "</div>" +
       '<button type="submit" class="btn btn--primary">' + iconSvg("search") + " <span>Cari Dokumen</span></button>" +
       (query ? '<button type="button" class="btn btn--secondary" data-action="clear-search">Reset</button>' : "") +
       "</form>" +
       searchHtml +
       "</section>" +
-      '<section class="stack-sm" aria-labelledby="shortcuts-heading">' +
-      '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">' +
+      '<section class="stack-md" aria-labelledby="shortcuts-heading">' +
+      '<div class="section-head">' +
+      "<div>" +
       '<h2 id="shortcuts-heading" style="margin:0">Akses Cepat Kategori Informasi</h2>' +
-      '<button type="button" class="btn btn--secondary btn--sm" data-action="refresh-data">' + iconSvg("refresh") + " <span>Segarkan Data Drive</span></button>" +
+      '<p class="section-head__sub">Pilih kategori keterbukaan informasi sesuai klasifikasi PERKI SLIP No. 1 Tahun 2021.</p>' +
+      "</div>" +
       "</div>" +
       shortcutsHtml +
       "</section>" +
       '<section class="grid-2" aria-label="Ringkasan standar layanan dan kontak">' +
       '<div class="card stack-sm">' +
-      "<h3>Standar Biaya &amp; Jangka Waktu</h3>" +
-      '<p style="margin:0"><strong>Biaya Layanan:</strong> ' + esc(svc.cost) + "</p>" +
-      '<p style="margin:0"><strong>Waktu Tanggapan Permohonan:</strong> ' + esc(svc.responseSla) + "</p>" +
-      '<p style="margin:0"><strong>Waktu Layanan Keberatan:</strong> ' + esc(svc.objectionSla) + "</p>" +
-      '<div><a href="#standar-layanan">Lihat Maklumat &amp; Alur Lengkap</a></div>' +
+      '<div class="card__header">' +
+      '<span class="card__icon">' + iconSvg("clock") + "</span>" +
+      '<h3 style="margin:0">Standar Biaya &amp; Jangka Waktu</h3>' +
+      "</div>" +
+      '<dl class="info-list">' +
+      '<div class="info-list__item"><dt class="info-list__term">Biaya Layanan</dt><dd class="info-list__val" style="margin:0">' + esc(svc.cost) + "</dd></div>" +
+      '<div class="info-list__item"><dt class="info-list__term">Waktu Tanggapan Permohonan</dt><dd class="info-list__val" style="margin:0">' + esc(svc.responseSla) + "</dd></div>" +
+      '<div class="info-list__item"><dt class="info-list__term">Waktu Layanan Keberatan</dt><dd class="info-list__val" style="margin:0">' + esc(svc.objectionSla) + "</dd></div>" +
+      "</dl>" +
+      '<div style="padding-top:4px"><a class="shortcut-card__cta" href="#standar-layanan">Lihat Maklumat &amp; Alur Lengkap ' + iconSvg("arrowRight") + "</a></div>" +
       "</div>" +
       '<div class="card stack-sm">' +
-      "<h3>Meja Layanan &amp; Tautan Resmi</h3>" +
-      '<p style="margin:0"><strong>Alamat:</strong> ' + esc(svc.address) + "</p>" +
-      '<p style="margin:0"><strong>Jam Layanan:</strong> ' + esc(svc.serviceHours) + "</p>" +
-      '<p style="margin:0"><strong>Email PPID:</strong> ' + esc(svc.email) + " | <strong>WA/Telp:</strong> " + esc(svc.whatsapp) + "</p>" +
-      '<div style="display:flex;flex-wrap:wrap;gap:12px">' +
-      '<a href="' + esc(safeUrl(links.mainSite)) + '" target="_blank" rel="noopener noreferrer">Website BDK Bandung ' + iconSvg("external") + "</a>" +
-      '<a href="' + esc(safeUrl(links.ppidKemenag)) + '" target="_blank" rel="noopener noreferrer">PPID Utama Kemenag ' + iconSvg("external") + "</a>" +
+      '<div class="card__header">' +
+      '<span class="card__icon card__icon--amber">' + iconSvg("building") + "</span>" +
+      '<h3 style="margin:0">Meja Layanan &amp; Tautan Resmi</h3>' +
+      "</div>" +
+      '<dl class="info-list">' +
+      '<div class="info-list__item"><dt class="info-list__term">Alamat</dt><dd class="info-list__val" style="margin:0">' + esc(svc.address) + "</dd></div>" +
+      '<div class="info-list__item"><dt class="info-list__term">Jam Layanan</dt><dd class="info-list__val" style="margin:0">' + esc(svc.serviceHours) + "</dd></div>" +
+      '<div class="info-list__item"><dt class="info-list__term">Kontak PPID</dt><dd class="info-list__val" style="margin:0">Email: ' + esc(svc.email) + " | WA/Telp: " + esc(svc.whatsapp) + "</dd></div>" +
+      "</dl>" +
+      '<div style="display:flex;flex-wrap:wrap;gap:14px;padding-top:4px">' +
+      '<a class="shortcut-card__cta" href="' + esc(safeUrl(links.mainSite)) + '" target="_blank" rel="noopener noreferrer">Website BDK Bandung ' + iconSvg("external") + "</a>" +
+      '<a class="shortcut-card__cta" href="' + esc(safeUrl(links.ppidKemenag)) + '" target="_blank" rel="noopener noreferrer">PPID Utama Kemenag ' + iconSvg("external") + "</a>" +
       "</div>" +
       "</div>" +
       "</section>" +
+      renderPreviewBanner(state) +
       "</div>"
     );
   }
@@ -228,7 +331,10 @@
       var o = officials[i];
       officialsHtml +=
         '<div class="card stack-sm">' +
+        '<div class="card__header">' +
+        '<span class="card__icon">' + iconSvg("user") + "</span>" +
         '<span class="badge badge--teal">' + esc(o.role) + "</span>" +
+        "</div>" +
         '<h3 style="margin:0">' + esc(o.name) + "</h3>" +
         '<p style="margin:0;color:var(--color-text-muted)">' + esc(o.position) + "</p>" +
         "</div>";
@@ -237,16 +343,18 @@
 
     return (
       '<div class="stack-lg">' +
-      renderPreviewBanner(state) +
-      '<section class="card stack-sm">' +
+      renderErrorBanner(state) +
+      '<section class="page-header">' +
+      '<span class="page-header__eyebrow">' + iconSvg("shield") + " Kelembagaan PPID Pelaksana</span>" +
       "<h1>Profil PPID Pelaksana BDK Bandung</h1>" +
-      '<p class="prose-measure" style="margin:0">' +
-      "PPID Pelaksana " + esc(inst.unitName) + " bertugas mengelola, menyimpan, mendokumentasikan, mengamankan, serta melayani permohonan informasi publik di lingkungan satuan kerja sesuai ketentuan UU No. 14 Tahun 2008 dan regulasi PPID Kementerian Agama RI, selaras dengan budaya kerja " + esc(inst.workCulture) + "." +
+      '<p class="page-header__desc">' +
+      "PPID Pelaksana " + esc(inst.unitName) + " bertugas mengelola, mendokumentasikan, dan melayani permohonan informasi publik sesuai UU No. 14 Tahun 2008 serta budaya kerja " + esc(inst.workCulture) + "." +
       "</p>" +
       "</section>" +
+      renderPreviewBanner(state) +
       '<section class="grid-2">' +
       '<div class="card stack-sm">' +
-      "<h2>Visi &amp; Misi Layanan Informasi</h2>" +
+      '<div class="card__header"><span class="card__icon">' + iconSvg("shield") + '</span><h2 style="margin:0">Visi &amp; Misi Layanan Informasi</h2></div>' +
       '<p style="margin:0"><strong>Visi:</strong> Mewujudkan layanan informasi publik kediklatan keagamaan yang transparan, akuntabel, cepat, dan mudah diakses oleh seluruh masyarakat.</p>' +
       '<ul style="margin:0;padding-left:18px">' +
       "<li>Menyediakan dan memutakhirkan Daftar Informasi Publik (DIP) secara berkala.</li>" +
@@ -255,7 +363,7 @@
       "</ul>" +
       "</div>" +
       '<div class="card stack-sm">' +
-      "<h2>Tugas &amp; Fungsi Utama</h2>" +
+      '<div class="card__header"><span class="card__icon card__icon--amber">' + iconSvg("layers") + '</span><h2 style="margin:0">Tugas &amp; Fungsi Utama</h2></div>' +
       '<ul style="margin:0;padding-left:18px">' +
       "<li>Menghimpun, mengklasifikasikan, dan mendokumentasikan informasi publik di lingkungan BDK Bandung.</li>" +
       "<li>Menyusun dan memperbarui Daftar Informasi Publik (DIP) serta usulan informasi yang dikecualikan.</li>" +
@@ -321,19 +429,30 @@
 
     return (
       '<div class="stack-lg">' +
+      renderErrorBanner(state) +
+      '<section class="page-header">' +
+      '<span class="page-header__eyebrow">' + iconSvg("folder") + " Klasifikasi Informasi Publik</span>" +
+      "<h1>Daftar &amp; Klasifikasi Informasi Publik</h1>" +
+      '<p class="page-header__desc">Telusuri Daftar Informasi Publik (DIP), Informasi Berkala, Serta-Merta, Setiap Saat, dan Daftar Informasi yang Dikecualikan.</p>' +
+      "</section>" +
       renderPreviewBanner(state) +
       '<section class="card stack-md">' +
-      "<h1>Daftar &amp; Klasifikasi Informasi Publik</h1>" +
       tabButtons +
       '<div id="panel-info" role="tabpanel" aria-labelledby="tab-info-' + activeTab + '" class="stack-md">' +
+      '<div class="section-head">' +
       "<div>" +
       '<h2 style="margin-bottom:4px">' + esc(headingTitle) + "</h2>" +
       '<p class="prose-measure" style="margin:0;color:var(--color-text-muted)">' + esc(headingDesc) + "</p>" +
       "</div>" +
+      '<span class="badge badge--teal mono">' + docs.length + " dokumen</span>" +
+      "</div>" +
       extraBanner +
       '<div class="field">' +
       '<label class="field__label" for="folder-search-input">Saring dokumen pada kategori ini</label>' +
-      '<input id="folder-search-input" class="input" type="search" value="' + esc(filterQ) + '" placeholder="Ketik kata kunci nama file...">' +
+      '<div class="input-icon-wrap">' +
+      '<span class="input-icon-wrap__icon">' + iconSvg("search") + "</span>" +
+      '<input id="folder-search-input" class="input input--with-icon" type="search" value="' + esc(filterQ) + '" placeholder="Ketik kata kunci nama file...">' +
+      "</div>" +
       "</div>" +
       renderDocumentsList(docs, folderMeta, {
         customEmptyMessage: filterQ
@@ -354,9 +473,14 @@
 
     return (
       '<div class="stack-lg">' +
+      renderErrorBanner(state) +
+      '<section class="page-header">' +
+      '<span class="page-header__eyebrow">' + iconSvg("clock") + " Maklumat, SOP &amp; Dasar Hukum</span>" +
+      "<h1>Standar Layanan &amp; Regulasi PPID</h1>" +
+      '<p class="page-header__desc">Komitmen pelayanan, alur permohonan, waktu tanggapan, dan ketentuan biaya di lingkungan BDK Bandung.</p>' +
+      "</section>" +
       renderPreviewBanner(state) +
       '<section class="card stack-md">' +
-      "<h1>Standar Layanan &amp; Regulasi PPID</h1>" +
       "<div>" +
       "<h2>Maklumat Pelayanan Informasi Publik</h2>" +
       '<blockquote class="maklumat-quote">' + esc(config.MAKLUMAT) + "</blockquote>" +
@@ -659,9 +783,14 @@
 
     return (
       '<div class="stack-lg">' +
+      renderErrorBanner(state) +
+      '<section class="page-header">' +
+      '<span class="page-header__eyebrow">' + iconSvg("doc") + " Layanan Permohonan Informasi</span>" +
+      "<h1>Loket Layanan Permohonan &amp; Keberatan Informasi</h1>" +
+      '<p class="page-header__desc">Ajukan permohonan informasi publik secara daring sesuai PERKI No. 1 Tahun 2021, ajukan keberatan, atau pantau progres tiket Anda.</p>' +
+      "</section>" +
       renderPreviewBanner(state) +
       '<section class="card stack-md">' +
-      "<h1>Loket Layanan Permohonan &amp; Keberatan Informasi</h1>" +
       tabButtons +
       '<div id="panel-layanan" role="tabpanel" aria-labelledby="tab-layanan-' + activeTab + '">' +
       bodyHtml +
@@ -678,14 +807,19 @@
 
     return (
       '<div class="stack-lg">' +
+      renderErrorBanner(state) +
+      '<section class="page-header">' +
+      '<span class="page-header__eyebrow">' + iconSvg("chart") + " Transparansi &amp; Statistik</span>" +
+      "<h1>Laporan Layanan Informasi Publik</h1>" +
+      '<p class="page-header__desc">Rekapitulasi statistik pelayanan permohonan informasi dan arsip laporan berkala PPID Pelaksana BDK Bandung.</p>' +
+      "</section>" +
       renderPreviewBanner(state) +
       '<section class="stack-sm">' +
-      "<h1>Laporan Layanan Informasi Publik</h1>" +
       '<div class="grid-4">' +
-      '<div class="kpi-card"><div class="kpi-card__value">' + Number(stats.totalPermohonan || 0) + '</div><div class="kpi-card__label">Total Permohonan Masuk</div></div>' +
-      '<div class="kpi-card"><div class="kpi-card__value">' + Number(stats.prosesPermohonan || 0) + '</div><div class="kpi-card__label">Sedang Diproses</div></div>' +
-      '<div class="kpi-card"><div class="kpi-card__value">' + Number(stats.selesaiPermohonan || 0) + '</div><div class="kpi-card__label">Permohonan Selesai</div></div>' +
-      '<div class="kpi-card"><div class="kpi-card__value">' + Number(stats.totalKeberatan || 0) + '</div><div class="kpi-card__label">Total Keberatan</div></div>' +
+      '<div class="kpi-card"><div class="kpi-card__top"><span class="kpi-card__label">Total Permohonan Masuk</span><span class="card__icon">' + iconSvg("doc") + '</span></div><div class="kpi-card__value">' + Number(stats.totalPermohonan || 0) + "</div></div>" +
+      '<div class="kpi-card"><div class="kpi-card__top"><span class="kpi-card__label">Sedang Diproses</span><span class="card__icon card__icon--amber">' + iconSvg("clock") + '</span></div><div class="kpi-card__value">' + Number(stats.prosesPermohonan || 0) + "</div></div>" +
+      '<div class="kpi-card"><div class="kpi-card__top"><span class="kpi-card__label">Permohonan Selesai</span><span class="card__icon">' + iconSvg("check") + '</span></div><div class="kpi-card__value">' + Number(stats.selesaiPermohonan || 0) + "</div></div>" +
+      '<div class="kpi-card"><div class="kpi-card__top"><span class="kpi-card__label">Total Keberatan</span><span class="card__icon card__icon--amber">' + iconSvg("alert") + '</span></div><div class="kpi-card__value">' + Number(stats.totalKeberatan || 0) + "</div></div>" +
       "</div>" +
       "</section>" +
       '<section class="card stack-sm">' +

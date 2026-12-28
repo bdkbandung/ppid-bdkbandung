@@ -17,6 +17,8 @@ test("bundleForGas menyatukan frontend/* menjadi gas/Index.html tanpa dependensi
   assert.ok(output.includes("PPIDUtils"), "utils.js harus di-inline");
   assert.ok(output.includes("PPIDApp"), "app.js harus di-inline");
   assert.ok(output.includes("Lexend") && output.includes("Source+Sans+3"), "Google Fonts tetap ada");
+  assert.ok(output.includes("data:image/png;base64,"), "logo Kemenag harus di-inline ke base64 agar gas/Index.html mandiri");
+  assert.equal(output.includes("./assets/logo-kemenag.png"), false, "tidak boleh ada path relatif ./assets/logo-kemenag.png tersisa di gas/Index.html");
   assert.equal(output.includes("./styles.css"), false);
   assert.equal(output.includes("./config.js"), false);
   assert.equal(output.includes("./utils.js"), false);
