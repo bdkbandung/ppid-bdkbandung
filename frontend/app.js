@@ -53,9 +53,50 @@
       lock: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
       chart: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
       user: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
-      arrowRight: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>'
+      arrowUp: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>',
+      arrowRight: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>',
+      pause: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>',
+      play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>',
+      star: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
     };
     return icons[name] || "";
+  }
+
+  function renderPdfEmbedFrame(doc, options) {
+    var u = getUtils();
+    var esc = u.escapeHtml;
+    var opts = options || {};
+    var item = doc || {};
+    var previewUrl = typeof u.buildDrivePreviewUrl === "function" ? u.buildDrivePreviewUrl(item) : "";
+    var titleText = esc(item.name || "Dokumen PDF PPID");
+    var viewUrl = esc(safeUrl(item.viewUrl || previewUrl));
+    var downloadUrl = esc(safeUrl(item.downloadUrl || item.viewUrl || previewUrl));
+
+    if (!previewUrl) {
+      return (
+        '<div class="notice-box notice-box--warning" role="status">' +
+        '<p style="margin:0"><strong>Pratinjau tidak tersedia:</strong> Tautan pratinjau Google Drive untuk dokumen ini belum valid.</p>' +
+        "</div>"
+      );
+    }
+
+    var showHeader = opts.showHeader !== false;
+    var headerHtml = showHeader
+      ? '<div class="pdf-embed-shell__bar">' +
+        '<p class="pdf-embed-shell__name">' + iconSvg("doc") + " " + titleText + "</p>" +
+        '<div class="pdf-embed-shell__links">' +
+        '<a class="btn btn--secondary btn--sm" href="' + viewUrl + '" target="_blank" rel="noopener noreferrer">' + iconSvg("external") + " <span>Buka di Tab Baru</span></a>" +
+        '<a class="btn btn--primary btn--sm" href="' + downloadUrl + '" target="_blank" rel="noopener noreferrer">' + iconSvg("download") + " <span>Unduh</span></a>" +
+        "</div>" +
+        "</div>"
+      : "";
+
+    return (
+      '<div class="pdf-embed-shell">' +
+      headerHtml +
+      '<iframe class="pdf-embed-frame" src="' + esc(previewUrl) + '" title="Pratinjau PDF ' + titleText + '" width="100%" height="640" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>' +
+      "</div>"
+    );
   }
 
   function folderTitleMap(config) {
@@ -99,26 +140,30 @@
       var dateText = esc(u.formatDateId(d.updatedAt));
       var vUrl = esc(safeUrl(d.viewUrl));
       var dlUrl = esc(safeUrl(d.downloadUrl || d.viewUrl));
+      var previewUrl = typeof u.buildDrivePreviewUrl === "function" ? u.buildDrivePreviewUrl(d) : "";
+      var folderAttr = d.folderKey || (folderMeta && folderMeta.key) || "";
       var catBadge = opts.showFolderBadge && d.folderKey
         ? '<span class="badge badge--teal">' + esc(titleMap[d.folderKey] || d.folderKey) + "</span>"
+        : "";
+      var embedBtn = previewUrl && d.id
+        ? '<button type="button" class="btn btn--secondary btn--sm" data-preview-doc-id="' + esc(d.id) + '" data-preview-folder="' + esc(folderAttr) + '">' +
+          iconSvg("eye") + ' <span>Baca (Embed)</span><span class="sr-only"> ' + docName + "</span></button>"
         : "";
 
       html +=
         '<li class="doc-item">' +
-        '<div class="doc-item__lead">' +
-        '<span class="doc-item__icon">' + iconSvg("doc") + "</span>" +
         '<div class="doc-item__info">' +
-        '<p class="doc-item__name">' + docName + "</p>" +
+        '<p class="doc-item__name">' + iconSvg("doc") + " " + docName + "</p>" +
         '<div class="doc-item__meta">' +
         catBadge +
         "<span>Diperbarui: " + dateText + "</span>" +
         '<span class="mono">Ukuran: ' + sizeText + "</span>" +
         "</div>" +
         "</div>" +
-        "</div>" +
         '<div class="doc-item__actions">' +
+        embedBtn +
         '<a class="btn btn--secondary btn--sm" href="' + vUrl + '" target="_blank" rel="noopener noreferrer">' +
-        iconSvg("eye") + ' <span>Lihat</span><span class="sr-only"> ' + docName + "</span></a>" +
+        iconSvg("external") + ' <span>Tab Baru</span><span class="sr-only"> ' + docName + "</span></a>" +
         '<a class="btn btn--primary btn--sm" href="' + dlUrl + '" target="_blank" rel="noopener noreferrer">' +
         iconSvg("download") + ' <span>Unduh</span><span class="sr-only"> ' + docName + "</span></a>" +
         "</div>" +
@@ -158,163 +203,180 @@
     var titleMap = folderTitleMap(config);
     var query = String(state.searchQuery || "").trim();
     var searchResults = query ? u.filterDocuments(state.folders, query) : [];
-    var totalDocs = countTotalDocs(state.folders);
+    var totalDocs = typeof stats.totalDocuments === "number" && stats.totalDocuments > 0
+      ? stats.totalDocuments
+      : countTotalDocs(state.folders);
 
-    var searchHtml = "";
+    var chips = Array.isArray(config.HERO_SEARCH_CHIPS) ? config.HERO_SEARCH_CHIPS : [];
+    var chipsHtml = '<div class="hero-chips" aria-label="Pintasan pencarian populer">';
+    for (var c = 0; c < chips.length; c++) {
+      var ch = chips[c];
+      if (ch.route) {
+        chipsHtml += '<a class="hero-chip" href="' + esc(ch.route) + '">' + esc(ch.label) + "</a>";
+      } else {
+        chipsHtml += '<button type="button" class="hero-chip" data-hero-chip-query="' + esc(ch.query || ch.label) + '">' + esc(ch.label) + "</button>";
+      }
+    }
+    chipsHtml += "</div>";
+
+    var heroPhotoHtml = config.HERO_BG_IMAGE_URL
+      ? '<img class="nimbus-hero__photo" src="' + esc(safeUrl(config.HERO_BG_IMAGE_URL)) + '" alt="" width="1600" height="900">'
+      : "";
+
+    var searchBandHtml = "";
     if (query) {
-      searchHtml =
-        '<div class="stack-sm" style="margin-top:16px">' +
-        "<p style=\"margin:0;font-weight:700\">Hasil pencarian untuk &ldquo;" + esc(query) + "&rdquo; (" + searchResults.length + " dokumen):</p>" +
+      searchBandHtml =
+        '<section class="search-results-band" aria-label="Hasil pencarian dokumen">' +
+        '<div class="container stack-sm">' +
+        '<div class="section-heading">' +
+        '<div><h2 style="margin:0">Hasil Pencarian Dokumen</h2><p class="section-heading__sub">Menampilkan ' + searchResults.length + ' dokumen untuk kata kunci &ldquo;' + esc(query) + '&rdquo;.</p></div>' +
+        '<button type="button" class="btn btn--secondary btn--sm" data-action="clear-search">Tutup Hasil</button>' +
+        "</div>" +
         renderDocumentsList(searchResults, null, {
           showFolderBadge: true,
           folderTitles: titleMap,
           customEmptyMessage: "Tidak ditemukan dokumen yang cocok dengan kata kunci tersebut. Coba kata kunci lain seperti SK, DIP, DIPA, SOP, atau Laporan."
         }) +
-        "</div>";
+        "</div>" +
+        "</section>";
     }
 
-    var shortcutIcons = {
-      dip: "folder",
-      berkala: "calendar",
-      sertaMerta: "bolt",
-      setiapSaat: "layers",
-      dikecualikan: "lock",
-      laporan: "chart"
-    };
-    var shortcutKeys = ["dip", "berkala", "sertaMerta", "setiapSaat", "dikecualikan", "laporan"];
-    var shortcutsHtml = '<div class="grid-cards">';
-    for (var i = 0; i < shortcutKeys.length; i++) {
-      var k = shortcutKeys[i];
-      var iconMarkup = iconSvg(shortcutIcons[k] || "folder");
-      if (k === "dikecualikan") {
-        shortcutsHtml +=
-          '<a class="shortcut-card" href="#informasi/dikecualikan">' +
-          '<div class="shortcut-card__head">' +
-          '<span class="shortcut-card__icon shortcut-card__icon--amber">' + iconMarkup + "</span>" +
-          '<span class="badge badge--amber">Pasal 17 UU KIP</span>' +
-          "</div>" +
-          "<div>" +
-          '<strong class="shortcut-card__title">Informasi Dikecualikan</strong>' +
-          '<p class="shortcut-card__desc">Penjelasan hukum &amp; daftar jenis informasi yang dikecualikan berdasarkan uji konsekuensi.</p>' +
-          "</div>" +
-          '<span class="shortcut-card__cta">Lihat ketentuan ' + iconSvg("arrowRight") + "</span>" +
-          "</a>";
-        continue;
-      }
-      var meta = findFolderMeta(config, k);
-      var count = Array.isArray(state.folders[k]) ? state.folders[k].length : 0;
-      var href = k === "laporan" ? "#laporan" : "#informasi/" + k;
-      shortcutsHtml +=
-        '<a class="shortcut-card" href="' + href + '">' +
-        '<div class="shortcut-card__head">' +
-        '<span class="shortcut-card__icon">' + iconMarkup + "</span>" +
-        '<span class="badge badge--teal mono">' + count + " file</span>" +
+    var quickActions = [
+      { code: "01", icon: "doc", title: "Permohonan Informasi", desc: "Ajukan permintaan data publik daring sesuai 3 kategori PERKI SLIP.", href: "#permohonan/permohonan", cta: "Isi Formulir" },
+      { code: "02", icon: "alert", title: "Pengajuan Keberatan", desc: "Sampaikan keberatan tertulis kepada Atasan PPID sesuai Pasal 35 UU KIP.", href: "#permohonan/keberatan", cta: "Ajukan Keberatan" },
+      { code: "03", icon: "clock", title: "Cek Status Tiket", desc: "Pantau progres verifikasi hingga penyelesaian tiket tanpa menampilkan data pribadi.", href: "#permohonan/status", cta: "Lacak Tiket" },
+      { code: "04", icon: "star", title: "Feedback Layanan", desc: "Berikan penilaian kecepatan, kemudahan, dan kesesuaian informasi pasca-layanan.", href: "#permohonan/feedback", cta: "Isi Feedback" }
+    ];
+    var quickHtml = '<div class="quick-services">';
+    for (var qa = 0; qa < quickActions.length; qa++) {
+      var item = quickActions[qa];
+      quickHtml +=
+        '<a class="quick-service-card" href="' + item.href + '">' +
+        '<div class="quick-service-card__top">' +
+        '<span class="quick-service-card__icon">' + iconSvg(item.icon) + "</span>" +
+        '<span class="pixel-tag">' + item.code + "</span>" +
         "</div>" +
-        "<div>" +
-        '<strong class="shortcut-card__title">' + esc(meta.title) + "</strong>" +
-        '<p class="shortcut-card__desc">' + esc(meta.description) + "</p>" +
+        '<div class="stack-xs">' +
+        '<h3 class="quick-service-card__title">' + esc(item.title) + "</h3>" +
+        '<p class="quick-service-card__desc">' + esc(item.desc) + "</p>" +
         "</div>" +
-        '<span class="shortcut-card__cta">Buka kategori ' + iconSvg("arrowRight") + "</span>" +
+        '<span class="quick-service-card__cta">' + esc(item.cta) + " " + iconSvg("arrowRight") + "</span>" +
         "</a>";
     }
-    shortcutsHtml += "</div>";
+    quickHtml += "</div>";
 
+    var fbCount = Number(stats.feedbackCount || 0);
+    var fbDisplay = fbCount > 0 && stats.feedbackAvgScore !== null && stats.feedbackAvgScore !== undefined
+      ? '<div class="metric-tile__value">' + esc(String(stats.feedbackAvgScore)) + ' / 5.0</div><div class="metric-tile__label">Rata-Rata Kepuasan (' + fbCount + " responden)</div>"
+      : '<div class="metric-tile__value metric-tile__value--muted">Belum ada penilaian</div><div class="metric-tile__label">Evaluasi Kepuasan Layanan</div>';
+
+    var dirKeys = ["dip", "berkala", "sertaMerta", "setiapSaat", "dikecualikan", "standar", "laporan"];
+    var dirHtml = '<ul class="category-directory">';
+    for (var d = 0; d < dirKeys.length; d++) {
+      var dk = dirKeys[d];
+      if (dk === "dikecualikan") {
+        dirHtml +=
+          '<li class="directory-row"><a class="directory-row__link" href="#informasi/dikecualikan">' +
+          '<div class="directory-row__main"><span class="pixel-tag">DIK</span><div class="directory-row__text">' +
+          '<span class="directory-row__title">Informasi yang Dikecualikan</span>' +
+          '<span class="directory-row__desc">Ketentuan Pasal 17 UU KIP dan daftar SK informasi yang dikecualikan berdasarkan uji konsekuensi.</span>' +
+          '</div></div><span class="badge badge--amber">Pasal 17 UU KIP</span></a></li>';
+        continue;
+      }
+      var fMeta = findFolderMeta(config, dk);
+      var count = Array.isArray(state.folders[dk]) ? state.folders[dk].length : 0;
+      var href = dk === "laporan" ? "#laporan" : dk === "standar" ? "#standar-layanan" : "#informasi/" + dk;
+      dirHtml +=
+        '<li class="directory-row"><a class="directory-row__link" href="' + href + '">' +
+        '<div class="directory-row__main"><span class="pixel-tag">' + esc(fMeta.code || "00") + '</span><div class="directory-row__text">' +
+        '<span class="directory-row__title">' + esc(fMeta.title) + "</span>" +
+        '<span class="directory-row__desc">' + esc(fMeta.description) + "</span>" +
+        '</div></div><span class="badge badge--teal mono">' + count + " file</span></a></li>";
+    }
+    dirHtml += "</ul>";
+
+    var paused = !!state.heroMotionPaused;
     return (
-      '<div class="stack-lg">' +
-      renderErrorBanner(state) +
-      '<section class="hero" aria-label="Pengantar PPID BDK Bandung">' +
-      '<div class="hero__grid">' +
-      "<div>" +
-      '<span class="hero__badge">' + iconSvg("shield") + " " + esc(inst.ministry) + " &bull; UU No. 14 Tahun 2008</span>" +
-      "<h1>" + esc(inst.ppidTitle) + "</h1>" +
-      '<p class="hero__lead prose-measure">' +
-      esc(inst.tagline) + ". Portal ini menyediakan layanan informasi publik, Daftar Informasi Publik (DIP), serta pengajuan permohonan dan keberatan informasi secara daring." +
-      "</p>" +
-      '<div class="hero__actions">' +
-      '<a class="btn btn--hero-primary" href="#permohonan">Ajukan Permohonan Informasi</a>' +
-      '<a class="btn btn--hero-secondary" href="#informasi">Jelajahi Daftar Informasi</a>' +
-      '<a class="btn btn--hero-secondary" href="#permohonan/status">Cek Status Tiket</a>' +
+      '<div>' +
+      '<section class="nimbus-hero" aria-label="Pencarian dan pengantar PPID BDK Bandung">' +
+      heroPhotoHtml +
+      '<canvas id="hero-dither-canvas" class="nimbus-hero__canvas" aria-hidden="true"></canvas>' +
+      '<div class="nimbus-hero__scrim" aria-hidden="true"></div>' +
+      '<div class="container nimbus-hero__stage">' +
+      '<p class="nimbus-hero__org">' + esc(inst.ministry) + " &bull; " + esc(inst.unitName) + "</p>" +
+      '<h1 class="nimbus-hero__title">Layanan Keterbukaan Informasi Publik</h1>' +
+      '<p class="nimbus-hero__subtitle">' + esc(inst.tagline) + ". Temukan dokumen publik, baca PDF langsung di portal, atau ajukan permohonan informasi secara daring.</p>" +
+      '<form id="global-search-form" class="hero-composer" role="search">' +
+      '<div class="hero-composer__input-row">' +
+      '<label class="sr-only" for="global-search-input">Cari dokumen publik lintas 7 folder PPID BDK Bandung</label>' +
+      '<input id="global-search-input" class="hero-composer__input" type="search" value="' + esc(state.searchQuery) + '" placeholder="Cari SK PPID, DIP, DIPA, LKJiP, SOP, Alur Layanan...">' +
+      "</div>" +
+      '<div class="hero-composer__bar">' +
+      chipsHtml +
+      '<div class="hero-composer__controls">' +
+      (query ? '<button type="button" class="hero-composer__reset" data-action="clear-search">Reset</button>' : "") +
+      '<button type="submit" class="hero-composer__submit" aria-label="Cari dokumen PPID">' + iconSvg("arrowUp") + "</button>" +
       "</div>" +
       "</div>" +
-      '<aside class="hero__panel" aria-label="Identitas lembaga dan ringkasan layanan">' +
-      '<div class="hero__seal">' +
-      '<div class="hero__logo-wrap">' +
-      '<img class="hero__logo" src="' + esc(getLogoSrc()) + '" alt="Logo Kementerian Agama Republik Indonesia" width="48" height="43">' +
-      "</div>" +
-      '<div class="hero__seal-text">' +
-      "<strong>" + esc(inst.unitName) + "</strong>" +
-      "<span>Budaya Kerja: " + esc(inst.workCulture) + "</span>" +
-      "</div>" +
-      "</div>" +
-      '<div class="hero__stats">' +
-      '<div class="hero__stat"><span class="hero__stat-val">' + totalDocs + '</span><span class="hero__stat-label">Dokumen Publik</span></div>' +
-      '<div class="hero__stat"><span class="hero__stat-val">' + Number(stats.selesaiPermohonan || 0) + '</span><span class="hero__stat-label">Permohonan Selesai</span></div>' +
-      '<div class="hero__stat"><span class="hero__stat-val">10 HK</span><span class="hero__stat-label">Standar Jawaban</span></div>' +
-      '<div class="hero__stat"><span class="hero__stat-val">Rp 0</span><span class="hero__stat-label">Biaya Layanan</span></div>' +
-      "</div>" +
-      "</aside>" +
-      "</div>" +
-      "</section>" +
-      '<section class="search-card stack-sm" aria-labelledby="search-heading">' +
-      '<div class="section-head">' +
-      "<div>" +
-      '<h2 id="search-heading" style="margin:0">Pencarian Dokumen Informasi Publik</h2>' +
-      '<p class="section-head__sub">Telusuri seluruh dokumen resmi lintas 7 folder kategori PPID BDK Bandung.</p>' +
-      "</div>" +
-      '<button type="button" class="btn btn--secondary btn--sm" data-action="refresh-data">' + iconSvg("refresh") + " <span>Segarkan Data</span></button>" +
-      "</div>" +
-      '<form id="global-search-form" class="search-bar" role="search">' +
-      '<div class="field search-bar__input-wrap">' +
-      '<label class="field__label sr-only" for="global-search-input">Cari nama dokumen lintas seluruh kategori PPID</label>' +
-      '<div class="input-icon-wrap">' +
-      '<span class="input-icon-wrap__icon">' + iconSvg("search") + "</span>" +
-      '<input id="global-search-input" class="input input--with-icon" type="search" value="' + esc(state.searchQuery) + '" placeholder="Contoh: SK PPID, DIP, DIPA, LKJiP, SOP, SKM...">' +
-      "</div>" +
-      "</div>" +
-      '<button type="submit" class="btn btn--primary">' + iconSvg("search") + " <span>Cari Dokumen</span></button>" +
-      (query ? '<button type="button" class="btn btn--secondary" data-action="clear-search">Reset</button>' : "") +
       "</form>" +
-      searchHtml +
+      "</div>" +
+      '<button id="hero-motion-toggle" type="button" class="hero-motion-btn" data-action="toggle-hero-motion" aria-pressed="' + (paused ? "true" : "false") + '" aria-label="' + (paused ? "Jalankan animasi latar hero" : "Jeda animasi latar hero") + '">' +
+      iconSvg(paused ? "play" : "pause") +
+      "</button>" +
       "</section>" +
-      '<section class="stack-md" aria-labelledby="shortcuts-heading">' +
-      '<div class="section-head">' +
-      "<div>" +
-      '<h2 id="shortcuts-heading" style="margin:0">Akses Cepat Kategori Informasi</h2>' +
-      '<p class="section-head__sub">Pilih kategori keterbukaan informasi sesuai klasifikasi PERKI SLIP No. 1 Tahun 2021.</p>' +
+      searchBandHtml +
+      '<div class="container home-content stack-xl">' +
+      renderErrorBanner(state) +
+      '<section aria-labelledby="quick-services-heading">' +
+      '<div class="section-heading">' +
+      '<div><h2 id="quick-services-heading" style="margin:0">Layanan Informasi End-to-End</h2><p class="section-heading__sub">Akses langsung loket permohonan, pengajuan keberatan, pelacakan status tiket, hingga feedback pasca-layanan.</p></div>' +
       "</div>" +
-      "</div>" +
-      shortcutsHtml +
+      quickHtml +
       "</section>" +
-      '<section class="grid-2" aria-label="Ringkasan standar layanan dan kontak">' +
+      '<section class="stats-split" aria-labelledby="stats-heading">' +
+      '<div class="stack-sm">' +
+      '<span class="pixel-tag">DATA NYATA PPID</span>' +
+      '<h2 id="stats-heading" style="margin:0">Transparansi Layanan &amp; Arsip Terbuka</h2>' +
+      '<p class="prose-measure" style="margin:0;color:var(--color-text-secondary)">Seluruh jumlah dokumen dan statistik permohonan di samping ditarik langsung dari Google Drive publik dan register Google Sheets PPID Pelaksana BDK Bandung.</p>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:10px;padding-top:4px">' +
+      '<a class="btn btn--primary" href="#laporan">Lihat Laporan Lengkap</a>' +
+      '<button type="button" class="btn btn--secondary" data-action="refresh-data">' + iconSvg("refresh") + " <span>Segarkan Data Drive</span></button>" +
+      "</div>" +
+      "</div>" +
+      '<div class="stats-split__grid">' +
+      '<div class="metric-tile"><div class="metric-tile__value">' + totalDocs + '</div><div class="metric-tile__label">Dokumen Publik Tersedia</div></div>' +
+      '<div class="metric-tile"><div class="metric-tile__value">' + Number(stats.totalPermohonan || 0) + '</div><div class="metric-tile__label">Total Permohonan Masuk</div></div>' +
+      '<div class="metric-tile"><div class="metric-tile__value">' + Number(stats.selesaiPermohonan || 0) + '</div><div class="metric-tile__label">Permohonan Selesai</div></div>' +
+      '<div class="metric-tile">' + fbDisplay + "</div>" +
+      "</div>" +
+      "</section>" +
+      '<section aria-labelledby="directory-heading">' +
+      '<div class="section-heading">' +
+      '<div><h2 id="directory-heading" style="margin:0">Direktori Informasi Publik &amp; Standar Layanan</h2><p class="section-heading__sub">Setiap dokumen PDF yang diunggah ke Google Drive otomatis tampil dan dapat dibaca langsung melalui Embed PDF di portal ini.</p></div>' +
+      "</div>" +
+      dirHtml +
+      "</section>" +
+      '<section class="grid-2" aria-label="Standar waktu biaya dan meja layanan">' +
       '<div class="card stack-sm">' +
-      '<div class="card__header">' +
-      '<span class="card__icon">' + iconSvg("clock") + "</span>" +
-      '<h3 style="margin:0">Standar Biaya &amp; Jangka Waktu</h3>' +
-      "</div>" +
-      '<dl class="info-list">' +
-      '<div class="info-list__item"><dt class="info-list__term">Biaya Layanan</dt><dd class="info-list__val" style="margin:0">' + esc(svc.cost) + "</dd></div>" +
-      '<div class="info-list__item"><dt class="info-list__term">Waktu Tanggapan Permohonan</dt><dd class="info-list__val" style="margin:0">' + esc(svc.responseSla) + "</dd></div>" +
-      '<div class="info-list__item"><dt class="info-list__term">Waktu Layanan Keberatan</dt><dd class="info-list__val" style="margin:0">' + esc(svc.objectionSla) + "</dd></div>" +
-      "</dl>" +
-      '<div style="padding-top:4px"><a class="shortcut-card__cta" href="#standar-layanan">Lihat Maklumat &amp; Alur Lengkap ' + iconSvg("arrowRight") + "</a></div>" +
+      '<h3 style="margin:0">Waktu, Biaya, &amp; Dasar Layanan</h3>' +
+      '<p style="margin:0"><strong>Biaya:</strong> ' + esc(svc.cost) + "</p>" +
+      '<p style="margin:0"><strong>Tanggapan Permohonan:</strong> ' + esc(svc.responseSla) + "</p>" +
+      '<p style="margin:0"><strong>Layanan Keberatan:</strong> ' + esc(svc.objectionSla) + "</p>" +
+      '<div><a href="#standar-layanan">Buka Maklumat, SOP, &amp; FAQ PPID</a></div>' +
       "</div>" +
       '<div class="card stack-sm">' +
-      '<div class="card__header">' +
-      '<span class="card__icon card__icon--amber">' + iconSvg("building") + "</span>" +
-      '<h3 style="margin:0">Meja Layanan &amp; Tautan Resmi</h3>' +
-      "</div>" +
-      '<dl class="info-list">' +
-      '<div class="info-list__item"><dt class="info-list__term">Alamat</dt><dd class="info-list__val" style="margin:0">' + esc(svc.address) + "</dd></div>" +
-      '<div class="info-list__item"><dt class="info-list__term">Jam Layanan</dt><dd class="info-list__val" style="margin:0">' + esc(svc.serviceHours) + "</dd></div>" +
-      '<div class="info-list__item"><dt class="info-list__term">Kontak PPID</dt><dd class="info-list__val" style="margin:0">Email: ' + esc(svc.email) + " | WA/Telp: " + esc(svc.whatsapp) + "</dd></div>" +
-      "</dl>" +
-      '<div style="display:flex;flex-wrap:wrap;gap:14px;padding-top:4px">' +
-      '<a class="shortcut-card__cta" href="' + esc(safeUrl(links.mainSite)) + '" target="_blank" rel="noopener noreferrer">Website BDK Bandung ' + iconSvg("external") + "</a>" +
-      '<a class="shortcut-card__cta" href="' + esc(safeUrl(links.ppidKemenag)) + '" target="_blank" rel="noopener noreferrer">PPID Utama Kemenag ' + iconSvg("external") + "</a>" +
+      '<h3 style="margin:0">Meja Layanan PPID BDK Bandung</h3>' +
+      '<p style="margin:0"><strong>Alamat:</strong> ' + esc(svc.address) + "</p>" +
+      '<p style="margin:0"><strong>Jam Layanan:</strong> ' + esc(svc.serviceHours) + "</p>" +
+      '<p style="margin:0"><strong>Kontak:</strong> ' + esc(svc.email) + " | " + esc(svc.whatsapp) + "</p>" +
+      '<div style="display:flex;flex-wrap:wrap;gap:14px">' +
+      '<a href="' + esc(safeUrl(links.mainSite)) + '" target="_blank" rel="noopener noreferrer">Website BDK Bandung</a>' +
+      '<a href="' + esc(safeUrl(links.ppidKemenag)) + '" target="_blank" rel="noopener noreferrer">PPID Utama Kemenag</a>' +
       "</div>" +
       "</div>" +
       "</section>" +
       renderPreviewBanner(state) +
+      "</div>" +
       "</div>"
     );
   }
@@ -322,39 +384,40 @@
   function renderProfil(state, config) {
     var esc = getUtils().escapeHtml;
     var inst = config.INSTITUTION || {};
+    var lead = config.LEADERSHIP || {};
     var officials = config.OFFICIALS || [];
     var folderMeta = findFolderMeta(config, "profil");
     var docs = (state.folders && state.folders.profil) || [];
 
-    var officialsHtml = '<div class="grid-cards">';
+    var officialsHtml = '<div class="grid-3">';
     for (var i = 0; i < officials.length; i++) {
       var o = officials[i];
       officialsHtml +=
-        '<div class="card stack-sm">' +
-        '<div class="card__header">' +
-        '<span class="card__icon">' + iconSvg("user") + "</span>" +
+        '<div class="card stack-xs">' +
         '<span class="badge badge--teal">' + esc(o.role) + "</span>" +
-        "</div>" +
-        '<h3 style="margin:0">' + esc(o.name) + "</h3>" +
+        '<h3 style="margin:4px 0 0 0">' + esc(o.name) + "</h3>" +
         '<p style="margin:0;color:var(--color-text-muted)">' + esc(o.position) + "</p>" +
         "</div>";
     }
     officialsHtml += "</div>";
 
+    var lhkpnAction = lead.lhkpnUrl
+      ? '<a class="btn btn--secondary btn--sm" href="' + esc(safeUrl(lead.lhkpnUrl)) + '" target="_blank" rel="noopener noreferrer">' + iconSvg("external") + " Buka Dokumen LHKPN</a>"
+      : '<p class="field__hint">Tautan LHKPN belum diisi pada <code>config.js</code> atau dapat diunggah sebagai PDF pada folder Drive <code>01_Profil_dan_SK_PPID</code>.</p>';
+
     return (
-      '<div class="stack-lg">' +
+      '<div>' +
+      '<section class="page-header"><div class="container">' +
+      '<div class="page-header__meta"><span class="pixel-tag">01 PROFIL</span></div>' +
+      "<h1>Profil PPID &amp; Instansi BDK Bandung</h1>" +
+      '<p class="page-header__lead">Profil kelembagaan PPID Pelaksana, profil pimpinan dan LHKPN, struktur organisasi, serta arsip SK Penetapan PPID BDK Bandung.</p>' +
+      "</div></section>" +
+      '<div class="container page-shell stack-lg">' +
       renderErrorBanner(state) +
-      '<section class="page-header">' +
-      '<span class="page-header__eyebrow">' + iconSvg("shield") + " Kelembagaan PPID Pelaksana</span>" +
-      "<h1>Profil PPID Pelaksana BDK Bandung</h1>" +
-      '<p class="page-header__desc">' +
-      "PPID Pelaksana " + esc(inst.unitName) + " bertugas mengelola, mendokumentasikan, dan melayani permohonan informasi publik sesuai UU No. 14 Tahun 2008 serta budaya kerja " + esc(inst.workCulture) + "." +
-      "</p>" +
-      "</section>" +
       renderPreviewBanner(state) +
       '<section class="grid-2">' +
       '<div class="card stack-sm">' +
-      '<div class="card__header"><span class="card__icon">' + iconSvg("shield") + '</span><h2 style="margin:0">Visi &amp; Misi Layanan Informasi</h2></div>' +
+      '<h2 style="margin:0">Visi &amp; Misi Layanan Informasi</h2>' +
       '<p style="margin:0"><strong>Visi:</strong> Mewujudkan layanan informasi publik kediklatan keagamaan yang transparan, akuntabel, cepat, dan mudah diakses oleh seluruh masyarakat.</p>' +
       '<ul style="margin:0;padding-left:18px">' +
       "<li>Menyediakan dan memutakhirkan Daftar Informasi Publik (DIP) secara berkala.</li>" +
@@ -363,7 +426,7 @@
       "</ul>" +
       "</div>" +
       '<div class="card stack-sm">' +
-      '<div class="card__header"><span class="card__icon card__icon--amber">' + iconSvg("layers") + '</span><h2 style="margin:0">Tugas &amp; Fungsi Utama</h2></div>' +
+      '<h2 style="margin:0">Tugas &amp; Fungsi Utama PPID</h2>' +
       '<ul style="margin:0;padding-left:18px">' +
       "<li>Menghimpun, mengklasifikasikan, dan mendokumentasikan informasi publik di lingkungan BDK Bandung.</li>" +
       "<li>Menyusun dan memperbarui Daftar Informasi Publik (DIP) serta usulan informasi yang dikecualikan.</li>" +
@@ -372,15 +435,30 @@
       "</ul>" +
       "</div>" +
       "</section>" +
+      '<section class="grid-2" aria-label="Profil Instansi dan Pimpinan">' +
+      '<div class="card stack-sm">' +
+      '<h2 style="margin:0">Profil Instansi &amp; Budaya Kerja</h2>' +
+      '<p style="margin:0">' + esc(lead.profileSummary || "") + "</p>" +
+      '<p style="margin:0"><strong>Budaya Kerja Zona Integritas:</strong> ' + esc(inst.workCulture) + "</p>" +
+      "</div>" +
+      '<div class="card stack-sm">' +
+      '<h2 style="margin:0">Profil Pimpinan &amp; LHKPN</h2>' +
+      '<p style="margin:0"><strong>' + esc(lead.headName || "[Isi Nama Kepala BDK Bandung]") + "</strong></p>" +
+      '<p style="margin:0;color:var(--color-text-muted)">' + esc(lead.headPosition || "Kepala Balai Diklat Keagamaan Bandung") + "</p>" +
+      '<p style="margin:0"><strong>' + esc(lead.lhkpnLabel || "LHKPN") + "</strong></p>" +
+      lhkpnAction +
+      "</div>" +
+      "</section>" +
       '<section class="stack-sm">' +
       "<h2>Struktur Organisasi Pengelola PPID</h2>" +
       officialsHtml +
       "</section>" +
       '<section class="card stack-sm">' +
-      "<h2>Dokumen Resmi &amp; SK Penetapan PPID</h2>" +
-      '<p style="margin:0;color:var(--color-text-muted)">Dokumen di bawah ditarik otomatis dari folder Drive <code>01_Profil_dan_SK_PPID</code>.</p>' +
+      "<h2>Dokumen Resmi, SK PPID, &amp; Profil (Embed PDF)</h2>" +
+      '<p style="margin:0;color:var(--color-text-muted)">Dokumen di bawah ditarik otomatis dari folder Drive <code>01_Profil_dan_SK_PPID</code>. Klik <strong>Baca (Embed)</strong> untuk membaca PDF langsung di portal.</p>' +
       renderDocumentsList(docs, folderMeta) +
       "</section>" +
+      "</div>" +
       "</div>"
     );
   }
@@ -416,9 +494,9 @@
     var extraBanner = "";
     if (activeTab === "dikecualikan") {
       extraBanner =
-        '<div class="notice-box notice-box--warning stack-sm">' +
-        "<p style=\"margin:0\"><strong>Ketentuan Informasi Dikecualikan (Pasal 17 UU No. 14 Tahun 2008):</strong></p>" +
-        "<p style=\"margin:0\">Informasi yang dikecualikan bersifat rahasia dan tidak dapat diakses umum berdasarkan hasil uji konsekuensi (misalnya data pribadi pegawai/peserta diklat atau materi investigasi internal yang masih berjalan). Yang dipublikasikan pada laman ini adalah <strong>Daftar/SK Informasi yang Dikecualikan (DIK)</strong> beserta dasar hukumnya.</p>" +
+        '<div class="notice-box notice-box--warning stack-xs">' +
+        '<p style="margin:0"><strong>Ketentuan Informasi Dikecualikan (Pasal 17 UU No. 14 Tahun 2008):</strong></p>' +
+        '<p style="margin:0">Informasi yang dikecualikan bersifat rahasia dan tidak dapat diakses umum berdasarkan hasil uji konsekuensi (misalnya data pribadi pegawai/peserta diklat atau materi investigasi internal yang masih berjalan). Yang dipublikasikan pada laman ini adalah <strong>Daftar/SK Informasi yang Dikecualikan (DIK)</strong> beserta dasar hukumnya.</p>' +
         "</div>";
     }
 
@@ -428,18 +506,19 @@
       : folderMeta.description;
 
     return (
-      '<div class="stack-lg">' +
-      renderErrorBanner(state) +
-      '<section class="page-header">' +
-      '<span class="page-header__eyebrow">' + iconSvg("folder") + " Klasifikasi Informasi Publik</span>" +
+      '<div>' +
+      '<section class="page-header"><div class="container">' +
+      '<div class="page-header__meta"><span class="pixel-tag">02-05 ARSIP</span></div>' +
       "<h1>Daftar &amp; Klasifikasi Informasi Publik</h1>" +
-      '<p class="page-header__desc">Telusuri Daftar Informasi Publik (DIP), Informasi Berkala, Serta-Merta, Setiap Saat, dan Daftar Informasi yang Dikecualikan.</p>' +
-      "</section>" +
+      '<p class="page-header__lead">Telusuri Daftar Informasi Publik (DIP), Informasi Berkala, Serta-Merta, Setiap Saat, dan Daftar Informasi yang Dikecualikan.</p>' +
+      "</div></section>" +
+      '<div class="container page-shell stack-lg">' +
+      renderErrorBanner(state) +
       renderPreviewBanner(state) +
       '<section class="card stack-md">' +
       tabButtons +
       '<div id="panel-info" role="tabpanel" aria-labelledby="tab-info-' + activeTab + '" class="stack-md">' +
-      '<div class="section-head">' +
+      '<div class="section-heading">' +
       "<div>" +
       '<h2 style="margin-bottom:4px">' + esc(headingTitle) + "</h2>" +
       '<p class="prose-measure" style="margin:0;color:var(--color-text-muted)">' + esc(headingDesc) + "</p>" +
@@ -449,10 +528,7 @@
       extraBanner +
       '<div class="field">' +
       '<label class="field__label" for="folder-search-input">Saring dokumen pada kategori ini</label>' +
-      '<div class="input-icon-wrap">' +
-      '<span class="input-icon-wrap__icon">' + iconSvg("search") + "</span>" +
-      '<input id="folder-search-input" class="input input--with-icon" type="search" value="' + esc(filterQ) + '" placeholder="Ketik kata kunci nama file...">' +
-      "</div>" +
+      '<input id="folder-search-input" class="input" type="search" value="' + esc(filterQ) + '" placeholder="Ketik kata kunci nama file...">' +
       "</div>" +
       renderDocumentsList(docs, folderMeta, {
         customEmptyMessage: filterQ
@@ -461,62 +537,133 @@
       }) +
       "</div>" +
       "</section>" +
+      "</div>" +
       "</div>"
     );
   }
 
   function renderStandarLayanan(state, config) {
-    var esc = getUtils().escapeHtml;
+    var u = getUtils();
+    var esc = u.escapeHtml;
     var svc = config.SERVICE_INFO || {};
+    var links = config.LINKS || {};
+    var procedures = Array.isArray(config.SERVICE_PROCEDURES) ? config.SERVICE_PROCEDURES : [];
+    var faqs = Array.isArray(config.FAQ_ITEMS) ? config.FAQ_ITEMS : [];
     var folderMeta = findFolderMeta(config, "standar");
     var docs = (state.folders && state.folders.standar) || [];
 
+    var procHtml = '<div class="grid-2">';
+    for (var p = 0; p < procedures.length; p++) {
+      var proc = procedures[p];
+      procHtml +=
+        '<article class="card stack-xs">' +
+        '<span class="pixel-tag">' + esc(proc.code || "0" + (p + 1)) + "</span>" +
+        '<h3 style="margin:4px 0 0 0">' + esc(proc.title) + "</h3>" +
+        '<p style="margin:0;color:var(--color-text-secondary)">' + esc(proc.summary) + "</p>" +
+        "</article>";
+    }
+    procHtml += "</div>";
+
+    var pdfWorkspaceHtml = "";
+    if (docs.length === 0) {
+      pdfWorkspaceHtml =
+        '<div class="notice-box notice-box--info" role="status">' +
+        '<p style="margin:0"><strong>Status Dokumen SOP &amp; Alur:</strong> ' + esc(folderMeta.emptyMessage) + " Unggah file PDF (SOP PPID, Alur Layanan, Tata Cara Sengketa, Maklumat bertanda tangan) ke folder Drive <code>06_Standar_Layanan_dan_SOP</code> agar otomatis tampil dalam penampil Embed PDF di sini.</p>" +
+        "</div>";
+    } else {
+      var selectedDoc = docs[0];
+      if (state.selectedStandarDocId) {
+        for (var sd = 0; sd < docs.length; sd++) {
+          if (docs[sd].id === state.selectedStandarDocId) {
+            selectedDoc = docs[sd];
+            break;
+          }
+        }
+      }
+      var listButtons = '<ul class="pdf-workspace__list" aria-label="Daftar PDF Standar Layanan dan SOP">';
+      for (var di = 0; di < docs.length; di++) {
+        var docItem = docs[di];
+        var isCurrent = selectedDoc && docItem.id === selectedDoc.id;
+        listButtons +=
+          '<li><button type="button" class="pdf-workspace__item-btn" data-select-standar-doc="' + esc(docItem.id) + '"' + (isCurrent ? ' aria-current="true"' : "") + ">" +
+          "<strong>" + esc(docItem.name) + "</strong>" +
+          '<span class="pdf-workspace__item-meta">' + esc(u.formatDateId(docItem.updatedAt)) + " &bull; " + esc(u.formatFileSize(docItem.sizeBytes || 0)) + "</span>" +
+          "</button></li>";
+      }
+      listButtons += "</ul>";
+
+      pdfWorkspaceHtml =
+        '<div class="pdf-workspace">' +
+        listButtons +
+        renderPdfEmbedFrame(selectedDoc) +
+        "</div>";
+    }
+
+    var faqHtml = '<div class="faq-list">';
+    for (var fi = 0; fi < faqs.length; fi++) {
+      var fq = faqs[fi];
+      faqHtml +=
+        '<details class="faq-item">' +
+        '<summary class="faq-item__summary">' + esc(fq.question) + "</summary>" +
+        '<p class="faq-item__body">' + esc(fq.answer) + "</p>" +
+        "</details>";
+    }
+    faqHtml += "</div>";
+
     return (
-      '<div class="stack-lg">' +
+      '<div>' +
+      '<section class="page-header"><div class="container">' +
+      '<div class="page-header__meta"><span class="pixel-tag">06 STANDAR LAYANAN</span></div>' +
+      "<h1>Standar Layanan, SOP, &amp; Regulasi PPID</h1>" +
+      '<p class="page-header__lead">Maklumat pelayanan, waktu dan biaya, tata cara permohonan, keberatan, sengketa informasi, pengaduan wewenang, serta dokumen SOP berbasis Embed PDF Google Drive.</p>' +
+      "</div></section>" +
+      '<div class="container page-shell stack-lg">' +
       renderErrorBanner(state) +
-      '<section class="page-header">' +
-      '<span class="page-header__eyebrow">' + iconSvg("clock") + " Maklumat, SOP &amp; Dasar Hukum</span>" +
-      "<h1>Standar Layanan &amp; Regulasi PPID</h1>" +
-      '<p class="page-header__desc">Komitmen pelayanan, alur permohonan, waktu tanggapan, dan ketentuan biaya di lingkungan BDK Bandung.</p>' +
-      "</section>" +
       renderPreviewBanner(state) +
-      '<section class="card stack-md">' +
-      "<div>" +
-      "<h2>Maklumat Pelayanan Informasi Publik</h2>" +
+      '<section class="card stack-sm">' +
+      '<h2 style="margin:0">Maklumat Pelayanan Informasi Publik</h2>' +
       '<blockquote class="maklumat-quote">' + esc(config.MAKLUMAT) + "</blockquote>" +
-      "</div>" +
       "</section>" +
       '<section class="stack-sm">' +
-      "<h2>Alur Permohonan &amp; Pengajuan Keberatan (UU KIP)</h2>" +
-      '<ol class="steps-grid">' +
-      '<li class="step-card"><span class="step-card__num">1</span><h3>Ajukan Permohonan</h3><p style="margin:0">Pemohon mengisi formulir permohonan daring atau di Meja Layanan PPID dengan melampirkan syarat identitas sesuai kategori PERKI.</p></li>' +
-      '<li class="step-card"><span class="step-card__num">2</span><h3>Registrasi &amp; Verifikasi</h3><p style="margin:0">Sistem menerbitkan Nomor Tiket Registrasi dan mengirimkan tanda terima ke email pemohon untuk pelacakan proses.</p></li>' +
-      '<li class="step-card"><span class="step-card__num">3</span><h3>Jawaban Tertulis</h3><p style="margin:0">PPID menyampaikan pemberitahuan tertulis paling lambat <strong>10 hari kerja</strong> (dapat diperpanjang <strong>1 x 7 hari kerja</strong>).</p></li>' +
-      '<li class="step-card"><span class="step-card__num">4</span><h3>Hak Pengajuan Keberatan</h3><p style="margin:0">Jika tidak puas atau lewat batas waktu, pemohon dapat mengajukan keberatan ke Atasan PPID paling lambat <strong>30 hari kerja</strong>.</p></li>' +
-      "</ol>" +
+      "<h2>Cakupan 4 Prosedur Standar Layanan</h2>" +
+      procHtml +
+      "</section>" +
+      '<section class="card stack-md" aria-labelledby="sop-embed-heading">' +
+      '<div class="section-heading">' +
+      "<div>" +
+      '<h2 id="sop-embed-heading" style="margin:0">Dokumen SOP, Alur Layanan, Tata Cara, &amp; Regulasi (Embed PDF)</h2>' +
+      '<p class="section-heading__sub">Seluruh file PDF yang diunggah ke folder Drive <code>06_Standar_Layanan_dan_SOP</code> otomatis tampil dan dapat dibaca langsung di bawah ini.</p>' +
+      "</div>" +
+      '<span class="badge badge--teal mono">' + docs.length + " PDF</span>" +
+      "</div>" +
+      pdfWorkspaceHtml +
       "</section>" +
       '<section class="grid-2">' +
       '<div class="card stack-sm">' +
-      "<h2>Jadwal, Lokasi, &amp; Biaya</h2>" +
+      '<h2 style="margin:0">Jadwal, Lokasi, &amp; Biaya</h2>' +
       '<p style="margin:0"><strong>Alamat Meja Layanan:</strong> ' + esc(svc.address) + "</p>" +
       '<p style="margin:0"><strong>Jam Operasional:</strong> ' + esc(svc.serviceHours) + "</p>" +
       '<p style="margin:0"><strong>Biaya Pelayanan:</strong> ' + esc(svc.cost) + "</p>" +
       "</div>" +
       '<div class="card stack-sm">' +
-      "<h2>Dasar Hukum Keterbukaan Informasi</h2>" +
+      '<h2 style="margin:0">Dasar Hukum &amp; Kanal Nasional</h2>' +
       '<ul style="margin:0;padding-left:18px">' +
       "<li>Undang-Undang Nomor 14 Tahun 2008 tentang Keterbukaan Informasi Publik</li>" +
       "<li>Peraturan Pemerintah Nomor 61 Tahun 2010 tentang Pelaksanaan UU KIP</li>" +
       "<li>Peraturan Komisi Informasi Nomor 1 Tahun 2021 tentang Standar Layanan Informasi Publik</li>" +
       "<li>Keputusan Menteri Agama RI tentang Pejabat Pengelola Informasi dan Dokumentasi</li>" +
       "</ul>" +
+      '<div style="display:flex;flex-wrap:wrap;gap:12px;padding-top:4px">' +
+      '<a class="btn btn--secondary btn--sm" href="' + esc(safeUrl(links.lapor)) + '" target="_blank" rel="noopener noreferrer">' + iconSvg("external") + " Kanal SP4N-LAPOR!</a>" +
+      '<a class="btn btn--secondary btn--sm" href="' + esc(safeUrl(links.komisiInformasi)) + '" target="_blank" rel="noopener noreferrer">' + iconSvg("external") + " Komisi Informasi</a>" +
+      "</div>" +
       "</div>" +
       "</section>" +
-      '<section class="card stack-sm">' +
-      "<h2>Dokumen SOP, Maklumat, &amp; Regulasi</h2>" +
-      '<p style="margin:0;color:var(--color-text-muted)">Dokumen di bawah ditarik otomatis dari folder Drive <code>06_Standar_Layanan_dan_SOP</code>.</p>' +
-      renderDocumentsList(docs, folderMeta) +
+      '<section class="stack-sm" aria-labelledby="faq-heading">' +
+      '<h2 id="faq-heading" style="margin:0">Pertanyaan Umum (FAQ PPID BDK Bandung)</h2>' +
+      faqHtml +
       "</section>" +
+      "</div>" +
       "</div>"
     );
   }
@@ -612,7 +759,7 @@
         '<div class="field">' +
         '<label class="field__label" for="' + esc(fKey) + '">' + esc(slot.label) + (slot.required ? ' <span class="field__req">*</span>' : "") + "</label>" +
         '<input id="' + esc(fKey) + '" name="' + esc(fKey) + '" data-file-slot="' + esc(slot.slot) + '" class="input' + (fErr ? " is-invalid" : "") + '" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"' + (fErr ? ' aria-invalid="true" aria-describedby="err-' + esc(fKey) + '"' : "") + ">" +
-        '<p class="field__hint">' + esc(slot.hint) + (chosen ? " — Dipilih: <strong>" + esc(chosen.name) + " (" + esc(getUtils().formatFileSize(chosen.size)) + ")</strong>" : "") + "</p>" +
+        '<p class="field__hint">' + esc(slot.hint) + (chosen ? ". Dipilih: <strong>" + esc(chosen.name) + " (" + esc(getUtils().formatFileSize(chosen.size)) + ")</strong>" : "") + "</p>" +
         (chosen ? '<div><button type="button" class="btn btn--secondary btn--sm" data-clear-file-slot="' + esc(slot.slot) + '">Hapus berkas</button></div>' : "") +
         fieldErrorHtml(errors, fKey) +
         "</div>";
@@ -698,7 +845,7 @@
       "</div>" +
       '<div class="field"><label class="field__label" for="alasan_keberatan">Alasan Pengajuan Keberatan (Pasal 35 UU KIP) <span class="field__req">*</span></label><select id="alasan_keberatan" name="alasan_keberatan" class="select' + (errors.alasan_keberatan ? " is-invalid" : "") + '"' + (errors.alasan_keberatan ? ' aria-invalid="true" aria-describedby="err-alasan_keberatan"' : "") + '><option value="">-- Pilih alasan keberatan --</option>' + reasonOptions + "</select>" + fieldErrorHtml(errors, "alasan_keberatan") + "</div>" +
       '<div class="field"><label class="field__label" for="uraian_keberatan">Kasus Posisi / Uraian Keberatan <span class="field__req">*</span></label><textarea id="uraian_keberatan" name="uraian_keberatan" class="textarea' + (errors.uraian_keberatan ? " is-invalid" : "") + '"' + (errors.uraian_keberatan ? ' aria-invalid="true" aria-describedby="err-uraian_keberatan"' : "") + ">" + esc(draft.uraian_keberatan || "") + "</textarea>" + fieldErrorHtml(errors, "uraian_keberatan") + "</div>" +
-      '<div class="field"><label class="field__label" for="file_lampiran">Lampiran Pendukung / Surat Kuasa Keberatan (Opsional)</label><input id="file_lampiran" name="file_lampiran" data-keberatan-file="true" class="input' + (errors.file_lampiran ? " is-invalid" : "") + '" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"' + (errors.file_lampiran ? ' aria-invalid="true" aria-describedby="err-file_lampiran"' : "") + '><p class="field__hint">Format PDF, JPG, atau PNG. Maksimal 2 MB.' + (fileMeta ? " — Dipilih: <strong>" + esc(fileMeta.name) + " (" + esc(getUtils().formatFileSize(fileMeta.size)) + ")</strong>" : "") + "</p>" + (fileMeta ? '<div><button type="button" class="btn btn--secondary btn--sm" data-clear-keberatan-file="true">Hapus berkas</button></div>' : "") + fieldErrorHtml(errors, "file_lampiran") + "</div>" +
+      '<div class="field"><label class="field__label" for="file_lampiran">Lampiran Pendukung / Surat Kuasa Keberatan (Opsional)</label><input id="file_lampiran" name="file_lampiran" data-keberatan-file="true" class="input' + (errors.file_lampiran ? " is-invalid" : "") + '" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"' + (errors.file_lampiran ? ' aria-invalid="true" aria-describedby="err-file_lampiran"' : "") + '><p class="field__hint">Format PDF, JPG, atau PNG. Maksimal 2 MB.' + (fileMeta ? ". Dipilih: <strong>" + esc(fileMeta.name) + " (" + esc(getUtils().formatFileSize(fileMeta.size)) + ")</strong>" : "") + "</p>" + (fileMeta ? '<div><button type="button" class="btn btn--secondary btn--sm" data-clear-keberatan-file="true">Hapus berkas</button></div>' : "") + fieldErrorHtml(errors, "file_lampiran") + "</div>" +
       '<div class="honeypot-field" aria-hidden="true"><label for="keb_website_url">Website</label><input id="keb_website_url" name="website_url" type="text" tabindex="-1" autocomplete="off"></div>' +
       '<div><button type="submit" class="btn btn--primary"' + (state.keberatanSubmitting ? ' disabled aria-busy="true"' : "") + ">" +
       (state.keberatanSubmitting ? "Mengirim Keberatan..." : "Kirim Pengajuan Keberatan") +
@@ -1021,17 +1168,36 @@
     var config = getConfig();
     var utils = getUtils();
     var appEl = document.getElementById("app");
+    var headerEl = document.getElementById("site-header");
     var navEl = document.getElementById("main-nav");
     var navToggle = document.getElementById("nav-toggle");
     var liveStatus = document.getElementById("live-status");
+    var pdfModal = document.getElementById("pdf-preview-modal");
+    var pdfModalTitle = document.getElementById("pdf-modal-title");
+    var pdfModalBody = document.getElementById("pdf-modal-body");
+    var pdfModalViewLink = document.getElementById("pdf-modal-view-link");
+    var pdfModalDownloadLink = document.getElementById("pdf-modal-download-link");
+    var pdfModalCloseBtn = document.getElementById("pdf-modal-close");
     if (!appEl) return;
+
+    var footerContactEl = document.getElementById("footer-contact");
+    if (footerContactEl && config.SERVICE_INFO) {
+      footerContactEl.textContent = config.SERVICE_INFO.serviceHours + " | Email: " + config.SERVICE_INFO.email;
+    }
+
+    var prefersReducedMotion = typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var ditherFrameId = null;
+    var lastPdfTrigger = null;
 
     var state = {
       loading: true,
       error: "",
       previewMode: !String(config.API_BASE_URL || "").trim(),
+      heroMotionPaused: prefersReducedMotion,
+      selectedStandarDocId: "",
       folders: { profil: [], dip: [], berkala: [], sertaMerta: [], setiapSaat: [], standar: [], laporan: [] },
-      stats: { totalPermohonan: 0, prosesPermohonan: 0, selesaiPermohonan: 0, totalKeberatan: 0 },
+      stats: { totalDocuments: 0, totalPermohonan: 0, prosesPermohonan: 0, selesaiPermohonan: 0, totalKeberatan: 0, feedbackCount: 0, feedbackAvgScore: null },
       searchQuery: "",
       folderFilterQuery: "",
       permohonanCategory: "perorangan",
@@ -1053,6 +1219,101 @@
       statusResult: null
     };
 
+    function syncHeaderStyle(page) {
+      if (!headerEl) return;
+      var overHero = page === "beranda" && (window.scrollY || 0) < 48;
+      headerEl.classList.toggle("site-header--over-hero", overHero);
+    }
+
+    function stopHeroDither() {
+      if (ditherFrameId !== null && typeof cancelAnimationFrame === "function") {
+        cancelAnimationFrame(ditherFrameId);
+        ditherFrameId = null;
+      }
+    }
+
+    function initHeroDitherCanvas() {
+      stopHeroDither();
+      var canvas = document.getElementById("hero-dither-canvas");
+      if (!canvas || typeof canvas.getContext !== "function") return;
+      var ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      var w = 160;
+      var h = 96;
+      canvas.width = w;
+      canvas.height = h;
+      var bayer = [
+        [0, 8, 2, 10],
+        [12, 4, 14, 6],
+        [3, 11, 1, 9],
+        [15, 7, 13, 5]
+      ];
+      var phase = 0;
+
+      function drawFrame() {
+        var imgData = ctx.createImageData(w, h);
+        var data = imgData.data;
+        for (var y = 0; y < h; y++) {
+          for (var x = 0; x < w; x++) {
+            var nx = x / w;
+            var ny = y / h;
+            var wave = Math.sin(nx * 5.2 + phase) * 0.14 + Math.cos(ny * 4.4 - phase * 0.7) * 0.12;
+            var glow = Math.exp(-((nx - 0.5) * (nx - 0.5) * 4.5 + (ny - 0.35) * (ny - 0.35) * 5.2));
+            var t = Math.max(0, Math.min(1, 0.25 + ny * 0.45 + wave + glow * 0.32));
+            var threshold = bayer[y & 3][x & 3] / 16;
+            var q = t + (threshold - 0.5) * 0.16;
+            var idx = (y * w + x) * 4;
+            if (q > 0.62) {
+              data[idx] = 16; data[idx + 1] = 112; data[idx + 2] = 104; data[idx + 3] = 255;
+            } else if (q > 0.38) {
+              data[idx] = 10; data[idx + 1] = 58; data[idx + 2] = 66; data[idx + 3] = 255;
+            } else {
+              data[idx] = 11; data[idx + 1] = 22; data[idx + 2] = 38; data[idx + 3] = 255;
+            }
+          }
+        }
+        ctx.putImageData(imgData, 0, 0);
+        if (!state.heroMotionPaused && !prefersReducedMotion && typeof requestAnimationFrame === "function") {
+          phase += 0.012;
+          ditherFrameId = requestAnimationFrame(drawFrame);
+        }
+      }
+      drawFrame();
+    }
+
+    function findDocById(docId, folderHint) {
+      var keys = folderHint && state.folders[folderHint] ? [folderHint] : Object.keys(state.folders || {});
+      for (var i = 0; i < keys.length; i++) {
+        var list = state.folders[keys[i]] || [];
+        for (var j = 0; j < list.length; j++) {
+          if (list[j] && list[j].id === docId) return list[j];
+        }
+      }
+      return null;
+    }
+
+    function openPdfModal(doc, triggerEl) {
+      if (!pdfModal || !pdfModalBody || !doc) return;
+      lastPdfTrigger = triggerEl || document.activeElement;
+      if (pdfModalTitle) pdfModalTitle.textContent = doc.name || "Pratinjau Dokumen PDF";
+      if (pdfModalViewLink) pdfModalViewLink.href = safeUrl(doc.viewUrl || doc.previewUrl);
+      if (pdfModalDownloadLink) pdfModalDownloadLink.href = safeUrl(doc.downloadUrl || doc.viewUrl);
+      pdfModalBody.innerHTML = renderPdfEmbedFrame(doc, { showHeader: false });
+      pdfModal.hidden = false;
+      if (pdfModalCloseBtn) pdfModalCloseBtn.focus();
+    }
+
+    function closePdfModal() {
+      if (!pdfModal || pdfModal.hidden) return;
+      pdfModal.hidden = true;
+      if (pdfModalBody) pdfModalBody.innerHTML = "";
+      if (lastPdfTrigger && typeof lastPdfTrigger.focus === "function") {
+        lastPdfTrigger.focus();
+      }
+      lastPdfTrigger = null;
+    }
+
     function syncActiveNav(page) {
       if (!navEl) return;
       var links = navEl.querySelectorAll(".nav-link");
@@ -1072,8 +1333,43 @@
     function render() {
       var route = utils.parseHashRoute(window.location.hash);
       syncActiveNav(route.page);
+      syncHeaderStyle(route.page);
       document.title = getPageTitle(route, config);
       appEl.innerHTML = renderAppPage(route, state, config);
+      if (route.page === "beranda") {
+        initHeroDitherCanvas();
+      } else {
+        stopHeroDither();
+      }
+    }
+
+    window.addEventListener("scroll", function () {
+      var route = utils.parseHashRoute(window.location.hash);
+      syncHeaderStyle(route.page);
+    }, { passive: true });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        if (pdfModal && !pdfModal.hidden) {
+          closePdfModal();
+          return;
+        }
+        if (navEl && navEl.classList.contains("is-open")) {
+          navEl.classList.remove("is-open");
+          if (navToggle) {
+            navToggle.setAttribute("aria-expanded", "false");
+            navToggle.focus();
+          }
+        }
+      }
+    });
+
+    if (pdfModal) {
+      pdfModal.addEventListener("click", function (e) {
+        if (e.target.closest("[data-close-pdf-modal]")) {
+          closePdfModal();
+        }
+      });
     }
 
     function loadBootstrap(forceRefresh, silent) {
@@ -1152,6 +1448,30 @@
     });
 
     appEl.addEventListener("click", function (e) {
+      var previewBtn = e.target.closest("[data-preview-doc-id]");
+      if (previewBtn) {
+        var docObj = findDocById(
+          previewBtn.getAttribute("data-preview-doc-id"),
+          previewBtn.getAttribute("data-preview-folder")
+        );
+        if (docObj) openPdfModal(docObj, previewBtn);
+        return;
+      }
+
+      var selectStandarBtn = e.target.closest("[data-select-standar-doc]");
+      if (selectStandarBtn) {
+        state.selectedStandarDocId = selectStandarBtn.getAttribute("data-select-standar-doc") || "";
+        render();
+        return;
+      }
+
+      var heroChipBtn = e.target.closest("[data-hero-chip-query]");
+      if (heroChipBtn) {
+        state.searchQuery = heroChipBtn.getAttribute("data-hero-chip-query") || "";
+        render();
+        return;
+      }
+
       var tabBtn = e.target.closest("[data-route]");
       if (tabBtn) {
         window.location.hash = tabBtn.getAttribute("data-route");
@@ -1161,7 +1481,10 @@
       var actionBtn = e.target.closest("[data-action]");
       if (actionBtn) {
         var act = actionBtn.getAttribute("data-action");
-        if (act === "clear-search") {
+        if (act === "toggle-hero-motion") {
+          state.heroMotionPaused = !state.heroMotionPaused;
+          render();
+        } else if (act === "clear-search") {
           state.searchQuery = "";
           render();
         } else if (act === "refresh-data") {
@@ -1429,6 +1752,7 @@
   }
 
   var api = {
+    renderPdfEmbedFrame: renderPdfEmbedFrame,
     renderDocumentsList: renderDocumentsList,
     renderAppPage: renderAppPage,
     getPageTitle: getPageTitle,

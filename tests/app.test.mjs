@@ -188,36 +188,110 @@ test("shouldRenderBootstrapUpdate mencegah overwrite input form aktif dan error 
   assert.equal(app.shouldRerenderAfterBootstrap({ page: "beranda", tab: null }, true), true);
 });
 
-test("Desain modern Beranda dan sub-halaman menyertakan logo Kemenag, hero split, page-header, dan status pratinjau non-intrusif", () => {
+test("Beranda memakai Nimbus Atmospheric Hero dengan Liquid Glass Search, chips, 4 kartu aksi cepat, dan status pratinjau non-intrusif", () => {
   const previewState = {
     loading: false,
     error: "",
     previewMode: true,
     folders: { profil: [], dip: [], berkala: [], sertaMerta: [], setiapSaat: [], standar: [], laporan: [] },
-    stats: { totalPermohonan: 3, prosesPermohonan: 1, selesaiPermohonan: 2, totalKeberatan: 0 },
+    stats: { totalDocuments: 0, totalPermohonan: 3, prosesPermohonan: 1, selesaiPermohonan: 2, totalKeberatan: 0, feedbackCount: 0, feedbackAvgScore: null },
     searchQuery: "",
     folderFilterQuery: ""
   };
 
-  const berandaHtml = app.renderAppPage({ page: "beranda", tab: null }, previewState, config);
-  assert.ok(berandaHtml.includes("hero__grid"), "Beranda memakai layout split hero modern");
-  assert.ok(berandaHtml.includes("hero__panel"), "Beranda menyertakan panel ringkasan layanan di hero");
-  assert.ok(berandaHtml.includes("logo-kemenag.png"), "Hero menampilkan logo Kementerian Agama RI");
+  const berandaHtml = app.renderAppPage({ page: "beranda", tab: null, params: {} }, previewState, config);
+  assert.ok(berandaHtml.includes("nimbus-hero") && berandaHtml.includes("hero-dither-canvas"), "Beranda memakai Nimbus Atmospheric Hero + kanvas dither");
+  assert.ok(berandaHtml.includes("hero-composer") && berandaHtml.includes("global-search-form"), "Beranda menyertakan Liquid Glass Search Composer");
+  assert.ok(berandaHtml.includes("hero-motion-toggle"), "Hero menyediakan tombol Pause/Play animasi");
+  assert.ok(berandaHtml.includes("quick-services"), "Beranda menyediakan strip 4 kartu aksi cepat");
+  assert.ok(berandaHtml.includes("#permohonan/feedback"), "Strip aksi cepat menyediakan pintasan Feedback Layanan");
   assert.ok(berandaHtml.includes("preview-status"), "Mode pratinjau memakai strip status halus");
   assert.ok(
-    berandaHtml.indexOf('class="hero') < berandaHtml.indexOf("preview-status"),
+    berandaHtml.indexOf("nimbus-hero") < berandaHtml.indexOf("preview-status"),
     "Hero harus tampil paling atas sebelum catatan mode pratinjau"
   );
-  assert.ok(berandaHtml.includes("shortcut-card__icon"), "Kartu kategori memiliki ikon SVG modern");
+  assert.equal(berandaHtml.includes("NOW IN BETA"), false, "R-09: tidak boleh ada pill beta dekoratif");
+  assert.equal(berandaHtml.includes("\u2014"), false, "R-02: tidak boleh ada em dash di Beranda");
 
   for (const r of [
-    { page: "profil", tab: null },
-    { page: "informasi", tab: "dip" },
-    { page: "standar-layanan", tab: null },
-    { page: "permohonan", tab: "permohonan" },
-    { page: "laporan", tab: null }
+    { page: "profil", tab: null, params: {} },
+    { page: "informasi", tab: "dip", params: {} },
+    { page: "standar-layanan", tab: null, params: {} },
+    { page: "permohonan", tab: "permohonan", params: {} },
+    { page: "laporan", tab: null, params: {} }
   ]) {
     const subHtml = app.renderAppPage(r, previewState, config);
-    assert.ok(subHtml.includes("page-header"), `Halaman ${r.page} harus memakai page-header modern`);
+    assert.ok(subHtml.includes("page-header"), `Halaman ${r.page} harus memakai page-header`);
+    assert.equal(subHtml.includes("\u2014"), false, `R-02: tidak boleh ada em dash di halaman ${r.page}`);
   }
+});
+
+test("renderPdfEmbedFrame memvalidasi URL Drive, men-escape judul XSS, dan menyediakan fallback Tab Baru serta Unduh", () => {
+  const safeHtml = app.renderPdfEmbedFrame({
+    id: "file123",
+    name: "<script>x</script>SOP_PPID.pdf",
+    previewUrl: "https://drive.google.com/file/d/file123/preview",
+    viewUrl: "https://drive.google.com/file/d/file123/view",
+    downloadUrl: "https://drive.google.com/uc?export=download&id=file123"
+  });
+  assert.ok(safeHtml.includes("<iframe") && safeHtml.includes("https://drive.google.com/file/d/file123/preview"));
+  assert.equal(safeHtml.includes("<script>x</script>"), false);
+  assert.ok(safeHtml.includes("&lt;script&gt;x&lt;/script&gt;SOP_PPID.pdf"));
+  assert.ok(safeHtml.includes("Buka di Tab Baru") && safeHtml.includes("Unduh"));
+
+  const badHtml = app.renderPdfEmbedFrame({ name: "Bad", previewUrl: "javascript:alert(1)" });
+  assert.equal(badHtml.includes("<iframe"), false);
+});
+
+test("Standar Layanan menampilkan 4 prosedur termasuk Sengketa dan Pengaduan, inline Embed PDF folder 06, dan FAQ PPID", () => {
+  const stateWithSop = {
+    loading: false,
+    error: "",
+    previewMode: false,
+    folders: {
+      profil: [], dip: [], berkala: [], sertaMerta: [], setiapSaat: [], laporan: [],
+      standar: [{
+        id: "sop01",
+        name: "01_SOP_Layanan_PPID.pdf",
+        sizeBytes: 120000,
+        updatedAt: "2026-12-28T00:00:00Z",
+        previewUrl: "https://drive.google.com/file/d/sop01/preview",
+        viewUrl: "https://drive.google.com/file/d/sop01/view",
+        downloadUrl: "https://drive.google.com/uc?export=download&id=sop01"
+      }]
+    },
+    stats: {},
+    searchQuery: "",
+    folderFilterQuery: ""
+  };
+  const html = app.renderAppPage({ page: "standar-layanan", tab: null, params: {} }, stateWithSop, config);
+  assert.ok(html.includes("Sengketa Informasi") && html.includes("Penyalahgunaan Wewenang"));
+  assert.ok(html.includes("pdf-workspace") && html.includes("https://drive.google.com/file/d/sop01/preview"));
+  assert.ok(html.includes("faq-list"));
+});
+
+test("Profil menyertakan slot Profil Pimpinan dan LHKPN serta tombol Baca (Embed) pada daftar dokumen", () => {
+  const stateWithProfil = {
+    loading: false,
+    error: "",
+    previewMode: false,
+    folders: {
+      profil: [{
+        id: "sk01",
+        name: "SK_PPID_2026.pdf",
+        sizeBytes: 90000,
+        updatedAt: "2026-12-28T00:00:00Z",
+        previewUrl: "https://drive.google.com/file/d/sk01/preview",
+        viewUrl: "https://drive.google.com/file/d/sk01/view",
+        downloadUrl: "https://drive.google.com/uc?export=download&id=sk01"
+      }],
+      dip: [], berkala: [], sertaMerta: [], setiapSaat: [], standar: [], laporan: []
+    },
+    stats: {},
+    searchQuery: "",
+    folderFilterQuery: ""
+  };
+  const html = app.renderAppPage({ page: "profil", tab: null, params: {} }, stateWithProfil, config);
+  assert.ok(html.includes("LHKPN") && html.includes("JUARA"));
+  assert.ok(html.includes('data-preview-doc-id="sk01"'), "Daftar dokumen menyediakan tombol Baca (Embed)");
 });
