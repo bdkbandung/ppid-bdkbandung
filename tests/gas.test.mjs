@@ -74,10 +74,15 @@ function createMockGasEnv(options = {}) {
   function makeFolder(id, files = []) {
     const subFolders = [];
     const createdFiles = [];
+    const sharingCalls = [];
     return {
       getId: () => id,
       getName: () => id,
+      isTrashed: () => false,
       getUrl: () => `https://drive.google.com/drive/folders/${id}`,
+      setSharing: (access, perm) => {
+        sharingCalls.push({ access, perm });
+      },
       getFiles: () => {
         let idx = 0;
         return {
@@ -108,12 +113,13 @@ function createMockGasEnv(options = {}) {
         return sub;
       },
       createFile: (blob) => {
-        const f = { name: blob.name, mimeType: blob.mimeType, bytes: blob.bytes };
+        const f = { name: blob.name, mimeType: blob.mimeType, bytes: blob.bytes, isTrashed: () => false, getId: () => `file_${blob.name}` };
         createdFiles.push(f);
         return { getId: () => `file_${blob.name}`, getUrl: () => `https://drive.google.com/file/d/file_${blob.name}/view` };
       },
       _subFolders: subFolders,
-      _createdFiles: createdFiles
+      _createdFiles: createdFiles,
+      _sharingCalls: sharingCalls
     };
   }
 
@@ -138,6 +144,8 @@ function createMockGasEnv(options = {}) {
     parseFloat,
     isNaN,
     DriveApp: {
+      Access: { ANYONE_WITH_LINK: "ANYONE_WITH_LINK", PRIVATE: "PRIVATE" },
+      Permission: { VIEW: "VIEW", EDIT: "EDIT" },
       getFolderById: (id) => {
         if (mockDriveFolders[id]) return mockDriveFolders[id];
         if (!rootFoldersMap[id]) rootFoldersMap[id] = makeFolder(id, []);
@@ -910,4 +918,120 @@ test("setupWorkspaceFolders membuat struktur 2 jalur Drive dan Spreadsheet di ba
   assert.ok(out.privateFolders.lampiranKeberatan);
   assert.ok(out.privateFolders.jawabanPrivate);
   assert.ok(out.spreadsheetId);
+});
+
+test("Fix #2: setupWorkspaceFolders menyetel Anyone with link = VIEW pada PPID_BDK_Bandung_Publik dan mengabaikan folder/file di Trash", () => {
+  const { context } = createMockGasEnv();
+  const root = context.DriveApp.getFolderById(context.GAS_CONFIG.ROOT_FOLDER_ID);
+  const trashedPub = root.createFolder("PPID_BDK_Bandung_Publik");
+  trashedPub.isTrashed = () => true;
+
+  const out = context.setupWorkspaceFolders();
+  const activePub = root._subFolders.find((sf) => sf._folderName === "PPID_BDK_Bandung_Publik" && !sf.isTrashed());
+  assert.ok(activePub, "Harus membuat folder Publik baru jika yang lama berada di Trash");
+  assert.equal(out.publicRootId, activePub.getId());
+  assert.equal(activePub._sharingCalls.length, 1, "Harus memanggil setSharing pada folder Publik");
+  assert.equal(activePub._sharingCalls[0].access, "ANYONE_WITH_LINK");
+  assert.equal(activePub._sharingCalls[0].perm, "VIEW");
+});
+
+test("Fix #3: operasi baca/tulis Sheets menghormati nama header walau urutan kolom diubah (sesuai PRD col 18/12)", () => {
+  // Reordered Permohonan headers: Link_Jawaban_Resmi at col 18 (PRD order) and Nomor_Tiket at col 1
+  const reorderedPermohonan = [[
+    "Nomor_Tiket", "Timestamp", "Kategori_Pemohon", "Nama_Lengkap", "Nama_Organisasi",
+    "Pekerjaan", "No_Identitas", "Alamat", "Email", "No_HP",
+    "Rincian_Informasi", "Tujuan_Penggunaan", "Cara_Memperoleh", "Cara_Salinan", "Link_Folder_Lampiran",
+    "Status", "Keterangan_Status", "Link_Jawaban_Resmi", "Updated_At", "Kirim_Email_Status", "Notifikasi_Terakhir"
+  ]];
+  const { context, sheetsData } = createMockGasEnv({ mailQuota: 50, permohonanRows: reorderedPermohonan });
+  const pdfB64 = Buffer.from("%PDF-1.4\n%ok").toString("base64");
+  const res = JSON.parse(context.doPost({
+    postData: {
+      contents: JSON.stringify({
+        action: "submitPermohonan",
+        payload: {
+          kategori_pemohon: "perorangan",
+          nama_lengkap: "Sari",
+          pekerjaan: "ASN",
+          no_identitas: "3273010101900011",
+          alamat: "Jl. Soekarno Hatta",
+          email: "sari@example.com",
+          no_hp: "081234567891",
+          rincian_informasi: "Laporan",
+          tujuan_penggunaan: "Arsip",
+          cara_memperoleh: "Salinan",
+          cara_salinan: "Email",
+          website_url: ""
+        },
+        files: [{ slot: "ktp", name: "ktp.pdf", mimeType: "application/pdf", sizeBytes: 12, base64: pdfB64 }]
+      })
+    }
+  }).text);
+
+  assert.equal(res.ok, true);
+  assert.equal(sheetsData.Permohonan[1][0], "PPID-2026-0001", "Nomor_Tiket harus ditulis di kolom 1 sesuai header");
+  assert.equal(sheetsData.Permohonan[1][17], "", "Link_Jawaban_Resmi (col 18) tetap kosong, tidak tertimpa Updated_At");
+  assert.equal(sheetsData.Permohonan[1][18], res.submittedAt, "Updated_At harus ditulis di kolom 19 sesuai header");
+
+  const st = JSON.parse(context.doGet({ parameter: { action: "status", ticket: "PPID-2026-0001" } }).text);
+  assert.equal(st.found, true);
+  assert.equal(st.ticket.submittedAt, res.submittedAt, "Timestamp harus dibaca dari kolom Timestamp, bukan hardcode col 0");
+});
+
+test("Fix #4: processNotificationRow_ menolak URL folder Drive, mengecek ukuran blob native Docs > 15 MB, dan mencatat pesan error MailApp asli", () => {
+  const hugeNativeBytes = new Array(16 * 1024 * 1024);
+  const driveFiles = {
+    native_huge: {
+      getId: () => "native_huge",
+      getName: () => "Dokumen_Native_Besar",
+      getSize: () => 0,
+      getMimeType: () => "application/vnd.google-apps.document",
+      getAs: () => ({ name: "Dokumen_Native_Besar.pdf", getBytes: () => ({ length: hugeNativeBytes.length }) }),
+      getBlob: () => ({ name: "Dokumen_Native_Besar.pdf", getBytes: () => ({ length: hugeNativeBytes.length }) })
+    },
+    ok_file: {
+      getId: () => "ok_file",
+      getName: () => "Jawaban.pdf",
+      getSize: () => 1024,
+      getMimeType: () => "application/pdf",
+      getBlob: () => ({ name: "Jawaban.pdf", getBytes: () => ({ length: 1024 }) })
+    }
+  };
+  const { context, sentEmails, sheetsData, makeSheet } = createMockGasEnv({ mailQuota: 50, driveFiles });
+  context.setupDatabase();
+
+  const row = new Array(21).fill("");
+  row[0] = "2026-12-28 09:00:00"; row[1] = "PPID-2026-0020"; row[3] = "Eko"; row[8] = "eko@example.com";
+  row[15] = "Selesai"; row[16] = "Terlampir."; row[18] = true;
+  sheetsData.Permohonan.push(row);
+  const sheet = makeSheet("Permohonan");
+  const trigger = () => context.handleSheetEdit({
+    range: {
+      getSheet: () => sheet, getRow: () => 2, getColumn: () => 19,
+      getNumRows: () => 1, getNumColumns: () => 1,
+      getValue: () => true, setValue: (v) => { sheetsData.Permohonan[1][18] = v; }
+    }
+  });
+
+  // 4a. Folder URL must be rejected without sending restricted folder link
+  sheetsData.Permohonan[1][20] = "https://drive.google.com/drive/folders/197if6zg0AQswY7bZEhXQVUgYtA94Vs5p";
+  sheetsData.Permohonan[1][18] = true;
+  trigger();
+  assert.equal(sentEmails.length, 0, "Tidak boleh mengirim URL folder Drive privat ke pemohon");
+  assert.ok(String(sheetsData.Permohonan[1][19]).toLowerCase().includes("folder"));
+
+  // 4b. Native Google Doc with getSize() === 0 but blob > 15 MB must be rejected
+  sheetsData.Permohonan[1][20] = "https://docs.google.com/document/d/native_huge/edit";
+  sheetsData.Permohonan[1][18] = true;
+  trigger();
+  assert.equal(sentEmails.length, 0, "File native Docs > 15 MB wajib ditolak via blob size");
+  assert.ok(String(sheetsData.Permohonan[1][19]).includes("15 MB"));
+
+  // 4c. Real MailApp exception reports actual reason, NOT misleading quota error
+  context.MailApp.sendEmail = () => { throw new Error("Invalid attachment MIME"); };
+  sheetsData.Permohonan[1][20] = "https://drive.google.com/file/d/ok_file/view";
+  sheetsData.Permohonan[1][18] = true;
+  trigger();
+  assert.ok(String(sheetsData.Permohonan[1][19]).includes("Invalid attachment MIME"));
+  assert.equal(String(sheetsData.Permohonan[1][19]).includes("Kuota email harian habis"), false);
 });

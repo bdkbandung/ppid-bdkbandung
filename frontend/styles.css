@@ -171,10 +171,13 @@ textarea:disabled {
   transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
 
-.site-header--over-hero {
+.site-header--home {
   position: fixed;
   left: 0;
   right: 0;
+}
+
+.site-header--over-hero {
   background: transparent;
   border-bottom-color: transparent;
 }
@@ -456,6 +459,13 @@ h3 {
 
 .stack-xl > * + * {
   margin-top: 48px;
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
 }
 
 /* =========================================================
@@ -1716,7 +1726,7 @@ h3 {
 .site-footer a {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-height: 44px;
   color: #99F6E4;
   text-decoration: none;
   font-size: 0.92rem;

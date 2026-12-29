@@ -413,3 +413,86 @@ test("Halaman Laporan menampilkan status jujur saat responden 0 dan rincian dime
   assert.ok(popHtml.includes("100%") && popHtml.includes("Informasi Sesuai Penuh"));
   assert.equal(popHtml.includes("\u2014"), false, "R-02: nol em dash pada Halaman Laporan");
 });
+
+test("Fix #1: renderTicketTimeline tidak menduplikasi cabang dan tidak menampilkan Ditolak/Perlu Perbaikan pada tiket Selesai", () => {
+  const doneHtml = app.renderTicketTimeline({ ticketNumber: "PPID-2026-0001", type: "Permohonan Informasi", status: "Selesai" }, config);
+  assert.equal((doneHtml.match(/<li class="timeline-step/g) || []).length, 4, "Alur Selesai harus tepat 4 tahap");
+  assert.equal(doneHtml.includes("Perlu Perbaikan"), false, "Tiket Selesai tidak boleh menampilkan Perlu Perbaikan");
+  assert.equal(doneHtml.includes("Perlu Perpanjangan"), false, "Tiket Selesai tidak boleh menampilkan Perlu Perpanjangan");
+  assert.equal(doneHtml.includes("Ditolak"), false, "Tiket Selesai tidak boleh menampilkan Ditolak");
+
+  const repairHtml = app.renderTicketTimeline({ ticketNumber: "PPID-2026-0002", type: "Permohonan Informasi", status: "Perlu Perbaikan" }, config);
+  assert.equal((repairHtml.match(/Perlu Perbaikan/g) || []).length, 1, "Perlu Perbaikan hanya muncul 1 kali");
+  assert.equal((repairHtml.match(/<li class="timeline-step/g) || []).length, 5, "Alur Perlu Perbaikan memiliki 5 tahap");
+  assert.equal(repairHtml.includes("Ditolak"), false);
+
+  const extHtml = app.renderTicketTimeline({ ticketNumber: "PPID-2026-0003", type: "Permohonan Informasi", status: "Perlu Perpanjangan" }, config);
+  assert.equal((extHtml.match(/Perlu Perpanjangan/g) || []).length, 1, "Perlu Perpanjangan hanya muncul 1 kali");
+  assert.equal(extHtml.includes("Perlu Perbaikan"), false, "Perlu Perpanjangan tidak boleh menandai Perlu Perbaikan selesai");
+
+  const rejHtml = app.renderTicketTimeline({ ticketNumber: "PPID-2026-0004", type: "Permohonan Informasi", status: "Ditolak" }, config);
+  assert.equal((rejHtml.match(/<li class="timeline-step/g) || []).length, 4, "Alur Ditolak memiliki 4 tahap");
+  assert.equal(rejHtml.includes(">Selesai<"), false, "Alur Ditolak mengganti tahap akhir Selesai dengan Ditolak");
+
+  const kebDone = app.renderTicketTimeline({ ticketNumber: "KEB-2026-0001", type: "Pengajuan Keberatan", status: "Selesai" }, config);
+  assert.equal((kebDone.match(/<li class="timeline-step/g) || []).length, 4);
+  assert.equal(kebDone.includes("Ditolak"), false);
+});
+
+test("Fix #6, #8, #9, #10: prefill tiket baru membersihkan state lama, .action-row dipakai, reduced motion menyembunyikan tombol hero, dan bootstrap tidak menimpa form aktif", () => {
+  // #6: applyRoutePrefill exported helper updates when new ?tiket= arrives and clears stale state
+  assert.equal(typeof app.applyRoutePrefillToState, "function");
+  const s = {
+    lastAppliedTicketByTab: { status: "PPID-2026-0001", feedback: "PPID-2026-0001" },
+    statusTicketQuery: "PPID-2026-0001",
+    statusResult: { found: true, ticket: { ticketNumber: "PPID-2026-0001" } },
+    statusError: "old",
+    feedbackDraft: { nomor_tiket: "PPID-2026-0001" },
+    feedbackSuccess: { ticketNumber: "PPID-2026-0001" },
+    keberatanDraft: {},
+    keberatanSuccess: null
+  };
+  app.applyRoutePrefillToState(s, { page: "permohonan", tab: "feedback", params: { tiket: "PPID-2026-0002" } });
+  assert.equal(s.feedbackDraft.nomor_tiket, "PPID-2026-0002");
+  assert.equal(s.feedbackSuccess, null);
+  app.applyRoutePrefillToState(s, { page: "permohonan", tab: "status", params: { tiket: "PPID-2026-0003" } });
+  assert.equal(s.statusTicketQuery, "PPID-2026-0003");
+  assert.equal(s.statusResult, null);
+  assert.equal(s.statusError, "");
+
+  // #8: Success banners use .action-row instead of orphaned .hero__actions
+  const baseState = { loading: false, error: "", previewMode: false, folders: { profil: [], dip: [], berkala: [], sertaMerta: [], setiapSaat: [], standar: [], laporan: [] }, stats: {} };
+  const pSuccessHtml = app.renderAppPage(
+    { page: "permohonan", tab: "permohonan", params: {} },
+    { ...baseState, permohonanSuccess: { ticketNumber: "PPID-2026-0009", submittedAt: "2026-12-29", emailSent: true } },
+    config
+  );
+  assert.ok(pSuccessHtml.includes("action-row"));
+  assert.equal(pSuccessHtml.includes("hero__actions"), false);
+
+  const kSuccessHtml = app.renderAppPage(
+    { page: "permohonan", tab: "keberatan", params: {} },
+    { ...baseState, keberatanSuccess: { ticketNumber: "KEB-2026-0009", submittedAt: "2026-12-29", emailSent: true } },
+    config
+  );
+  assert.ok(kSuccessHtml.includes("action-row"));
+  assert.equal(kSuccessHtml.includes("hero__actions"), false);
+
+  // #9: Reduced motion hides #hero-motion-toggle and search results band has id for scroll target
+  const reducedHtml = app.renderAppPage(
+    { page: "beranda", tab: null, params: {} },
+    { ...baseState, prefersReducedMotion: true, searchQuery: "SK" },
+    config
+  );
+  assert.equal(reducedHtml.includes("hero-motion-toggle"), false, "Tombol animasi hero harus disembunyikan pada prefers-reduced-motion");
+  assert.ok(reducedHtml.includes('id="search-results-band"'));
+
+  // #10: Non-silent bootstrap MUST NOT rerender active #permohonan form, and loading state renders skeleton instead of false empty state
+  assert.equal(app.shouldRerenderAfterBootstrap({ page: "permohonan", tab: "feedback" }, false), false);
+  const loadingHtml = app.renderAppPage(
+    { page: "informasi", tab: "sertaMerta", params: {} },
+    { ...baseState, loading: true, previewMode: false },
+    config
+  );
+  assert.ok(loadingHtml.includes("Memuat dokumen"), "Saat loading, tampilkan indikator muat alih-alih status kosong palsu");
+});

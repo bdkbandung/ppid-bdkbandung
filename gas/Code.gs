@@ -200,9 +200,39 @@ function getHeaderMap_(sheet) {
   return map;
 }
 
+function isDriveFolderUrl_(rawUrl) {
+  var s = String(rawUrl || "").trim();
+  return /drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\//i.test(s);
+}
+
+function appendRowByHeaders_(sheet, recordObj, fallbackOrder) {
+  var hMap = getHeaderMap_(sheet);
+  var headerKeys = Object.keys(hMap);
+  if (headerKeys.length === 0) {
+    var fallbackRow = [];
+    for (var fi = 0; fi < fallbackOrder.length; fi++) {
+      var fk = fallbackOrder[fi];
+      fallbackRow.push(Object.prototype.hasOwnProperty.call(recordObj, fk) ? recordObj[fk] : "");
+    }
+    sheet.appendRow(fallbackRow);
+    return;
+  }
+  var totalCols = Math.max(sheet.getLastColumn(), fallbackOrder.length);
+  var row = [];
+  for (var i = 0; i < totalCols; i++) row.push("");
+  for (var j = 0; j < headerKeys.length; j++) {
+    var colName = headerKeys[j];
+    if (Object.prototype.hasOwnProperty.call(recordObj, colName)) {
+      row[hMap[colName] - 1] = recordObj[colName];
+    }
+  }
+  sheet.appendRow(row);
+}
+
 function extractDriveFileId_(rawUrl) {
   var s = String(rawUrl || "").trim();
   if (!s || !/^https?:\/\//i.test(s)) return "";
+  if (isDriveFolderUrl_(s)) return "";
   if (!/(drive|docs)\.google\.com/i.test(s)) return "";
   var mFile = s.match(/\/(?:file\/)?d\/([A-Za-z0-9_-]{4,})/);
   if (mFile && mFile[1]) return mFile[1];
@@ -498,6 +528,7 @@ function findTicketRecord_(ss, ticketUpper) {
   if (!sheet || sheet.getLastRow() <= 1) return null;
 
   var hMap = getHeaderMap_(sheet);
+  var tsCol = (hMap.Timestamp || 1) - 1;
   var ticketCol = (isKeb ? (hMap.Nomor_Tiket_Keberatan || 2) : (hMap.Nomor_Tiket || 2)) - 1;
   var emailCol = (isKeb ? (hMap.Email || 5) : (hMap.Email || 9)) - 1;
   var statusCol = (isKeb ? (hMap.Status || 10) : (hMap.Status || 16)) - 1;
@@ -512,7 +543,7 @@ function findTicketRecord_(ss, ticketUpper) {
         isKeb: isKeb,
         sheetName: sheetName,
         rowIndex: i + 1,
-        submittedRaw: row[0],
+        submittedRaw: row[tsCol],
         ticketNumber: String(row[ticketCol] || "").trim().toUpperCase(),
         email: String(row[emailCol] || "").trim(),
         status: String(row[statusCol] || "").trim() || "Diterima",
@@ -680,7 +711,9 @@ function nextTicketNumber_(sheet, prefix, tz) {
   var maxSeq = 0;
   var lastRow = sheet.getLastRow();
   if (lastRow > 1) {
-    var values = sheet.getRange(2, 2, lastRow - 1, 1).getValues();
+    var hMap = getHeaderMap_(sheet);
+    var ticketCol = prefix === "KEB" ? (hMap.Nomor_Tiket_Keberatan || 2) : (hMap.Nomor_Tiket || 2);
+    var values = sheet.getRange(2, ticketCol, lastRow - 1, 1).getValues();
     for (var i = values.length - 1; i >= 0; i--) {
       var val = String(values[i][0] || "").trim().toUpperCase();
       if (val.indexOf(fullPrefix) === 0) {
@@ -708,19 +741,28 @@ function saveTicketAttachments_(parentFolderId, ticketNumber, fileMap) {
   return subFolder.getUrl();
 }
 
-function safeSendEmail_(to, subject, body, attachments) {
+function safeSendEmailResult_(to, subject, body, attachments) {
   var recipient = String(to || "").trim();
-  if (!isValidSingleEmail_(recipient) || MailApp.getRemainingDailyQuota() <= 0) return false;
+  if (!isValidSingleEmail_(recipient)) {
+    return { sent: false, error: "Alamat email penerima tidak valid" };
+  }
+  if (MailApp.getRemainingDailyQuota() <= 0) {
+    return { sent: false, error: "Kuota email harian habis" };
+  }
   try {
     var opts = { to: recipient, subject: subject, body: body };
     if (Array.isArray(attachments) && attachments.length > 0) {
       opts.attachments = attachments;
     }
     MailApp.sendEmail(opts);
-    return true;
+    return { sent: true, error: "" };
   } catch (err) {
-    return false;
+    return { sent: false, error: (err && err.message) ? String(err.message) : "Gagal mengirim email melalui MailApp" };
   }
+}
+
+function safeSendEmail_(to, subject, body, attachments) {
+  return safeSendEmailResult_(to, subject, body, attachments).sent;
 }
 
 function handleSubmitPermohonan_(payload, files) {
@@ -771,28 +813,34 @@ function handleSubmitPermohonan_(payload, files) {
     nowStr = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd HH:mm:ss");
     var folderUrl = saveTicketAttachments_(GAS_CONFIG.PRIVATE_FOLDERS.lampiranPermohonan, ticketNumber, fileCheck);
 
-    sheet.appendRow([
-      nowStr,
-      ticketNumber,
-      cat,
-      sanitizeSheetText_(payload.nama_lengkap),
-      sanitizeSheetText_(payload.nama_organisasi || ""),
-      sanitizeSheetText_(payload.pekerjaan),
-      sanitizeSheetLiteralText_(payload.no_identitas),
-      sanitizeSheetText_(payload.alamat),
-      sanitizeSheetText_(applicantEmail),
-      sanitizeSheetLiteralText_(payload.no_hp),
-      sanitizeSheetText_(payload.rincian_informasi),
-      sanitizeSheetText_(payload.tujuan_penggunaan),
-      sanitizeSheetText_(payload.cara_memperoleh),
-      sanitizeSheetText_(payload.cara_salinan),
-      folderUrl,
-      "Diterima",
-      "Permohonan diterima dan menunggu verifikasi petugas PPID",
-      nowStr,
-      false,
-      "",
-      ""
+    appendRowByHeaders_(sheet, {
+      Timestamp: nowStr,
+      Nomor_Tiket: ticketNumber,
+      Kategori_Pemohon: cat,
+      Nama_Lengkap: sanitizeSheetText_(payload.nama_lengkap),
+      Nama_Organisasi: sanitizeSheetText_(payload.nama_organisasi || ""),
+      Pekerjaan: sanitizeSheetText_(payload.pekerjaan),
+      No_Identitas: sanitizeSheetLiteralText_(payload.no_identitas),
+      Alamat: sanitizeSheetText_(payload.alamat),
+      Email: sanitizeSheetText_(applicantEmail),
+      No_HP: sanitizeSheetLiteralText_(payload.no_hp),
+      Rincian_Informasi: sanitizeSheetText_(payload.rincian_informasi),
+      Tujuan_Penggunaan: sanitizeSheetText_(payload.tujuan_penggunaan),
+      Cara_Memperoleh: sanitizeSheetText_(payload.cara_memperoleh),
+      Cara_Salinan: sanitizeSheetText_(payload.cara_salinan),
+      Link_Folder_Lampiran: folderUrl,
+      Status: "Diterima",
+      Keterangan_Status: "Permohonan diterima dan menunggu verifikasi petugas PPID",
+      Updated_At: nowStr,
+      Kirim_Email_Status: false,
+      Notifikasi_Terakhir: "",
+      Link_Jawaban_Resmi: ""
+    }, [
+      "Timestamp", "Nomor_Tiket", "Kategori_Pemohon", "Nama_Lengkap", "Nama_Organisasi",
+      "Pekerjaan", "No_Identitas", "Alamat", "Email", "No_HP",
+      "Rincian_Informasi", "Tujuan_Penggunaan", "Cara_Memperoleh", "Cara_Salinan",
+      "Link_Folder_Lampiran", "Status", "Keterangan_Status", "Updated_At",
+      "Kirim_Email_Status", "Notifikasi_Terakhir", "Link_Jawaban_Resmi"
     ]);
 
     bumpRateLimit_(rateInfo);
@@ -872,22 +920,27 @@ function handleSubmitKeberatan_(payload, files) {
     nowStr = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd HH:mm:ss");
     var folderUrl = saveTicketAttachments_(GAS_CONFIG.PRIVATE_FOLDERS.lampiranKeberatan, ticketNumber, fileCheck);
 
-    sheet.appendRow([
-      nowStr,
-      ticketNumber,
-      sanitizeSheetText_(String(payload.nomor_tiket_permohonan || "").trim().toUpperCase()),
-      sanitizeSheetText_(payload.nama_pemohon),
-      sanitizeSheetText_(applicantEmail),
-      sanitizeSheetLiteralText_(payload.no_hp),
-      sanitizeSheetText_(payload.alasan_keberatan),
-      sanitizeSheetText_(payload.uraian_keberatan),
-      folderUrl,
-      "Diterima",
-      "Pengajuan keberatan diterima untuk ditindaklanjuti Atasan PPID",
-      nowStr,
-      false,
-      "",
-      ""
+    appendRowByHeaders_(sheet, {
+      Timestamp: nowStr,
+      Nomor_Tiket_Keberatan: ticketNumber,
+      Nomor_Tiket_Permohonan: sanitizeSheetText_(String(payload.nomor_tiket_permohonan || "").trim().toUpperCase()),
+      Nama_Pemohon: sanitizeSheetText_(payload.nama_pemohon),
+      Email: sanitizeSheetText_(applicantEmail),
+      No_HP: sanitizeSheetLiteralText_(payload.no_hp),
+      Alasan_Keberatan: sanitizeSheetText_(payload.alasan_keberatan),
+      Uraian_Keberatan: sanitizeSheetText_(payload.uraian_keberatan),
+      Link_Lampiran: folderUrl,
+      Status: "Diterima",
+      Keterangan_Status: "Pengajuan keberatan diterima untuk ditindaklanjuti Atasan PPID",
+      Updated_At: nowStr,
+      Kirim_Email_Status: false,
+      Notifikasi_Terakhir: "",
+      Link_Tanggapan_Resmi: ""
+    }, [
+      "Timestamp", "Nomor_Tiket_Keberatan", "Nomor_Tiket_Permohonan", "Nama_Pemohon",
+      "Email", "No_HP", "Alasan_Keberatan", "Uraian_Keberatan", "Link_Lampiran",
+      "Status", "Keterangan_Status", "Updated_At", "Kirim_Email_Status",
+      "Notifikasi_Terakhir", "Link_Tanggapan_Resmi"
     ]);
 
     bumpRateLimit_(rateInfo);
@@ -986,17 +1039,21 @@ function handleSubmitFeedback_(payload) {
     }
 
     nowStr = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd HH:mm:ss");
-    fSheet.appendRow([
-      nowStr,
-      ticketUpper,
-      rec.isKeb ? "Keberatan" : "Permohonan",
-      sanitizeSheetText_(email.toLowerCase()),
-      sOverall,
-      sSpeed,
-      sEase,
-      matchVal,
-      sanitizeSheetText_(suggestion),
-      rec.status
+    appendRowByHeaders_(fSheet, {
+      Timestamp: nowStr,
+      Nomor_Tiket: ticketUpper,
+      Jenis_Layanan: rec.isKeb ? "Keberatan" : "Permohonan",
+      Email_Terverifikasi: sanitizeSheetText_(email.toLowerCase()),
+      Skor_Keseluruhan: sOverall,
+      Skor_Kecepatan: sSpeed,
+      Skor_Kemudahan: sEase,
+      Informasi_Sesuai: matchVal,
+      Saran_Masukan: sanitizeSheetText_(suggestion),
+      Status_Saat_Feedback: rec.status
+    }, [
+      "Timestamp", "Nomor_Tiket", "Jenis_Layanan", "Email_Terverifikasi",
+      "Skor_Keseluruhan", "Skor_Kecepatan", "Skor_Kemudahan",
+      "Informasi_Sesuai", "Saran_Masukan", "Status_Saat_Feedback"
     ]);
 
     bumpRateLimit_(rateInfo);
@@ -1089,7 +1146,12 @@ function setupDatabase() {
 
 function findOrCreateSubfolder_(parentFolder, name) {
   var iter = parentFolder.getFoldersByName(name);
-  if (iter.hasNext()) return iter.next();
+  while (iter.hasNext()) {
+    var existing = iter.next();
+    if (typeof existing.isTrashed !== "function" || !existing.isTrashed()) {
+      return existing;
+    }
+  }
   return parentFolder.createFolder(name);
 }
 
@@ -1103,6 +1165,15 @@ function setupWorkspaceFolders() {
   }
   var root = DriveApp.getFolderById(GAS_CONFIG.ROOT_FOLDER_ID);
   var publicRoot = findOrCreateSubfolder_(root, "PPID_BDK_Bandung_Publik");
+  var publicSharingWarning = "";
+  try {
+    if (typeof publicRoot.setSharing === "function" && DriveApp.Access && DriveApp.Permission) {
+      publicRoot.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    }
+  } catch (shareErr) {
+    publicSharingWarning = "Peringatan: gagal menyetel akses publik otomatis pada PPID_BDK_Bandung_Publik (" + (shareErr && shareErr.message ? shareErr.message : "kebijakan organisasi") + "). Setel manual ke Anyone with the link = Viewer.";
+    if (typeof console !== "undefined" && console.warn) console.warn(publicSharingWarning);
+  }
   var internalRoot = findOrCreateSubfolder_(root, "PPID_BDK_Bandung_Internal_Tim");
 
   var publicSpec = [
@@ -1129,8 +1200,12 @@ function setupWorkspaceFolders() {
   var spreadsheetId = "";
   if (typeof internalRoot.getFilesByName === "function") {
     var existingDb = internalRoot.getFilesByName(dbName);
-    if (existingDb.hasNext()) {
-      spreadsheetId = existingDb.next().getId();
+    while (existingDb.hasNext()) {
+      var candidate = existingDb.next();
+      if (typeof candidate.isTrashed !== "function" || !candidate.isTrashed()) {
+        spreadsheetId = candidate.getId();
+        break;
+      }
     }
   }
   if (!spreadsheetId) {
@@ -1148,7 +1223,8 @@ function setupWorkspaceFolders() {
     internalRootId: internalRoot.getId(),
     publicFolders: publicFolders,
     privateFolders: privateFolders,
-    spreadsheetId: spreadsheetId
+    spreadsheetId: spreadsheetId,
+    publicSharingWarning: publicSharingWarning
   };
   if (typeof console !== "undefined" && console.log) {
     console.log("Salin ID berikut ke GAS_CONFIG:", JSON.stringify(summary, null, 2));
@@ -1198,7 +1274,7 @@ function processNotificationRow_(sheet, row, cols, nowStr) {
   var isChecked = flagVal === true || String(flagVal).toUpperCase() === "TRUE";
   if (!isChecked) return;
 
-  var maxCol = Math.max(cols.lastNotif, cols.answerLink);
+  var maxCol = Math.max(sheet.getLastColumn(), cols.lastNotif, cols.answerLink);
   var rowVals = sheet.getRange(row, 1, 1, maxCol).getValues()[0];
   var ticket = String(rowVals[cols.ticket - 1] || "").trim();
   var name = String(rowVals[cols.name - 1] || "").trim();
@@ -1218,6 +1294,14 @@ function processNotificationRow_(sheet, row, cols, nowStr) {
   var statusLower = status.toLowerCase();
 
   if (isTerminalStatus_(status) && answerLink) {
+    if (isDriveFolderUrl_(answerLink)) {
+      flagCell.setValue(false);
+      sheet.getRange(row, cols.lastNotif).setValue(
+        "Gagal: Tautan adalah folder Drive, bukan file spesifik. Tempel link file PDF jawaban dari Jawaban_Permohonan_Private."
+      );
+      return;
+    }
+
     var driveId = extractDriveFileId_(answerLink);
     if (driveId) {
       try {
@@ -1230,7 +1314,20 @@ function processNotificationRow_(sheet, row, cols, nowStr) {
           );
           return;
         }
-        attachments.push(answerFile.getBlob());
+        var answerMime = String(typeof answerFile.getMimeType === "function" ? answerFile.getMimeType() : "");
+        var isGoogleNative = answerMime.indexOf("application/vnd.google-apps.") === 0;
+        var blob = (isGoogleNative && typeof answerFile.getAs === "function")
+          ? answerFile.getAs("application/pdf")
+          : answerFile.getBlob();
+        var blobBytesLen = (blob && typeof blob.getBytes === "function") ? Number(blob.getBytes().length || 0) : 0;
+        if (blobBytesLen > GAS_CONFIG.MAX_EMAIL_ATTACHMENT_BYTES) {
+          flagCell.setValue(false);
+          sheet.getRange(row, cols.lastNotif).setValue(
+            "Gagal: File jawaban melebihi batas lampiran email 15 MB. Kompres PDF terlebih dahulu (izin Drive tidak diubah)."
+          );
+          return;
+        }
+        attachments.push(blob);
         answerInfoLines = "\n- Dokumen Jawaban Resmi: Terlampir langsung pada email ini (" + answerFile.getName() + ").";
       } catch (driveErr) {
         flagCell.setValue(false);
@@ -1267,7 +1364,7 @@ function processNotificationRow_(sheet, row, cols, nowStr) {
     }
   }
 
-  var sent = safeSendEmail_(
+  var sendRes = safeSendEmailResult_(
     email,
     "[PPID BDK Bandung] Pembaruan Status " + cols.label + " - " + ticket,
     "Yth. " + (name || "Pemohon") + ",\n\n" +
@@ -1286,7 +1383,7 @@ function processNotificationRow_(sheet, row, cols, nowStr) {
   sheet.getRange(row, cols.updatedAt).setValue(nowStr);
   flagCell.setValue(false);
   sheet.getRange(row, cols.lastNotif).setValue(
-    sent ? "Terkirim (" + nowStr + ")" : "Gagal / Kuota email harian habis (" + nowStr + ")"
+    sendRes.sent ? "Terkirim (" + nowStr + ")" : "Gagal: " + sendRes.error + " (" + nowStr + ")"
   );
   CacheService.getScriptCache().remove(GAS_CONFIG.CACHE_KEY_BOOTSTRAP);
 }

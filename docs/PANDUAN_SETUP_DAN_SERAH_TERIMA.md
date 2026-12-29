@@ -19,7 +19,7 @@ Kamu dapat memilih **Opsi 1 (Otomatis 1 Klik)** melalui Apps Script atau **Opsi 
 2. Salin isi `gas/appsscript.json` dan `gas/Code.gs` ke editor Apps Script (pastikan `GAS_CONFIG.ROOT_FOLDER_ID` berisi `"197if6zg0AQswY7bZEhXQVUgYtA94Vs5p"`).
 3. Pilih fungsi **`setupWorkspaceFolders`** pada dropdown toolbar editor Apps Script lalu klik **Jalankan (*Run*)**.
 4. Fungsi ini secara idempoten membuat:
-   - Jalur Publik **`PPID_BDK_Bandung_Publik`** (`Anyone with the link = Viewer`) beserta **7 subfolder publik**.
+   - Jalur Publik **`PPID_BDK_Bandung_Publik`** (`Anyone with the link = Viewer`, disetel otomatis oleh script; cek kembali pengaturan berbagi folder tersebut jika kebijakan Google Workspace membatasi sharing otomatis) beserta **7 subfolder publik**.
    - Jalur Internal **`PPID_BDK_Bandung_Internal_Tim`** (*Restricted*) beserta 3 folder privat (`Lampiran_Permohonan`, `Lampiran_Keberatan`, `Jawaban_Permohonan_Private`) dan Spreadsheet **`PPID_BDK_Bandung_Database`**.
 5. Salin daftar ID JSON yang tampil pada **Execution Log** ke blok `GAS_CONFIG` di `Code.gs`.
 

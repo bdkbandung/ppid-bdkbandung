@@ -91,10 +91,11 @@
         "</div>"
       : "";
 
+    var iframeLoadingAttr = opts.eager ? "" : ' loading="lazy"';
     return (
       '<div class="pdf-embed-shell">' +
       headerHtml +
-      '<iframe class="pdf-embed-frame" src="' + esc(previewUrl) + '" title="Pratinjau PDF ' + titleText + '" width="100%" height="640" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>' +
+      '<iframe class="pdf-embed-frame" src="' + esc(previewUrl) + '" title="Pratinjau PDF ' + titleText + '" width="100%" height="640"' + iframeLoadingAttr + ' referrerpolicy="no-referrer-when-downgrade"></iframe>' +
       "</div>"
     );
   }
@@ -121,6 +122,17 @@
     var esc = u.escapeHtml;
     var opts = options || {};
     var list = Array.isArray(docs) ? docs : [];
+
+    if (opts.isLoading) {
+      return (
+        '<div class="card card--soft" role="status" aria-live="polite">' +
+        '<p style="margin:0 0 12px 0;color:var(--color-text-muted)">Memuat dokumen terbaru dari Google Drive...</p>' +
+        '<div class="skeleton-line skeleton-line--lg"></div>' +
+        '<div class="skeleton-line skeleton-line--md"></div>' +
+        '<div class="skeleton-line skeleton-line--sm"></div>' +
+        "</div>"
+      );
+    }
 
     if (list.length === 0) {
       var emptyMsg = (opts.customEmptyMessage) || (folderMeta && folderMeta.emptyMessage) || "Belum ada dokumen pada kategori ini.";
@@ -226,7 +238,7 @@
     var searchBandHtml = "";
     if (query) {
       searchBandHtml =
-        '<section class="search-results-band" aria-label="Hasil pencarian dokumen">' +
+        '<section id="search-results-band" class="search-results-band" aria-label="Hasil pencarian dokumen">' +
         '<div class="container stack-sm">' +
         '<div class="section-heading">' +
         '<div><h2 style="margin:0">Hasil Pencarian Dokumen</h2><p class="section-heading__sub">Menampilkan ' + searchResults.length + ' dokumen untuk kata kunci &ldquo;' + esc(query) + '&rdquo;.</p></div>' +
@@ -296,6 +308,11 @@
     dirHtml += "</ul>";
 
     var paused = !!state.heroMotionPaused;
+    var motionToggleHtml = state.prefersReducedMotion
+      ? ""
+      : '<button id="hero-motion-toggle" type="button" class="hero-motion-btn" data-action="toggle-hero-motion" aria-pressed="' + (paused ? "true" : "false") + '" aria-label="' + (paused ? "Jalankan animasi latar hero" : "Jeda animasi latar hero") + '">' +
+        iconSvg(paused ? "play" : "pause") +
+        "</button>";
     return (
       '<div>' +
       '<section class="nimbus-hero" aria-label="Pencarian dan pengantar PPID BDK Bandung">' +
@@ -320,9 +337,7 @@
       "</div>" +
       "</form>" +
       "</div>" +
-      '<button id="hero-motion-toggle" type="button" class="hero-motion-btn" data-action="toggle-hero-motion" aria-pressed="' + (paused ? "true" : "false") + '" aria-label="' + (paused ? "Jalankan animasi latar hero" : "Jeda animasi latar hero") + '">' +
-      iconSvg(paused ? "play" : "pause") +
-      "</button>" +
+      motionToggleHtml +
       "</section>" +
       searchBandHtml +
       '<div class="container home-content stack-xl">' +
@@ -456,7 +471,7 @@
       '<section class="card stack-sm">' +
       "<h2>Dokumen Resmi, SK PPID, &amp; Profil (Embed PDF)</h2>" +
       '<p style="margin:0;color:var(--color-text-muted)">Dokumen di bawah ditarik otomatis dari folder Drive <code>01_Profil_dan_SK_PPID</code>. Klik <strong>Baca (Embed)</strong> untuk membaca PDF langsung di portal.</p>' +
-      renderDocumentsList(docs, folderMeta) +
+      renderDocumentsList(docs, folderMeta, { isLoading: !!state.loading && !state.previewMode }) +
       "</section>" +
       "</div>" +
       "</div>"
@@ -531,6 +546,7 @@
       '<input id="folder-search-input" class="input" type="search" value="' + esc(filterQ) + '" placeholder="Ketik kata kunci nama file...">' +
       "</div>" +
       renderDocumentsList(docs, folderMeta, {
+        isLoading: !!state.loading && !state.previewMode,
         customEmptyMessage: filterQ
           ? "Tidak ada dokumen yang cocok dengan filter \"" + filterQ + "\" pada kategori ini."
           : folderMeta.emptyMessage
@@ -565,7 +581,9 @@
     procHtml += "</div>";
 
     var pdfWorkspaceHtml = "";
-    if (docs.length === 0) {
+    if (state.loading && !state.previewMode && docs.length === 0) {
+      pdfWorkspaceHtml = renderDocumentsList([], folderMeta, { isLoading: true });
+    } else if (docs.length === 0) {
       pdfWorkspaceHtml =
         '<div class="notice-box notice-box--info" role="status">' +
         '<p style="margin:0"><strong>Status Dokumen SOP &amp; Alur:</strong> ' + esc(folderMeta.emptyMessage) + " Unggah file PDF (SOP PPID, Alur Layanan, Tata Cara Sengketa, Maklumat bertanda tangan) ke folder Drive <code>06_Standar_Layanan_dan_SOP</code> agar otomatis tampil dalam penampil Embed PDF di sini.</p>" +
@@ -715,7 +733,7 @@
         '<p style="margin:0">Tanggal Pengajuan: ' + esc(s.submittedAt) + " &bull; " +
         (s.emailSent ? "Tanda terima otomatis telah dikirim ke email Anda." : "Simpan nomor tiket di atas untuk memantau perkembangan layanan.") +
         "</p>" +
-        '<div class="hero__actions">' +
+        '<div class="action-row">' +
         '<a class="btn btn--primary" href="#permohonan/status?tiket=' + encodeURIComponent(s.ticketNumber || "") + '">Cek Status Tiket Sekarang</a>' +
         '<button type="button" class="btn btn--secondary" data-action="reset-permohonan">Ajukan Permohonan Lain</button>' +
         "</div>" +
@@ -824,7 +842,7 @@
         '<p style="margin:0">Tanggal Pengajuan: ' + esc(s.submittedAt) + " &bull; " +
         (s.emailSent ? "Tanda terima otomatis telah dikirim ke email Anda." : "Simpan nomor tiket di atas untuk memantau tindak lanjut Atasan PPID.") +
         "</p>" +
-        '<div class="hero__actions">' +
+        '<div class="action-row">' +
         '<a class="btn btn--primary" href="#permohonan/status?tiket=' + encodeURIComponent(s.ticketNumber || "") + '">Cek Status Tiket</a>' +
         '<button type="button" class="btn btn--secondary" data-action="reset-keberatan">Kirim Keberatan Lain</button>' +
         "</div>" +
@@ -865,15 +883,13 @@
     return "badge--teal";
   }
 
-  function renderTicketTimeline(ticket, config) {
+  function renderTicketTimeline(ticket) {
     var esc = getUtils().escapeHtml;
-    var cfg = config || getConfig();
-    var flows = cfg.STATUS_FLOWS || {};
     var isKeberatan = String((ticket && ticket.type) || "").toLowerCase().indexOf("keberatan") !== -1 ||
       String((ticket && ticket.ticketNumber) || "").toUpperCase().indexOf("KEB-") === 0;
     var baseSteps = isKeberatan
-      ? (flows.keberatan || ["Diterima", "Diteruskan ke Atasan PPID", "Diproses", "Selesai"]).slice()
-      : (flows.permohonan || ["Diterima", "Verifikasi", "Diproses", "Selesai"]).slice();
+      ? ["Diterima", "Diteruskan ke Atasan PPID", "Diproses", "Selesai"]
+      : ["Diterima", "Verifikasi", "Diproses", "Selesai"];
 
     var currentStatus = String((ticket && ticket.status) || "Diterima").trim();
     var activeIdx = -1;
@@ -906,7 +922,7 @@
       if (i < activeIdx) {
         cls += " timeline-step--done";
         marker = "OK";
-        stateNote = "Selesai";
+        stateNote = "Tuntas";
       } else if (i === activeIdx) {
         if (activeVariant === "alert") {
           cls += " timeline-step--alert is-current";
@@ -1183,7 +1199,7 @@
       '<section class="card stack-sm">' +
       '<h2 style="margin:0">Arsip Laporan Layanan PPID</h2>' +
       '<p style="margin:0;color:var(--color-text-muted)">Dokumen di bawah ditarik otomatis dari folder Drive <code>07_Laporan_Layanan_PPID</code> dan dapat dibaca melalui pratinjau Embed PDF.</p>' +
-      renderDocumentsList(docs, folderMeta) +
+      renderDocumentsList(docs, folderMeta, { isLoading: !!state.loading && !state.previewMode }) +
       "</section>" +
       "</div>" +
       "</div>"
@@ -1249,9 +1265,40 @@
     return true;
   }
 
-  function shouldRerenderAfterBootstrap(route, silent) {
-    if (silent && route && route.page === "permohonan") return false;
+  function shouldRerenderAfterBootstrap(route) {
+    if (route && route.page === "permohonan") return false;
     return true;
+  }
+
+  function applyRoutePrefillToState(stateObj, route) {
+    var tiket = route && route.params && route.params.tiket;
+    if (!tiket || !stateObj || route.page !== "permohonan") return false;
+    if (!stateObj.lastAppliedTicketByTab) stateObj.lastAppliedTicketByTab = {};
+    var tab = route.tab || "permohonan";
+    if (stateObj.lastAppliedTicketByTab[tab] === tiket) return false;
+
+    if (tab === "status") {
+      stateObj.statusTicketQuery = tiket;
+      stateObj.statusResult = null;
+      stateObj.statusError = "";
+      stateObj.lastAppliedTicketByTab.status = tiket;
+      return true;
+    }
+    if (tab === "keberatan") {
+      stateObj.keberatanDraft = Object.assign({}, stateObj.keberatanDraft, { nomor_tiket_permohonan: tiket });
+      stateObj.keberatanSuccess = null;
+      stateObj.keberatanErrors = {};
+      stateObj.lastAppliedTicketByTab.keberatan = tiket;
+      return true;
+    }
+    if (tab === "feedback") {
+      stateObj.feedbackDraft = Object.assign({}, stateObj.feedbackDraft, { nomor_tiket: tiket });
+      stateObj.feedbackSuccess = null;
+      stateObj.feedbackErrors = {};
+      stateObj.lastAppliedTicketByTab.feedback = tiket;
+      return true;
+    }
+    return false;
   }
 
   function stripDataUrlPrefix(dataUrl) {
@@ -1408,8 +1455,10 @@
       loading: true,
       error: "",
       previewMode: !String(config.API_BASE_URL || "").trim(),
+      prefersReducedMotion: prefersReducedMotion,
       heroMotionPaused: prefersReducedMotion,
       selectedStandarDocId: "",
+      lastAppliedTicketByTab: {},
       folders: { profil: [], dip: [], berkala: [], sertaMerta: [], setiapSaat: [], standar: [], laporan: [] },
       stats: {
         totalDocuments: 0,
@@ -1450,8 +1499,9 @@
 
     function syncHeaderStyle(page) {
       if (!headerEl) return;
-      var overHero = page === "beranda" && (window.scrollY || 0) < 48;
-      headerEl.classList.toggle("site-header--over-hero", overHero);
+      var isHome = page === "beranda";
+      headerEl.classList.toggle("site-header--home", isHome);
+      headerEl.classList.toggle("site-header--over-hero", isHome && (window.scrollY || 0) < 48);
     }
 
     function stopHeroDither() {
@@ -1528,14 +1578,16 @@
       if (pdfModalTitle) pdfModalTitle.textContent = doc.name || "Pratinjau Dokumen PDF";
       if (pdfModalViewLink) pdfModalViewLink.href = safeUrl(doc.viewUrl || doc.previewUrl);
       if (pdfModalDownloadLink) pdfModalDownloadLink.href = safeUrl(doc.downloadUrl || doc.viewUrl);
-      pdfModalBody.innerHTML = renderPdfEmbedFrame(doc, { showHeader: false });
       pdfModal.hidden = false;
+      document.body.style.overflow = "hidden";
+      pdfModalBody.innerHTML = renderPdfEmbedFrame(doc, { showHeader: false, eager: true });
       if (pdfModalCloseBtn) pdfModalCloseBtn.focus();
     }
 
     function closePdfModal() {
       if (!pdfModal || pdfModal.hidden) return;
       pdfModal.hidden = true;
+      document.body.style.overflow = "";
       if (pdfModalBody) pdfModalBody.innerHTML = "";
       if (lastPdfTrigger && typeof lastPdfTrigger.focus === "function") {
         lastPdfTrigger.focus();
@@ -1559,21 +1611,9 @@
       if (liveStatus) liveStatus.textContent = msg;
     }
 
-    function applyRoutePrefill(route) {
-      var tiket = route && route.params && route.params.tiket;
-      if (!tiket || route.page !== "permohonan") return;
-      if (route.tab === "status" && !state.statusTicketQuery) {
-        state.statusTicketQuery = tiket;
-      } else if (route.tab === "keberatan" && !state.keberatanDraft.nomor_tiket_permohonan) {
-        state.keberatanDraft = Object.assign({}, state.keberatanDraft, { nomor_tiket_permohonan: tiket });
-      } else if (route.tab === "feedback" && !state.feedbackDraft.nomor_tiket) {
-        state.feedbackDraft = Object.assign({}, state.feedbackDraft, { nomor_tiket: tiket });
-      }
-    }
-
     function render() {
       var route = utils.parseHashRoute(window.location.hash);
-      applyRoutePrefill(route);
+      applyRoutePrefillToState(state, route);
       syncActiveNav(route.page);
       syncHeaderStyle(route.page);
       document.title = getPageTitle(route, config);
@@ -1591,6 +1631,23 @@
     }, { passive: true });
 
     document.addEventListener("keydown", function (e) {
+      if (e.key === "Tab" && pdfModal && !pdfModal.hidden) {
+        var focusables = Array.prototype.slice.call(
+          pdfModal.querySelectorAll('a[href], button:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])')
+        );
+        if (focusables.length > 0) {
+          var first = focusables[0];
+          var last = focusables[focusables.length - 1];
+          if (e.shiftKey && (document.activeElement === first || !pdfModal.contains(document.activeElement))) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+        return;
+      }
       if (e.key === "Escape") {
         if (pdfModal && !pdfModal.hidden) {
           closePdfModal();
@@ -1712,8 +1769,11 @@
 
       var selectStandarBtn = e.target.closest("[data-select-standar-doc]");
       if (selectStandarBtn) {
-        state.selectedStandarDocId = selectStandarBtn.getAttribute("data-select-standar-doc") || "";
+        var nextDocId = selectStandarBtn.getAttribute("data-select-standar-doc") || "";
+        state.selectedStandarDocId = nextDocId;
         render();
+        var reSelect = appEl.querySelector('[data-select-standar-doc="' + nextDocId.replace(/"/g, "") + '"]');
+        if (reSelect) reSelect.focus();
         return;
       }
 
@@ -1721,6 +1781,12 @@
       if (heroChipBtn) {
         state.searchQuery = heroChipBtn.getAttribute("data-hero-chip-query") || "";
         render();
+        var chipResults = utils.filterDocuments(state.folders, state.searchQuery, null);
+        announce("Menampilkan " + chipResults.length + " dokumen untuk kata kunci " + state.searchQuery + ".");
+        var chipBand = document.getElementById("search-results-band");
+        if (chipBand && typeof chipBand.scrollIntoView === "function") {
+          chipBand.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
+        }
         return;
       }
 
@@ -1734,8 +1800,11 @@
       if (actionBtn) {
         var act = actionBtn.getAttribute("data-action");
         if (act === "toggle-hero-motion") {
+          if (prefersReducedMotion) return;
           state.heroMotionPaused = !state.heroMotionPaused;
           render();
+          var toggleEl = document.getElementById("hero-motion-toggle");
+          if (toggleEl) toggleEl.focus();
         } else if (act === "clear-search") {
           state.searchQuery = "";
           render();
@@ -1906,6 +1975,14 @@
         var searchInput = document.getElementById("global-search-input");
         state.searchQuery = searchInput ? searchInput.value : "";
         render();
+        if (String(state.searchQuery || "").trim()) {
+          var foundDocs = utils.filterDocuments(state.folders, state.searchQuery, null);
+          announce("Menampilkan " + foundDocs.length + " dokumen untuk kata kunci " + state.searchQuery.trim() + ".");
+          var resBand = document.getElementById("search-results-band");
+          if (resBand && typeof resBand.scrollIntoView === "function") {
+            resBand.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
+          }
+        }
         return;
       }
 
@@ -2105,7 +2182,8 @@
     postApiJson: postApiJson,
     inferMimeType: inferMimeType,
     shouldApplyFatalBootstrapError: shouldApplyFatalBootstrapError,
-    shouldRerenderAfterBootstrap: shouldRerenderAfterBootstrap
+    shouldRerenderAfterBootstrap: shouldRerenderAfterBootstrap,
+    applyRoutePrefillToState: applyRoutePrefillToState
   };
 
   if (typeof module !== "undefined" && module.exports) {

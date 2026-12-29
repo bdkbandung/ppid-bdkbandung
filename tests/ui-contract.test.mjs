@@ -45,5 +45,8 @@ test("styles.css memenuhi sistem desain Hybrid Nimbus + Civic Light dan aturan a
   assert.ok(css.includes("cursor: pointer"), "R-39: kontrol interaktif wajib cursor: pointer");
   const blurCount = (css.match(/backdrop-filter:/g) || []).length;
   assert.ok(blurCount >= 1 && blurCount <= 2, "R-10: backdrop-filter dibatasi maksimal 2 elemen hero (ditemukan: " + blurCount + ")");
+  assert.ok(css.includes(".site-header--home"), "Fix #5: header Beranda tetap fixed tanpa CLS jump saat scroll");
+  assert.ok(css.includes(".action-row"), "Fix #8: kelas .action-row tersedia untuk tombol aksi kartu sukses");
+  assert.ok(/\.site-footer\s+a\s*\{[^}]*min-height:\s*44px/s.test(css), "Fix #11: tautan footer memenuhi tap target minimal 44px");
   assert.equal(css.includes("\u2014"), false, "R-02: tidak boleh ada em dash");
 });
