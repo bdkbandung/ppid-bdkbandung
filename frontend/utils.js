@@ -53,29 +53,77 @@
     var map = {
       "permohonan": "permohonan",
       "keberatan": "keberatan",
-      "status": "status"
+      "status": "status",
+      "feedback": "feedback"
     };
     return map[key] || "permohonan";
   }
 
+  function parseQueryString(queryStr) {
+    var params = {};
+    if (!queryStr) return params;
+    var pairs = String(queryStr).split("&");
+    for (var i = 0; i < pairs.length; i++) {
+      var pair = pairs[i];
+      if (!pair) continue;
+      var eqIdx = pair.indexOf("=");
+      var rawKey = eqIdx === -1 ? pair : pair.slice(0, eqIdx);
+      var rawVal = eqIdx === -1 ? "" : pair.slice(eqIdx + 1);
+      try {
+        var k = decodeURIComponent(rawKey.replace(/\+/g, " ")).trim();
+        var v = decodeURIComponent(rawVal.replace(/\+/g, " ")).trim();
+        if (k) params[k] = v;
+      } catch (ignoreDecodeErr) {
+        if (rawKey) params[rawKey] = rawVal;
+      }
+    }
+    return params;
+  }
+
   function parseHashRoute(hash) {
-    var cleaned = String(hash || "").replace(/^#\/?/, "").trim();
-    if (!cleaned) return { page: "beranda", tab: null };
+    var raw = String(hash || "").replace(/^#\/?/, "").trim();
+    if (!raw) return { page: "beranda", tab: null, params: {} };
+
+    var qIdx = raw.indexOf("?");
+    var pathPart = qIdx === -1 ? raw : raw.slice(0, qIdx);
+    var queryPart = qIdx === -1 ? "" : raw.slice(qIdx + 1);
+    var params = parseQueryString(queryPart);
+
+    var cleaned = pathPart.replace(/^\/+|\/+$/g, "").trim();
+    if (!cleaned) return { page: "beranda", tab: null, params: params };
 
     var parts = cleaned.split("/");
     var page = parts[0].toLowerCase();
     var sub = parts[1] || "";
 
     if (page === "beranda" || page === "profil" || page === "standar-layanan" || page === "laporan") {
-      return { page: page, tab: null };
+      return { page: page, tab: null, params: params };
     }
     if (page === "informasi") {
-      return { page: "informasi", tab: normalizeInfoTab(sub) };
+      return { page: "informasi", tab: normalizeInfoTab(sub), params: params };
     }
     if (page === "permohonan") {
-      return { page: "permohonan", tab: normalizePermohonanTab(sub) };
+      return { page: "permohonan", tab: normalizePermohonanTab(sub), params: params };
     }
-    return { page: "beranda", tab: null };
+    return { page: "beranda", tab: null, params: {} };
+  }
+
+  function buildDrivePreviewUrl(doc) {
+    if (!doc || typeof doc !== "object") return "";
+    var explicit = String(doc.previewUrl || "").trim();
+    if (/^https:\/\/(drive|docs)\.google\.com\//i.test(explicit)) {
+      return explicit;
+    }
+    var rawId = String(doc.id || "").trim();
+    if (/^[A-Za-z0-9_-]{4,}$/.test(rawId)) {
+      return "https://drive.google.com/file/d/" + rawId + "/preview";
+    }
+    var viewUrl = String(doc.viewUrl || "").trim();
+    var match = viewUrl.match(/^https:\/\/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]{4,})/i);
+    if (match && match[1]) {
+      return "https://drive.google.com/file/d/" + match[1] + "/preview";
+    }
+    return "";
   }
 
   function filterDocuments(foldersObj, query, folderKey) {
@@ -116,7 +164,7 @@
   }
 
   function isPhoneValid(phone) {
-    var digits = String(phone || "").replace(/[^\d+]/g, "");
+    var digits = String(phone || "").replace(/\D/g, "");
     return digits.length >= 8 && digits.length <= 16;
   }
 
@@ -241,16 +289,65 @@
     return { valid: Object.keys(errors).length === 0, errors: errors };
   }
 
+  function validateFeedbackForm(fields, config) {
+    var f = fields || {};
+    var cfg = config || root.PPID_CONFIG || {};
+    var allowedMatch = Array.isArray(cfg.FEEDBACK_MATCH_OPTIONS) && cfg.FEEDBACK_MATCH_OPTIONS.length
+      ? cfg.FEEDBACK_MATCH_OPTIONS
+      : ["Ya", "Sebagian", "Tidak"];
+    var errors = {};
+
+    if (String(f.website_url || "").trim() !== "") {
+      errors._form = "Pengiriman tidak valid terdeteksi sebagai spam.";
+    }
+
+    var ticket = String(f.nomor_tiket || "").trim();
+    if (!ticket) errors.nomor_tiket = "Nomor tiket registrasi wajib diisi.";
+    else if (!isTicketFormatValid(ticket)) errors.nomor_tiket = "Format nomor tiket harus seperti PPID-2026-0001 atau KEB-2026-0001.";
+
+    var email = String(f.email || "").trim();
+    if (!email) errors.email = "Alamat email pendaftaran wajib diisi.";
+    else if (!isEmailValid(email)) errors.email = "Format alamat email tidak valid.";
+
+    var scoreFields = [
+      { key: "skor_keseluruhan", label: "Penilaian kepuasan keseluruhan" },
+      { key: "skor_kecepatan", label: "Penilaian kecepatan layanan" },
+      { key: "skor_kemudahan", label: "Penilaian kemudahan prosedur" }
+    ];
+    for (var i = 0; i < scoreFields.length; i++) {
+      var sf = scoreFields[i];
+      var rawScore = String(f[sf.key] === null || f[sf.key] === undefined ? "" : f[sf.key]).trim();
+      var num = Number(rawScore);
+      if (!rawScore || !Number.isInteger(num) || num < 1 || num > 5) {
+        errors[sf.key] = sf.label + " wajib dipilih dengan skala 1 sampai 5.";
+      }
+    }
+
+    var matchVal = String(f.informasi_sesuai || "").trim();
+    if (!matchVal || allowedMatch.indexOf(matchVal) === -1) {
+      errors.informasi_sesuai = "Pilihan kesesuaian informasi wajib dipilih.";
+    }
+
+    var suggestion = String(f.saran_masukan || "").trim();
+    if (suggestion.length > 1000) {
+      errors.saran_masukan = "Saran atau masukan maksimal 1000 karakter.";
+    }
+
+    return { valid: Object.keys(errors).length === 0, errors: errors };
+  }
+
   var api = {
     escapeHtml: escapeHtml,
     formatFileSize: formatFileSize,
     formatDateId: formatDateId,
     parseHashRoute: parseHashRoute,
+    buildDrivePreviewUrl: buildDrivePreviewUrl,
     filterDocuments: filterDocuments,
     isTicketFormatValid: isTicketFormatValid,
     validateFileObject: validateFileObject,
     validatePermohonanForm: validatePermohonanForm,
-    validateKeberatanForm: validateKeberatanForm
+    validateKeberatanForm: validateKeberatanForm,
+    validateFeedbackForm: validateFeedbackForm
   };
 
   if (typeof module !== "undefined" && module.exports) {

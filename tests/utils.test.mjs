@@ -16,22 +16,25 @@ test("escapeHtml menetralkan karakter berbahaya untuk mencegah XSS", () => {
 });
 
 test("parseHashRoute memetakan seluruh rute dan sub-tab 6 Rumah dengan fallback aman", () => {
-  assert.deepEqual(utils.parseHashRoute(""), { page: "beranda", tab: null });
-  assert.deepEqual(utils.parseHashRoute("#profil"), { page: "profil", tab: null });
-  assert.deepEqual(utils.parseHashRoute("#informasi"), { page: "informasi", tab: "dip" });
+  assert.deepEqual(utils.parseHashRoute(""), { page: "beranda", tab: null, params: {} });
+  assert.deepEqual(utils.parseHashRoute("#profil"), { page: "profil", tab: null, params: {} });
+  assert.deepEqual(utils.parseHashRoute("#informasi"), { page: "informasi", tab: "dip", params: {} });
   assert.deepEqual(utils.parseHashRoute("#informasi/serta-merta"), {
     page: "informasi",
-    tab: "sertaMerta"
+    tab: "sertaMerta",
+    params: {}
   });
   assert.deepEqual(utils.parseHashRoute("#informasi/setiapSaat"), {
     page: "informasi",
-    tab: "setiapSaat"
+    tab: "setiapSaat",
+    params: {}
   });
   assert.deepEqual(utils.parseHashRoute("#permohonan/status"), {
     page: "permohonan",
-    tab: "status"
+    tab: "status",
+    params: {}
   });
-  assert.deepEqual(utils.parseHashRoute("#tidak-ada"), { page: "beranda", tab: null });
+  assert.deepEqual(utils.parseHashRoute("#tidak-ada"), { page: "beranda", tab: null, params: {} });
 });
 
 test("filterDocuments mencari dokumen lintas 7 folder secara case-insensitive", () => {
@@ -213,4 +216,88 @@ test("validatePermohonanForm dan validateKeberatanForm menolak email multi-pener
   );
   assert.equal(kebComma.valid, false);
   assert.ok(kebComma.errors.email);
+});
+
+test("parseHashRoute mendukung sub-tab feedback dan mengekstrak query params tiket dari hash", () => {
+  assert.deepEqual(utils.parseHashRoute("#permohonan/feedback?tiket=PPID-2026-0001"), {
+    page: "permohonan",
+    tab: "feedback",
+    params: { tiket: "PPID-2026-0001" }
+  });
+  assert.deepEqual(utils.parseHashRoute("#permohonan/keberatan?tiket=ppid-2026-0009"), {
+    page: "permohonan",
+    tab: "keberatan",
+    params: { tiket: "ppid-2026-0009" }
+  });
+  assert.deepEqual(utils.parseHashRoute("#permohonan/status?tiket=KEB-2026-0002"), {
+    page: "permohonan",
+    tab: "status",
+    params: { tiket: "KEB-2026-0002" }
+  });
+});
+
+test("buildDrivePreviewUrl menghasilkan URL embed preview yang valid dan menolak skema berbahaya", () => {
+  assert.equal(
+    utils.buildDrivePreviewUrl({ id: "abc_123", previewUrl: "https://drive.google.com/file/d/abc_123/preview" }),
+    "https://drive.google.com/file/d/abc_123/preview"
+  );
+  assert.equal(
+    utils.buildDrivePreviewUrl({ id: "xyz789" }),
+    "https://drive.google.com/file/d/xyz789/preview"
+  );
+  assert.equal(
+    utils.buildDrivePreviewUrl({ viewUrl: "https://drive.google.com/file/d/file_999/view" }),
+    "https://drive.google.com/file/d/file_999/preview"
+  );
+  assert.equal(utils.buildDrivePreviewUrl({ previewUrl: "javascript:alert(1)" }), "");
+});
+
+test("validateFeedbackForm memvalidasi tiket, email tunggal, 3 skor 1..5, kesesuaian, honeypot, dan batas saran", () => {
+  const validPayload = {
+    nomor_tiket: "PPID-2026-0001",
+    email: "pemohon@example.com",
+    skor_keseluruhan: "5",
+    skor_kecepatan: "4",
+    skor_kemudahan: "5",
+    informasi_sesuai: "Ya",
+    saran_masukan: "Pelayanan cepat dan jelas.",
+    website_url: ""
+  };
+  assert.equal(utils.validateFeedbackForm(validPayload).valid, true);
+
+  const badRes = utils.validateFeedbackForm({
+    nomor_tiket: "BAD-1",
+    email: "a@b.com,c@d.com",
+    skor_keseluruhan: "6",
+    skor_kecepatan: "0",
+    skor_kemudahan: "",
+    informasi_sesuai: "Mungkin",
+    saran_masukan: "x".repeat(1001),
+    website_url: "http://spam"
+  });
+  assert.equal(badRes.valid, false);
+  assert.ok(badRes.errors._form);
+  assert.ok(badRes.errors.nomor_tiket);
+  assert.ok(badRes.errors.email);
+  assert.ok(badRes.errors.skor_keseluruhan);
+  assert.ok(badRes.errors.skor_kecepatan);
+  assert.ok(badRes.errors.skor_kemudahan);
+  assert.ok(badRes.errors.informasi_sesuai);
+  assert.ok(badRes.errors.saran_masukan);
+});
+
+test("isPhoneValid menolak karakter + berulang tanpa cukup digit angka", () => {
+  const res = utils.validateKeberatanForm(
+    {
+      nama_pemohon: "Budi",
+      email: "budi@example.com",
+      no_hp: "++++++++++",
+      alasan_keberatan: config.KEBERATAN_REASONS[0],
+      uraian_keberatan: "Uraian keberatan lebih dari sepuluh karakter."
+    },
+    null,
+    config
+  );
+  assert.equal(res.valid, false);
+  assert.ok(res.errors.no_hp);
 });

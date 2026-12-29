@@ -17,8 +17,95 @@
     LINKS: {
       mainSite: "https://bdkbandung.kemenag.go.id/",
       ppidKemenag: "https://ppid.kemenag.go.id/",
-      kemenagPortal: "https://kemenag.go.id/"
+      kemenagPortal: "https://kemenag.go.id/",
+      lapor: "https://www.lapor.go.id/",
+      komisiInformasi: "https://komisiinformasi.go.id/"
     },
+
+    HERO_BG_IMAGE_URL: "",
+
+    HERO_SEARCH_CHIPS: [
+      { label: "SK PPID", query: "SK", route: "" },
+      { label: "DIP & DIK", query: "", route: "#informasi/dip" },
+      { label: "Informasi Berkala", query: "", route: "#informasi/berkala" },
+      { label: "SOP & Alur", query: "", route: "#standar-layanan" },
+      { label: "Laporan PPID", query: "", route: "#laporan" }
+    ],
+
+    LEADERSHIP: {
+      headName: "[Isi Nama Kepala BDK Bandung]",
+      headPosition: "Kepala Balai Diklat Keagamaan Bandung (Atasan PPID Pelaksana)",
+      profileSummary: "Balai Diklat Keagamaan (BDK) Bandung merupakan unit pelaksana teknis Kementerian Agama RI yang menyelenggarakan pendidikan dan pelatihan tenaga administrasi serta tenaga teknis pendidikan dan keagamaan di wilayah kerja Jawa Barat.",
+      lhkpnLabel: "Laporan Harta Kekayaan Penyelenggara Negara (LHKPN)",
+      lhkpnUrl: ""
+    },
+
+    SERVICE_PROCEDURES: [
+      {
+        code: "01",
+        title: "Permohonan Informasi Publik",
+        summary: "Diajukan daring melalui menu Layanan Online atau langsung di Meja Layanan PPID dengan melampirkan syarat identitas sesuai 3 kategori PERKI No. 1 Tahun 2021. Tanggapan tertulis diberikan paling lambat 10 hari kerja (dapat diperpanjang 1 x 7 hari kerja)."
+      },
+      {
+        code: "02",
+        title: "Pengajuan Keberatan Informasi",
+        summary: "Pemohon dapat mengajukan keberatan tertulis kepada Atasan PPID paling lambat 30 hari kerja sejak ditemukannya alasan keberatan (Pasal 35 UU KIP). Atasan PPID memberikan tanggapan paling lambat 30 hari kerja."
+      },
+      {
+        code: "03",
+        title: "Penyelesaian Sengketa Informasi",
+        summary: "Apabila pemohon tidak puas atas tanggapan Atasan PPID atau keberatan tidak ditanggapi dalam 30 hari kerja, pemohon berhak mengajukan permohonan penyelesaian sengketa ke Komisi Informasi paling lambat 14 hari kerja."
+      },
+      {
+        code: "04",
+        title: "Pengaduan Penyalahgunaan Wewenang",
+        summary: "Masyarakat dapat melaporkan dugaan penyalahgunaan wewenang atau pelanggaran oleh pejabat badan publik melalui Meja Layanan PPID BDK Bandung maupun kanal nasional SP4N-LAPOR!."
+      }
+    ],
+
+    FAQ_ITEMS: [
+      {
+        question: "Apa saja dokumen persyaratan untuk mengajukan permohonan informasi di BDK Bandung?",
+        answer: "Sesuai PERKI No. 1 Tahun 2021, Perorangan melampirkan salinan KTP/SIM/Paspor/KTM; Kelompok Orang tak berbadan hukum melampirkan Surat Kuasa Khusus, KTP penerima kuasa, dan KTP pemberi kuasa; Badan Hukum melampirkan Akta Pendirian/Pengesahan Kemenkumham, KTP pengurus, dan Surat Kuasa bila dikuasakan. Format berkas PDF/JPG/PNG maksimal 2 MB per berkas."
+      },
+      {
+        question: "Berapa lama waktu layanan dan apakah dikenakan biaya?",
+        answer: "Pelayanan informasi publik tidak dipungut biaya (Gratis). Apabila diperlukan penggandaan atau pengiriman salinan cetak, biaya ditanggung pemohon sesuai ketentuan. Pemberitahuan tertulis disampaikan paling lambat 10 hari kerja sejak permohonan diterima, dan dapat diperpanjang paling lambat 7 hari kerja."
+      },
+      {
+        question: "Bagaimana cara memantau status tiket dan menindaklanjuti status Perlu Perbaikan?",
+        answer: "Buka menu Layanan Online lalu pilih tab Cek Status Tiket dan masukkan nomor tiket Anda (contoh: PPID-2026-0001). Jika status bertanda Perlu Perbaikan, periksa catatan petugas di email atau halaman Cek Status, lalu kirim kelengkapan berkas melalui balasan email ke alamat resmi PPID sambil mencantumkan nomor tiket pada subjek."
+      },
+      {
+        question: "Kapan saya dapat mengajukan keberatan informasi?",
+        answer: "Keberatan diajukan kepada Atasan PPID paling lambat 30 hari kerja apabila permohonan ditolak berdasarkan alasan pengecualian, informasi berkala tidak disediakan, permohonan tidak ditanggapi melebihi batas waktu, ditanggapi tidak sebagaimana diminta, atau dikenakan biaya tidak wajar."
+      },
+      {
+        question: "Bagaimana cara mengisi Feedback setelah menerima informasi?",
+        answer: "Setelah status tiket berubah menjadi Selesai atau Ditolak, Anda akan menerima tautan khusus di email jawaban dan tombol Isi Feedback Layanan pada halaman Cek Status Tiket. Masukkan nomor tiket serta alamat email pendaftaran Anda untuk memberikan penilaian layanan (1 kali per tiket)."
+      }
+    ],
+
+    STATUS_FLOWS: {
+      permohonan: [
+        "Diterima",
+        "Verifikasi",
+        "Perlu Perbaikan",
+        "Diproses",
+        "Perlu Perpanjangan",
+        "Selesai",
+        "Ditolak"
+      ],
+      keberatan: [
+        "Diterima",
+        "Diteruskan ke Atasan PPID",
+        "Diproses",
+        "Selesai",
+        "Ditolak"
+      ]
+    },
+
+    FEEDBACK_MATCH_OPTIONS: ["Ya", "Sebagian", "Tidak"],
 
     SERVICE_INFO: {
       address: "[Isi alamat resmi Meja Layanan PPID BDK Bandung]",
