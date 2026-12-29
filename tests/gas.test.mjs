@@ -1101,6 +1101,17 @@ test("CMS Sheets (Pengaturan_Portal & Pejabat_PPID) dan Berita BDK Bandung (UrlF
   context.setupDatabase();
   assert.equal(sheetsData.Pengaturan_Portal[headRowIdx][1], "Dr. H. Ahmad Fauzi, M.Ag");
 
+  // Seed 1 manual item in Berita_Portal so bootstrap returns Sheet-curated news without blocking on UrlFetchApp
+  sheetsData.Berita_Portal.push([
+    "29 Des 2026",
+    "Berita",
+    "Peluncuran Portal PPID BDK Bandung",
+    "https://bdkbandung.kemenag.go.id/berita/portal-ppid",
+    "https://drive.google.com/file/d/NEWS_IMG_1/view",
+    "Portal PPID resmi meluncur.",
+    true
+  ]);
+
   const boot = JSON.parse(context.doGet({ parameter: { action: "bootstrap", refresh: "1" } }).text);
   assert.equal(boot.ok, true);
   assert.equal(boot.cms.settings.nama_kepala_bdk, "Dr. H. Ahmad Fauzi, M.Ag");
@@ -1108,16 +1119,16 @@ test("CMS Sheets (Pengaturan_Portal & Pejabat_PPID) dan Berita BDK Bandung (UrlF
   assert.equal(boot.cms.images.nama_kepala_bdk, "https://drive.google.com/thumbnail?id=KEPALA_FOTO_99&sz=w1600");
   assert.equal(boot.cms.officials.length, 2, "Hanya pejabat dengan Aktif=TRUE yang dikembalikan");
   assert.equal(boot.cms.officials[0].photoUrl, "https://drive.google.com/thumbnail?id=ATASAN_FOTO_77&sz=w1600");
-
-  assert.ok(Array.isArray(boot.news.items) && boot.news.items.length === 2, "Harus mem-parsing 2 berita BDK Bandung");
-  assert.equal(boot.news.items[0].title, "Menuju Usia ke-81, Kemenag & Pelayanan Nyata");
-  assert.equal(boot.news.items[0].url, "https://bdkbandung.kemenag.go.id/berita/menuju-usia-ke-81-kemenag-x1oc3");
-  assert.equal(boot.news.items[0].imageUrl, "https://bdkbandung.kemenag.go.id/storage/berita/01M9Y7GFWCRNW3FJAGYRKW8S3T.png");
-  assert.equal(boot.news.items[0].date, "16 Des 2026");
+  assert.equal(boot.news.items.length, 1, "Bootstrap membaca berita dari tab Berita_Portal secara instan");
+  assert.equal(boot.news.items[0].imageUrl, "https://drive.google.com/thumbnail?id=NEWS_IMG_1&sz=w1600");
 
   const newsRes = JSON.parse(context.doGet({ parameter: { action: "news", refresh: "1" } }).text);
   assert.equal(newsRes.ok, true);
-  assert.equal(newsRes.items.length, 2);
+  assert.equal(newsRes.items.length, 2, "action=news mem-parsing 2 berita BDK Bandung dari HTML");
+  assert.equal(newsRes.items[0].title, "Menuju Usia ke-81, Kemenag & Pelayanan Nyata");
+  assert.equal(newsRes.items[0].url, "https://bdkbandung.kemenag.go.id/berita/menuju-usia-ke-81-kemenag-x1oc3");
+  assert.equal(newsRes.items[0].imageUrl, "https://bdkbandung.kemenag.go.id/storage/berita/01M9Y7GFWCRNW3FJAGYRKW8S3T.png");
+  assert.equal(newsRes.items[0].date, "16 Des 2026");
 
   // Editing Pengaturan_Portal clears bootstrap cache automatically
   const cachedBoot = JSON.parse(context.doGet({ parameter: { action: "bootstrap" } }).text);

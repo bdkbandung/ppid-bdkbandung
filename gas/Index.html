@@ -2126,8 +2126,8 @@ h3 {
   "use strict";
 
   var PPID_CONFIG = {
-    // Ganti dengan URL Deployment Web App Apps Script (/exec) setelah deploy pertama selesai.
-    API_BASE_URL: "",
+    // URL Deployment Web App Apps Script (/exec) aktif untuk Portal PPID BDK Bandung.
+    API_BASE_URL: "https://script.google.com/macros/s/AKfycbzz0Q_R597V7TYgEOqh9smKfrHGu1qzw2aF6oqvnuoNJhRe6hT-1VDVk3oT6zRS8SH3/exec",
     ADMIN_EMAIL_PLACEHOLDER: "bdkbdg82@gmail.com",
 
     INSTITUTION: {
@@ -4289,7 +4289,7 @@ h3 {
 
     if (!fetchFn) return jsonpFn(fullUrl);
 
-    return fetchFn(fullUrl, { method: "GET", redirect: "follow" })
+    return fetchFn(fullUrl, { method: "GET", redirect: "follow", credentials: "omit" })
       .then(function (res) {
         if (!res.ok) throw new Error("HTTP " + res.status);
         return res.json();
@@ -4309,7 +4309,8 @@ h3 {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(bodyObj),
-      redirect: "follow"
+      redirect: "follow",
+      credentials: "omit"
     }).then(function (res) {
       if (!res.ok) throw new Error("Server mengembalikan status HTTP " + res.status);
       return res.text().then(function (txt) {
@@ -4599,6 +4600,24 @@ h3 {
       });
     }
 
+    function loadStaticNews() {
+      if (typeof fetch !== "function") return;
+      fetch("./data/news.json", { method: "GET" })
+        .then(function (res) {
+          if (!res.ok) return null;
+          return res.json();
+        })
+        .then(function (data) {
+          if (!data || !Array.isArray(data.items) || data.items.length === 0) return;
+          if (!state.news || !Array.isArray(state.news.items) || state.news.items.length === 0) {
+            state.news = data;
+            var currentRoute = utils.parseHashRoute(window.location.hash);
+            if (currentRoute.page === "beranda") render();
+          }
+        })
+        .catch(function () {});
+    }
+
     function loadBootstrap(forceRefresh, silent) {
       if (state.previewMode) {
         state.loading = false;
@@ -4618,7 +4637,11 @@ h3 {
           state.folders = data.folders || state.folders;
           state.stats = data.stats || state.stats;
           if (data.cms) state.cms = data.cms;
-          if (data.news) state.news = data.news;
+          if (data.news && Array.isArray(data.news.items) && data.news.items.length > 0) {
+            state.news = data.news;
+          } else if (data.news && data.news.sourceUrl && (!state.news || !state.news.sourceUrl)) {
+            state.news = Object.assign({}, state.news || { items: [] }, { sourceUrl: data.news.sourceUrl });
+          }
           state.loading = false;
           syncDynamicChrome();
           var currentRoute = utils.parseHashRoute(window.location.hash);
@@ -5091,6 +5114,7 @@ h3 {
     });
 
     render();
+    loadStaticNews();
     loadBootstrap(false);
   }
 

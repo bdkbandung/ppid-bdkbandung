@@ -2,8 +2,8 @@
   "use strict";
 
   var PPID_CONFIG = {
-    // Ganti dengan URL Deployment Web App Apps Script (/exec) setelah deploy pertama selesai.
-    API_BASE_URL: "",
+    // URL Deployment Web App Apps Script (/exec) aktif untuk Portal PPID BDK Bandung.
+    API_BASE_URL: "https://script.google.com/macros/s/AKfycbzz0Q_R597V7TYgEOqh9smKfrHGu1qzw2aF6oqvnuoNJhRe6hT-1VDVk3oT6zRS8SH3/exec",
     ADMIN_EMAIL_PLACEHOLDER: "bdkbdg82@gmail.com",
 
     INSTITUTION: {

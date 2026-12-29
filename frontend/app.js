@@ -1500,7 +1500,7 @@
 
     if (!fetchFn) return jsonpFn(fullUrl);
 
-    return fetchFn(fullUrl, { method: "GET", redirect: "follow" })
+    return fetchFn(fullUrl, { method: "GET", redirect: "follow", credentials: "omit" })
       .then(function (res) {
         if (!res.ok) throw new Error("HTTP " + res.status);
         return res.json();
@@ -1520,7 +1520,8 @@
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(bodyObj),
-      redirect: "follow"
+      redirect: "follow",
+      credentials: "omit"
     }).then(function (res) {
       if (!res.ok) throw new Error("Server mengembalikan status HTTP " + res.status);
       return res.text().then(function (txt) {
@@ -1810,6 +1811,24 @@
       });
     }
 
+    function loadStaticNews() {
+      if (typeof fetch !== "function") return;
+      fetch("./data/news.json", { method: "GET" })
+        .then(function (res) {
+          if (!res.ok) return null;
+          return res.json();
+        })
+        .then(function (data) {
+          if (!data || !Array.isArray(data.items) || data.items.length === 0) return;
+          if (!state.news || !Array.isArray(state.news.items) || state.news.items.length === 0) {
+            state.news = data;
+            var currentRoute = utils.parseHashRoute(window.location.hash);
+            if (currentRoute.page === "beranda") render();
+          }
+        })
+        .catch(function () {});
+    }
+
     function loadBootstrap(forceRefresh, silent) {
       if (state.previewMode) {
         state.loading = false;
@@ -1829,7 +1848,11 @@
           state.folders = data.folders || state.folders;
           state.stats = data.stats || state.stats;
           if (data.cms) state.cms = data.cms;
-          if (data.news) state.news = data.news;
+          if (data.news && Array.isArray(data.news.items) && data.news.items.length > 0) {
+            state.news = data.news;
+          } else if (data.news && data.news.sourceUrl && (!state.news || !state.news.sourceUrl)) {
+            state.news = Object.assign({}, state.news || { items: [] }, { sourceUrl: data.news.sourceUrl });
+          }
           state.loading = false;
           syncDynamicChrome();
           var currentRoute = utils.parseHashRoute(window.location.hash);
@@ -2302,6 +2325,7 @@
     });
 
     render();
+    loadStaticNews();
     loadBootstrap(false);
   }
 

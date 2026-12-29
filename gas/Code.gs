@@ -4,22 +4,22 @@
  */
 var GAS_CONFIG = {
   ROOT_FOLDER_ID: "197if6zg0AQswY7bZEhXQVUgYtA94Vs5p",
-  SPREADSHEET_ID: "ISI_ID_SPREADSHEET_DATABASE",
+  SPREADSHEET_ID: "1R0FKFfhnBGtZoN6kJCnagqRfJ_nGAoVgOTPsuFvRRD8",
   ADMIN_EMAIL: "bdkbdg82@gmail.com",
   PORTAL_PUBLIC_URL: "https://bdkbandung.github.io/ppid-bdkbandung/",
   PUBLIC_FOLDERS: {
-    profil: "ISI_ID_FOLDER_01_PROFIL_SK",
-    dip: "ISI_ID_FOLDER_02_DIP_DIK",
-    berkala: "ISI_ID_FOLDER_03_BERKALA",
-    sertaMerta: "ISI_ID_FOLDER_04_SERTA_MERTA",
-    setiapSaat: "ISI_ID_FOLDER_05_SETIAP_SAAT",
-    standar: "ISI_ID_FOLDER_06_STANDAR_SOP",
-    laporan: "ISI_ID_FOLDER_07_LAPORAN"
+    profil: "10hjGWhKG7sBUUjGjxN9oGm6gtIhd8i5q",
+    dip: "1tUkSmZ0khiwEhs5c_Aulr8Sp9h00-BIM",
+    berkala: "13B9feAJdzZqmBzoqZHathBgn1uKIa6sa",
+    sertaMerta: "1rts3pOrSUWYwfcnEyjrbry_2zrd9FA4z",
+    setiapSaat: "1ycN8OH8aKhTso5B-2qvJX31c-17vtYT5",
+    standar: "1jIvhcCNY-i5qN9hDE1kY2LOFukjEhmVU",
+    laporan: "1qjZGeo12ip02xbWwxpi6IIT4bNawLO7w"
   },
   PRIVATE_FOLDERS: {
-    lampiranPermohonan: "ISI_ID_FOLDER_LAMPIRAN_PERMOHONAN",
-    lampiranKeberatan: "ISI_ID_FOLDER_LAMPIRAN_KEBERATAN",
-    jawabanPrivate: "ISI_ID_FOLDER_JAWABAN_PRIVATE"
+    lampiranPermohonan: "1uTc7Jbjpyl2ihsPHCjOzWa2RggcBG8Mq",
+    lampiranKeberatan: "1Vx_kSrKOJSI48mbTHCXHiF_xZkfsMrdA",
+    jawabanPrivate: "1i6-ErFb7L4OCeFr9pcvbuExqjl7bhaQL"
   },
   CACHE_KEY_BOOTSTRAP: "ppid_bootstrap_v1",
   CACHE_TTL_SECONDS: 120,
@@ -154,6 +154,16 @@ var PEJABAT_DEFAULTS_ = [
   [1, "Atasan PPID", "[Isi Nama Kepala BDK Bandung]", "Pengarah, pembina, dan pemutus pengajuan keberatan informasi publik", "", true],
   [2, "PPID Pelaksana", "[Isi Nama Kasubbag TU / Pejabat PPID]", "Pengelola, verifikator, dan penanggung jawab layanan informasi publik", "", true],
   [3, "Petugas Layanan Informasi", "[Isi Nama Petugas Meja Layanan]", "Penerimaan permohonan, layanan meja PPID, dan pendampingan pemohon", "", true]
+];
+
+var BERITA_HEADERS_ = [
+  "Tanggal",
+  "Kategori",
+  "Judul",
+  "Link_Berita",
+  "Link_Gambar",
+  "Ringkasan",
+  "Aktif"
 ];
 
 var PERKI_REQUIRED_SLOTS_ = {
@@ -712,6 +722,58 @@ function computeStats_(totalDocuments) {
   return stats;
 }
 
+function readSheetNewsItems_(cmsSettings) {
+  var settings = cmsSettings || {};
+  var sourceUrl = String(settings.url_sumber_berita || GAS_CONFIG.NEWS_SOURCE_URL).trim();
+  if (!/^https?:\/\//i.test(sourceUrl)) sourceUrl = GAS_CONFIG.NEWS_SOURCE_URL;
+  var limitVal = parseInt(settings.jumlah_berita_tampil || GAS_CONFIG.NEWS_DEFAULT_LIMIT, 10);
+  if (isNaN(limitVal) || limitVal < 1) limitVal = GAS_CONFIG.NEWS_DEFAULT_LIMIT;
+  if (limitVal > 12) limitVal = 12;
+
+  var items = [];
+  if (isConfiguredId_(GAS_CONFIG.SPREADSHEET_ID)) {
+    try {
+      var ss = getSpreadsheet_();
+      var bSheet = ss.getSheetByName("Berita_Portal");
+      if (bSheet && bSheet.getLastRow() > 1) {
+        var bMap = getHeaderMap_(bSheet);
+        var dateCol = (bMap.Tanggal || 1) - 1;
+        var catCol = (bMap.Kategori || 2) - 1;
+        var titleCol = (bMap.Judul || 3) - 1;
+        var linkCol = (bMap.Link_Berita || 4) - 1;
+        var imgCol = (bMap.Link_Gambar || 5) - 1;
+        var excCol = (bMap.Ringkasan || 6) - 1;
+        var actCol = (bMap.Aktif || 7) - 1;
+        var rows = bSheet.getDataRange().getValues();
+        for (var i = 1; i < rows.length && items.length < limitVal; i++) {
+          var r = rows[i];
+          var title = String(r[titleCol] || "").trim();
+          var link = String(r[linkCol] || "").trim();
+          if (!title || !/^https?:\/\//i.test(link)) continue;
+          var actRaw = r[actCol];
+          var isAct = actRaw === true || actRaw === 1 || /^(true|ya|aktif|1)$/i.test(String(actRaw || "").trim());
+          if (!isAct) continue;
+          items.push({
+            title: title,
+            url: link,
+            imageUrl: resolveDriveImageUrl_(r[imgCol]),
+            category: String(r[catCol] || "Berita").trim() || "Berita",
+            date: String(r[dateCol] || "").trim(),
+            excerpt: String(r[excCol] || "").trim()
+          });
+        }
+      }
+    } catch (ignoreBeritaErr) {}
+  }
+  return {
+    ok: true,
+    sourceUrl: sourceUrl,
+    fetchedAt: new Date().toISOString(),
+    cached: false,
+    items: items
+  };
+}
+
 function buildBootstrapPayload_(forceRefresh) {
   var cache = CacheService.getScriptCache();
   if (!forceRefresh) {
@@ -734,7 +796,7 @@ function buildBootstrapPayload_(forceRefresh) {
   }
 
   var cms = readPortalCmsConfig_();
-  var news = fetchBdkNews_(forceRefresh, cms.settings);
+  var news = readSheetNewsItems_(cms.settings);
 
   var result = {
     ok: true,
@@ -1412,9 +1474,26 @@ function ensurePejabatTab_(ss) {
   sheet.getRange(2, activeCol, maxRows, 1).setDataValidation(checkboxRule);
 }
 
+function ensureBeritaTab_(ss) {
+  var sheet = ss.getSheetByName("Berita_Portal") || ss.insertSheet("Berita_Portal");
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, BERITA_HEADERS_.length).setValues([BERITA_HEADERS_]);
+    sheet.getRange(1, 1, 1, BERITA_HEADERS_.length).setFontWeight("bold");
+    sheet.setFrozenRows(1);
+  }
+  var hMap = getHeaderMap_(sheet);
+  var activeCol = hMap.Aktif || 7;
+  var maxRows = Math.max(50, sheet.getLastRow() + 20);
+  var checkboxRule = SpreadsheetApp.newDataValidation()
+    .requireCheckbox()
+    .setAllowInvalid(false)
+    .build();
+  sheet.getRange(2, activeCol, maxRows, 1).setDataValidation(checkboxRule);
+}
+
 /**
  * Jalankan fungsi ini 1 kali dari editor Apps Script untuk membuat/memperbarui header kolom
- * pada tab Permohonan, Keberatan, Feedback, Pengaturan_Portal, Pejabat_PPID, validasi dropdown/checkbox, dan trigger handleSheetEdit.
+ * pada tab Permohonan, Keberatan, Feedback, Pengaturan_Portal, Pejabat_PPID, Berita_Portal, validasi dropdown/checkbox, dan trigger handleSheetEdit.
  */
 function setupDatabase() {
   var ss = getSpreadsheet_();
@@ -1423,6 +1502,7 @@ function setupDatabase() {
   ensureFeedbackTab_(ss);
   ensurePengaturanTab_(ss);
   ensurePejabatTab_(ss);
+  ensureBeritaTab_(ss);
 
   var triggers = ScriptApp.getProjectTriggers();
   var exists = false;
@@ -1438,7 +1518,7 @@ function setupDatabase() {
       .onEdit()
       .create();
   }
-  return "Setup selesai: tab Permohonan, Keberatan, Feedback, Pengaturan_Portal, Pejabat_PPID, dan trigger handleSheetEdit aktif.";
+  return "Setup selesai: tab Permohonan, Keberatan, Feedback, Pengaturan_Portal, Pejabat_PPID, Berita_Portal, dan trigger handleSheetEdit aktif.";
 }
 
 function findOrCreateSubfolder_(parentFolder, name) {
@@ -1698,7 +1778,7 @@ function handleSheetEdit(e) {
   var sheet = range.getSheet();
   var sheetName = sheet && typeof sheet.getName === "function" ? sheet.getName() : "";
 
-  if (sheetName === "Pengaturan_Portal" || sheetName === "Pejabat_PPID") {
+  if (sheetName === "Pengaturan_Portal" || sheetName === "Pejabat_PPID" || sheetName === "Berita_Portal") {
     var cmsCache = CacheService.getScriptCache();
     cmsCache.remove(GAS_CONFIG.CACHE_KEY_BOOTSTRAP);
     cmsCache.remove(GAS_CONFIG.NEWS_CACHE_KEY);
