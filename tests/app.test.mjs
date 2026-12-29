@@ -496,3 +496,65 @@ test("Fix #6, #8, #9, #10: prefill tiket baru membersihkan state lama, .action-r
   );
   assert.ok(loadingHtml.includes("Memuat dokumen"), "Saat loading, tampilkan indikator muat alih-alih status kosong palsu");
 });
+
+test("Dynamic CMS dari Sheets menimpa pejabat/gambar/kontak tanpa hardcode dan Beranda menampilkan kartu Berita BDK Bandung bergambar", () => {
+  assert.equal(typeof app.mergeDynamicConfig, "function");
+  const merged = app.mergeDynamicConfig(config, {
+    settings: {
+      nama_kepala_bdk: "Dr. H. Ahmad Fauzi, M.Ag",
+      alamat_layanan: "Jl. Soekarno Hatta No. 716 Gedebage",
+      jam_layanan: "Senin - Jumat 07.30 - 16.00 WIB"
+    },
+    images: {
+      hero_bg_image: "https://drive.google.com/thumbnail?id=HERO_IMG_1&sz=w1600",
+      nama_kepala_bdk: "https://drive.google.com/thumbnail?id=HEAD_PHOTO_1&sz=w1600"
+    },
+    officials: [
+      {
+        order: 1,
+        role: "Atasan PPID",
+        name: "Dr. H. Ahmad Fauzi, M.Ag",
+        duty: "Pengarah layanan PPID",
+        photoUrl: "https://drive.google.com/thumbnail?id=OFF_1&sz=w1600"
+      }
+    ]
+  });
+
+  assert.equal(merged.LEADERSHIP.headName, "Dr. H. Ahmad Fauzi, M.Ag");
+  assert.equal(merged.LEADERSHIP.headPhotoUrl, "https://drive.google.com/thumbnail?id=HEAD_PHOTO_1&sz=w1600");
+  assert.equal(merged.HERO_BG_IMAGE_URL, "https://drive.google.com/thumbnail?id=HERO_IMG_1&sz=w1600");
+  assert.equal(merged.SERVICE_INFO.address, "Jl. Soekarno Hatta No. 716 Gedebage");
+  assert.equal(merged.OFFICIALS.length, 1);
+
+  const stateWithNews = {
+    loading: false,
+    error: "",
+    previewMode: false,
+    folders: { profil: [], dip: [], berkala: [], sertaMerta: [], setiapSaat: [], standar: [], laporan: [] },
+    stats: {},
+    news: {
+      sourceUrl: "https://bdkbandung.kemenag.go.id/berita",
+      items: [
+        {
+          title: "<b>Berita</b> Layanan PPID BDK Bandung",
+          url: "https://bdkbandung.kemenag.go.id/berita/test-1",
+          imageUrl: "https://bdkbandung.kemenag.go.id/storage/berita/img1.png",
+          category: "Berita",
+          date: "16 Des 2026",
+          excerpt: "Ringkasan berita dari website utama."
+        }
+      ]
+    }
+  };
+
+  const homeHtml = app.renderAppPage({ page: "beranda", tab: null, params: {} }, stateWithNews, merged);
+  assert.ok(homeHtml.includes("news-grid") && homeHtml.includes("https://bdkbandung.kemenag.go.id/storage/berita/img1.png"));
+  assert.ok(homeHtml.includes("https://drive.google.com/thumbnail?id=HERO_IMG_1&amp;sz=w1600"));
+  assert.equal(homeHtml.includes("<b>Berita</b>"), false, "Judul berita wajib di-escape terhadap XSS");
+  assert.ok(homeHtml.includes("&lt;b&gt;Berita&lt;/b&gt;"));
+
+  const profilHtml = app.renderAppPage({ page: "profil", tab: null, params: {} }, stateWithNews, merged);
+  assert.ok(profilHtml.includes("Dr. H. Ahmad Fauzi, M.Ag"));
+  assert.ok(profilHtml.includes("https://drive.google.com/thumbnail?id=HEAD_PHOTO_1&amp;sz=w1600"));
+  assert.ok(profilHtml.includes("https://drive.google.com/thumbnail?id=OFF_1&amp;sz=w1600"));
+});

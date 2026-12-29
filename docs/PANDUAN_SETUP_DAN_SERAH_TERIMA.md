@@ -19,7 +19,7 @@ Kamu dapat memilih **Opsi 1 (Otomatis 1 Klik)** melalui Apps Script atau **Opsi 
 2. Salin isi `gas/appsscript.json` dan `gas/Code.gs` ke editor Apps Script (pastikan `GAS_CONFIG.ROOT_FOLDER_ID` berisi `"197if6zg0AQswY7bZEhXQVUgYtA94Vs5p"`).
 3. Pilih fungsi **`setupWorkspaceFolders`** pada dropdown toolbar editor Apps Script lalu klik **Jalankan (*Run*)**.
 4. Fungsi ini secara idempoten membuat:
-   - Jalur Publik **`PPID_BDK_Bandung_Publik`** (`Anyone with the link = Viewer`, disetel otomatis oleh script; cek kembali pengaturan berbagi folder tersebut jika kebijakan Google Workspace membatasi sharing otomatis) beserta **7 subfolder publik**.
+   - Jalur Publik **`PPID_BDK_Bandung_Publik`** (`Anyone with the link = Viewer`, disetel otomatis oleh script; cek kembali pengaturan berbagi folder tersebut jika kebijakan Google Workspace membatasi sharing otomatis) beserta folder aset gambar **`00_Aset_Gambar_Portal`** dan **7 subfolder publik**.
    - Jalur Internal **`PPID_BDK_Bandung_Internal_Tim`** (*Restricted*) beserta 3 folder privat (`Lampiran_Permohonan`, `Lampiran_Keberatan`, `Jawaban_Permohonan_Private`) dan Spreadsheet **`PPID_BDK_Bandung_Database`**.
 5. Salin daftar ID JSON yang tampil pada **Execution Log** ke blok `GAS_CONFIG` di `Code.gs`.
 
@@ -63,7 +63,7 @@ Karena frontend di-host di GitHub Pages, kamu cukup menyalin `gas/Code.gs` dan `
 4. **Jalankan Inisialisasi / Upgrade Database (1 Klik):**
    - Pilih fungsi **`setupDatabase`** pada toolbar atas editor Apps Script, lalu klik **Jalankan (*Run*)**.
    - Beri izin otorisasi saat diminta (*Review permissions* -> pilih `bdkbdg82@gmail.com` -> *Advanced* -> *Go to PPID_BDK_Bandung_App* -> *Allow*).
-   - `setupDatabase()` aman dijalankan berulang kali (idempoten): untuk instalasi baru ia membentuk tab **`Permohonan`** (21 kolom termasuk `Link_Jawaban_Resmi`), **`Keberatan`** (15 kolom termasuk `Link_Tanggapan_Resmi`), dan **`Feedback`** (10 kolom); untuk sheet lama (20/14 kolom) ia otomatis menambahkan kolom baru di ujung kanan tanpa menggeser data lama.
+   - `setupDatabase()` aman dijalankan berulang kali (idempoten): membentuk tab **`Permohonan`** (21 kolom), **`Keberatan`** (15 kolom), **`Feedback`** (10 kolom), serta 2 tab CMS bebas-hardcode (**`Pengaturan_Portal`** untuk foto hero/logo/kepala BDK/LHKPN/kontak/sumber berita dan **`Pejabat_PPID`** untuk daftar pejabat + link foto Google Drive). Mengubah sel pada kedua tab CMS tersebut otomatis membersihkan cache agar langsung tampil di website.
    - Trigger otomatis **`handleSheetEdit`** juga terpasang pada spreadsheet tersebut.
 5. **Deploy Web App (`/exec`) & Smoke Test Incognito:**
    - Klik **Deploy -> Deployment baru (*New deployment*)** -> pilih **Aplikasi web (*Web app*)**.
@@ -77,11 +77,12 @@ Karena frontend di-host di GitHub Pages, kamu cukup menyalin `gas/Code.gs` dan `
 ## Bagian C: Konfigurasi Frontend & Deploy GitHub Pages
 
 ### 1. Lengkapi `frontend/config.js`
-Sebelum push rilis produksi ke `main`, buka `frontend/config.js` dan isi:
+Sebelum push rilis produksi ke `main`, kamu cukup mengisi **1 hal wajib** pada `frontend/config.js`:
 - `API_BASE_URL`: tempel URL `/exec` dari Bagian B.5.
-- `SERVICE_INFO`: pastikan alamat, jam layanan, WhatsApp, dan email resmi sudah akurat.
-- `OFFICIALS` & `LEADERSHIP`: lengkapi nama pejabat PPID, Kepala BDK Bandung, serta tautan LHKPN resmi bila sudah tersedia.
-- `HERO_BG_IMAGE_URL`: opsional, dapat diisi URL gambar hero statis resmi BDK (bila kosong, kanvas dither Nimbus tetap aktif secara halus).
+
+Seluruh data kondisional yang sewaktu-waktu berubah (nama & foto Kepala BDK, LHKPN, daftar pejabat & foto PPID, foto latar Hero, logo, alamat, jam layanan, kontak, maklumat, hingga URL sumber berita) **tidak perlu diubah di coding**, cukup ubah langsung melalui tab **`Pengaturan_Portal`** dan **`Pejabat_PPID`** di Google Sheets `PPID_BDK_Bandung_Database`. Untuk gambar, unggah ke folder publik **`00_Aset_Gambar_Portal`** lalu tempel link Google Drive file-nya di Sheets (Apps Script otomatis mengonversi ke URL gambar thumbnail publik siap tampil).
+
+Berita terbaru BDK Bandung juga ditarik otomatis oleh backend Apps Script dari `https://bdkbandung.kemenag.go.id/berita` lengkap dengan gambar thumbnail (di-cache 15 menit) dan tampil pada Beranda portal PPID.
 
 ### 2. Verifikasi & Push ke Repo BDK (`bdkbandung/ppid-bdkbandung`)
 Pastikan identitas Git lokal memakai akun kontributor Fauzan, jalankan test, lalu push ke branch `main`:

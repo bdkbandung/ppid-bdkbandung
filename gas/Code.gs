@@ -23,6 +23,10 @@ var GAS_CONFIG = {
   },
   CACHE_KEY_BOOTSTRAP: "ppid_bootstrap_v1",
   CACHE_TTL_SECONDS: 120,
+  NEWS_SOURCE_URL: "https://bdkbandung.kemenag.go.id/berita",
+  NEWS_CACHE_KEY: "ppid_bdk_news_v1",
+  NEWS_CACHE_TTL_SECONDS: 900,
+  NEWS_DEFAULT_LIMIT: 6,
   MAX_CACHE_CHARS: 95000,
   MAX_FILE_BYTES: 2 * 1024 * 1024,
   MAX_EMAIL_ATTACHMENT_BYTES: 15 * 1024 * 1024,
@@ -110,6 +114,46 @@ var FEEDBACK_HEADERS_ = [
   "Informasi_Sesuai",
   "Saran_Masukan",
   "Status_Tiket_Saat_Feedback"
+];
+
+var PENGATURAN_HEADERS_ = [
+  "Kunci",
+  "Nilai",
+  "Link_GDrive_Gambar",
+  "Keterangan"
+];
+
+var PENGATURAN_DEFAULTS_ = [
+  ["hero_bg_image", "", "", "Tempel link file gambar Google Drive (dari folder 00_Aset_Gambar_Portal) untuk foto latar Hero Beranda"],
+  ["logo_instansi", "", "", "Opsional: link file gambar Google Drive untuk mengganti logo header dan footer"],
+  ["nama_kepala_bdk", "[Isi Nama Kepala BDK Bandung]", "", "Nama Kepala BDK Bandung (kolom Link_GDrive_Gambar dapat diisi link foto pimpinan)"],
+  ["jabatan_kepala_bdk", "Kepala Balai Diklat Keagamaan Bandung", "", "Jabatan pimpinan unit kerja"],
+  ["lhkpn_label", "Laporan Harta Kekayaan Penyelenggara Negara (LHKPN)", "", "Judul label LHKPN pada halaman Profil"],
+  ["lhkpn_url", "", "", "Tautan halaman e-LHKPN resmi atau file PDF LHKPN di Drive Publik"],
+  ["profil_ringkas", "Balai Diklat Keagamaan (BDK) Bandung adalah Unit Pelaksana Teknis (UPT) di bawah Badan Moderasi Beragama dan Pengembangan Sumber Daya Manusia (BMBPSDM) Kementerian Agama Republik Indonesia.", "", "Ringkasan profil instansi pada halaman Profil"],
+  ["maklumat_pelayanan", "Dengan ini kami menyatakan sanggup menyelenggarakan pelayanan informasi publik sesuai standar layanan yang ditetapkan, menjunjung tinggi asas keterbukaan, akuntabilitas, kecepatan, dan kemudahan akses bagi masyarakat.", "", "Teks Maklumat Pelayanan Informasi Publik"],
+  ["alamat_layanan", "Jl. Soekarno Hatta No. 716, Bandung, Jawa Barat", "", "Alamat meja layanan PPID"],
+  ["jam_layanan", "Senin - Kamis: 08.00 - 16.00 WIB | Jumat: 08.00 - 16.30 WIB", "", "Jam operasional layanan informasi"],
+  ["email_resmi", "bdkbdg82@gmail.com", "", "Alamat email resmi layanan PPID"],
+  ["whatsapp_resmi", "", "", "Opsional: nomor WhatsApp layanan (contoh: 62812xxxxxxx)"],
+  ["biaya_layanan", "Gratis (Tidak dipungut biaya). Apabila terdapat penggandaan/salinan fisik, biaya ditanggung pemohon sesuai ketentuan.", "", "Informasi biaya layanan informasi publik"],
+  ["url_sumber_berita", "https://bdkbandung.kemenag.go.id/berita", "", "URL halaman berita website utama BDK Bandung untuk ditarik otomatis beserta thumbnail gambar"],
+  ["jumlah_berita_tampil", "6", "", "Jumlah berita terbaru yang ditampilkan di Beranda (1 sampai 12)"]
+];
+
+var PEJABAT_HEADERS_ = [
+  "Urutan",
+  "Jabatan_PPID",
+  "Nama_Pejabat",
+  "Peran_Tugas",
+  "Link_GDrive_Foto",
+  "Aktif"
+];
+
+var PEJABAT_DEFAULTS_ = [
+  [1, "Atasan PPID", "[Isi Nama Kepala BDK Bandung]", "Pengarah, pembina, dan pemutus pengajuan keberatan informasi publik", "", true],
+  [2, "PPID Pelaksana", "[Isi Nama Kasubbag TU / Pejabat PPID]", "Pengelola, verifikator, dan penanggung jawab layanan informasi publik", "", true],
+  [3, "Petugas Layanan Informasi", "[Isi Nama Petugas Meja Layanan]", "Penerimaan permohonan, layanan meja PPID, dan pendampingan pemohon", "", true]
 ];
 
 var PERKI_REQUIRED_SLOTS_ = {
@@ -241,6 +285,205 @@ function extractDriveFileId_(rawUrl) {
   return "";
 }
 
+function resolveDriveImageUrl_(rawUrl) {
+  var s = String(rawUrl || "").trim();
+  if (!s || !/^https?:\/\//i.test(s)) return "";
+  if (isDriveFolderUrl_(s)) return "";
+  var driveId = extractDriveFileId_(s);
+  if (driveId) {
+    return "https://drive.google.com/thumbnail?id=" + driveId + "&sz=w1600";
+  }
+  return s;
+}
+
+function decodeBasicHtmlEntities_(str) {
+  return String(str || "")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#039;|&#39;|&apos;/g, "'")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&ldquo;|&rdquo;/g, '"')
+    .replace(/&lsquo;|&rsquo;/g, "'")
+    .replace(/&#(\d+);/g, function (_m, code) {
+      var n = parseInt(code, 10);
+      return isNaN(n) ? "" : String.fromCharCode(n);
+    });
+}
+
+function stripHtmlTags_(html) {
+  return decodeBasicHtmlEntities_(String(html || "").replace(/<[^>]+>/g, " "))
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function resolveAbsoluteUrl_(rawUrl, baseOrigin) {
+  var s = String(rawUrl || "").trim();
+  if (!s) return "";
+  if (/^https?:\/\//i.test(s)) return s;
+  if (s.indexOf("//") === 0) return "https:" + s;
+  var origin = String(baseOrigin || "https://bdkbandung.kemenag.go.id").replace(/\/+$/, "");
+  if (s.charAt(0) === "/") return origin + s;
+  return origin + "/" + s;
+}
+
+function readPortalCmsConfig_() {
+  var cms = { settings: {}, images: {}, officials: [] };
+  if (!isConfiguredId_(GAS_CONFIG.SPREADSHEET_ID)) return cms;
+  try {
+    var ss = getSpreadsheet_();
+    var pSheet = ss.getSheetByName("Pengaturan_Portal");
+    if (pSheet && pSheet.getLastRow() > 1) {
+      var pMap = getHeaderMap_(pSheet);
+      var keyCol = (pMap.Kunci || 1) - 1;
+      var valCol = (pMap.Nilai || 2) - 1;
+      var imgCol = (pMap.Link_GDrive_Gambar || 3) - 1;
+      var rows = pSheet.getDataRange().getValues();
+      for (var i = 1; i < rows.length; i++) {
+        var key = String(rows[i][keyCol] || "").trim();
+        if (!key) continue;
+        var val = String(rows[i][valCol] === null || rows[i][valCol] === undefined ? "" : rows[i][valCol]).trim();
+        var rawImg = String(rows[i][imgCol] || "").trim();
+        if (val !== "") cms.settings[key] = val;
+        var resolvedImg = resolveDriveImageUrl_(rawImg || (key.indexOf("image") !== -1 || key.indexOf("logo") !== -1 ? val : ""));
+        if (resolvedImg) cms.images[key] = resolvedImg;
+      }
+    }
+
+    var oSheet = ss.getSheetByName("Pejabat_PPID");
+    if (oSheet && oSheet.getLastRow() > 1) {
+      var oMap = getHeaderMap_(oSheet);
+      var ordCol = (oMap.Urutan || 1) - 1;
+      var roleCol = (oMap.Jabatan_PPID || 2) - 1;
+      var nameCol = (oMap.Nama_Pejabat || 3) - 1;
+      var dutyCol = (oMap.Peran_Tugas || 4) - 1;
+      var photoCol = (oMap.Link_GDrive_Foto || 5) - 1;
+      var activeCol = (oMap.Aktif || 6) - 1;
+      var oRows = oSheet.getDataRange().getValues();
+      for (var j = 1; j < oRows.length; j++) {
+        var r = oRows[j];
+        var role = String(r[roleCol] || "").trim();
+        var name = String(r[nameCol] || "").trim();
+        if (!role && !name) continue;
+        var activeRaw = r[activeCol];
+        var isActive = activeRaw === true || activeRaw === 1 || /^(true|ya|aktif|1)$/i.test(String(activeRaw || "").trim());
+        if (!isActive) continue;
+        var ordNum = Number(r[ordCol]);
+        cms.officials.push({
+          order: isNaN(ordNum) ? (j + 100) : ordNum,
+          role: role,
+          name: name,
+          duty: String(r[dutyCol] || "").trim(),
+          photoUrl: resolveDriveImageUrl_(r[photoCol])
+        });
+      }
+      cms.officials.sort(function (a, b) {
+        return a.order - b.order;
+      });
+    }
+  } catch (cmsErr) {}
+  return cms;
+}
+
+function parseBdkNewsHtml_(html, baseOrigin, limit) {
+  var raw = String(html || "");
+  if (!raw) return [];
+  var maxItems = Math.max(1, Math.min(12, Number(limit || GAS_CONFIG.NEWS_DEFAULT_LIMIT) || 6));
+  var items = [];
+  var seen = {};
+  var anchorRe = /<a\b[^>]*href=["']([^"']*\/berita\/[^"'?#]+)["'][^>]*>([\s\S]*?)<\/a>/gi;
+  var m;
+
+  while ((m = anchorRe.exec(raw)) !== null && items.length < maxItems) {
+    var url = resolveAbsoluteUrl_(m[1], baseOrigin);
+    if (!url || seen[url]) continue;
+    var block = m[2] || "";
+    var hMatch = block.match(/<h[1-4]\b[^>]*>([\s\S]*?)<\/h[1-4]>/i);
+    var imgMatch = block.match(/<img\b[^>]*src=["']([^"']+)["'][^>]*>/i);
+    var altMatch = block.match(/<img\b[^>]*alt=["']([^"']+)["'][^>]*>/i);
+    var title = hMatch ? stripHtmlTags_(hMatch[1]) : (altMatch ? decodeBasicHtmlEntities_(altMatch[1]).trim() : "");
+    if (!title) continue;
+
+    var pMatch = block.match(/<p\b[^>]*>([\s\S]*?)<\/p>/i);
+    var excerpt = pMatch ? stripHtmlTags_(pMatch[1]) : "";
+    var dateMatch = block.match(/fa-clock[^>]*>\s*<\/i>\s*([^<]+)/i);
+    var dateText = dateMatch ? stripHtmlTags_(dateMatch[1]) : "";
+    var catMatch = block.match(/<div[^>]*top-4[^>]*>[\s\S]*?<span[^>]*>([\s\S]*?)<\/span>/i);
+    var category = catMatch ? stripHtmlTags_(catMatch[1]) : "Berita";
+    var imageUrl = imgMatch ? resolveAbsoluteUrl_(imgMatch[1], baseOrigin) : "";
+
+    seen[url] = true;
+    items.push({
+      title: title,
+      url: url,
+      imageUrl: imageUrl,
+      category: category || "Berita",
+      date: dateText,
+      excerpt: excerpt
+    });
+  }
+  return items;
+}
+
+function fetchBdkNews_(forceRefresh, cmsSettings) {
+  var settings = cmsSettings || {};
+  var sourceUrl = String(settings.url_sumber_berita || GAS_CONFIG.NEWS_SOURCE_URL).trim();
+  if (!/^https?:\/\//i.test(sourceUrl)) sourceUrl = GAS_CONFIG.NEWS_SOURCE_URL;
+  var limitVal = parseInt(settings.jumlah_berita_tampil || GAS_CONFIG.NEWS_DEFAULT_LIMIT, 10);
+  if (isNaN(limitVal) || limitVal < 1) limitVal = GAS_CONFIG.NEWS_DEFAULT_LIMIT;
+  if (limitVal > 12) limitVal = 12;
+
+  var cache = CacheService.getScriptCache();
+  if (!forceRefresh) {
+    var cached = cache.get(GAS_CONFIG.NEWS_CACHE_KEY);
+    if (cached) {
+      try {
+        var parsed = JSON.parse(cached);
+        if (parsed && parsed.sourceUrl === sourceUrl) {
+          parsed.cached = true;
+          return parsed;
+        }
+      } catch (ignoreNewsCache) {}
+    }
+  }
+
+  var originMatch = sourceUrl.match(/^(https?:\/\/[^/]+)/i);
+  var baseOrigin = originMatch ? originMatch[1] : "https://bdkbandung.kemenag.go.id";
+  var payload = {
+    ok: true,
+    sourceUrl: sourceUrl,
+    fetchedAt: new Date().toISOString(),
+    cached: false,
+    items: []
+  };
+
+  if (typeof UrlFetchApp === "undefined" || typeof UrlFetchApp.fetch !== "function") {
+    return payload;
+  }
+
+  try {
+    var resp = UrlFetchApp.fetch(sourceUrl, {
+      muteHttpExceptions: true,
+      followRedirects: true,
+      headers: { "User-Agent": "PPID-BDK-Bandung-Portal/2.0" }
+    });
+    if (resp && resp.getResponseCode() >= 200 && resp.getResponseCode() < 300) {
+      payload.items = parseBdkNewsHtml_(resp.getContentText(), baseOrigin, limitVal);
+      try {
+        var jsonStr = JSON.stringify(payload);
+        if (Utilities.newBlob(jsonStr).getBytes().length < GAS_CONFIG.MAX_CACHE_CHARS) {
+          cache.put(GAS_CONFIG.NEWS_CACHE_KEY, jsonStr, GAS_CONFIG.NEWS_CACHE_TTL_SECONDS);
+        }
+      } catch (ignorePut) {}
+    }
+  } catch (fetchErr) {
+    payload.error = "Berita sementara tidak dapat diambil dari website utama.";
+  }
+
+  return payload;
+}
+
 function doGet(e) {
   var params = (e && e.parameter) || {};
   var action = String(params.action || "").trim();
@@ -277,6 +520,12 @@ function doGet(e) {
     if (action === "bootstrap") {
       var forceRefresh = String(params.refresh || "") === "1";
       return jsonResponse_(buildBootstrapPayload_(forceRefresh), cb);
+    }
+
+    if (action === "news") {
+      var refreshNews = String(params.refresh || "") === "1";
+      var cmsNow = readPortalCmsConfig_();
+      return jsonResponse_(fetchBdkNews_(refreshNews, cmsNow.settings), cb);
     }
 
     if (action === "status") {
@@ -484,12 +733,17 @@ function buildBootstrapPayload_(forceRefresh) {
     totalDocs += list.length;
   }
 
+  var cms = readPortalCmsConfig_();
+  var news = fetchBdkNews_(forceRefresh, cms.settings);
+
   var result = {
     ok: true,
     generatedAt: new Date().toISOString(),
     cached: false,
     folders: folders,
-    stats: computeStats_(totalDocs)
+    stats: computeStats_(totalDocs),
+    cms: cms,
+    news: news
   };
 
   var serialized = JSON.stringify(result);
@@ -1043,18 +1297,14 @@ function handleSubmitFeedback_(payload) {
       Timestamp: nowStr,
       Nomor_Tiket: ticketUpper,
       Jenis_Layanan: rec.isKeb ? "Keberatan" : "Permohonan",
-      Email_Terverifikasi: sanitizeSheetText_(email.toLowerCase()),
+      Email_Verifikasi: sanitizeSheetText_(email.toLowerCase()),
       Skor_Keseluruhan: sOverall,
       Skor_Kecepatan: sSpeed,
       Skor_Kemudahan: sEase,
       Informasi_Sesuai: matchVal,
       Saran_Masukan: sanitizeSheetText_(suggestion),
-      Status_Saat_Feedback: rec.status
-    }, [
-      "Timestamp", "Nomor_Tiket", "Jenis_Layanan", "Email_Terverifikasi",
-      "Skor_Keseluruhan", "Skor_Kecepatan", "Skor_Kemudahan",
-      "Informasi_Sesuai", "Saran_Masukan", "Status_Saat_Feedback"
-    ]);
+      Status_Tiket_Saat_Feedback: rec.status
+    }, FEEDBACK_HEADERS_);
 
     bumpRateLimit_(rateInfo);
     CacheService.getScriptCache().remove(GAS_CONFIG.CACHE_KEY_BOOTSTRAP);
@@ -1117,15 +1367,62 @@ function ensureFeedbackTab_(ss) {
   }
 }
 
+function ensurePengaturanTab_(ss) {
+  var sheet = ss.getSheetByName("Pengaturan_Portal") || ss.insertSheet("Pengaturan_Portal");
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, PENGATURAN_HEADERS_.length).setValues([PENGATURAN_HEADERS_]);
+    sheet.getRange(1, 1, 1, PENGATURAN_HEADERS_.length).setFontWeight("bold");
+    sheet.setFrozenRows(1);
+  }
+  var existingKeys = {};
+  if (sheet.getLastRow() > 1) {
+    var vals = sheet.getDataRange().getValues();
+    for (var i = 1; i < vals.length; i++) {
+      var k = String(vals[i][0] || "").trim();
+      if (k) existingKeys[k] = true;
+    }
+  }
+  for (var d = 0; d < PENGATURAN_DEFAULTS_.length; d++) {
+    var defRow = PENGATURAN_DEFAULTS_[d];
+    if (!existingKeys[defRow[0]]) {
+      sheet.appendRow(defRow);
+    }
+  }
+}
+
+function ensurePejabatTab_(ss) {
+  var sheet = ss.getSheetByName("Pejabat_PPID") || ss.insertSheet("Pejabat_PPID");
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, PEJABAT_HEADERS_.length).setValues([PEJABAT_HEADERS_]);
+    sheet.getRange(1, 1, 1, PEJABAT_HEADERS_.length).setFontWeight("bold");
+    sheet.setFrozenRows(1);
+  }
+  if (sheet.getLastRow() <= 1) {
+    for (var i = 0; i < PEJABAT_DEFAULTS_.length; i++) {
+      sheet.appendRow(PEJABAT_DEFAULTS_[i]);
+    }
+  }
+  var hMap = getHeaderMap_(sheet);
+  var activeCol = hMap.Aktif || 6;
+  var maxRows = Math.max(50, sheet.getLastRow() + 20);
+  var checkboxRule = SpreadsheetApp.newDataValidation()
+    .requireCheckbox()
+    .setAllowInvalid(false)
+    .build();
+  sheet.getRange(2, activeCol, maxRows, 1).setDataValidation(checkboxRule);
+}
+
 /**
  * Jalankan fungsi ini 1 kali dari editor Apps Script untuk membuat/memperbarui header kolom
- * pada tab Permohonan, Keberatan, Feedback, validasi dropdown/checkbox, dan trigger handleSheetEdit.
+ * pada tab Permohonan, Keberatan, Feedback, Pengaturan_Portal, Pejabat_PPID, validasi dropdown/checkbox, dan trigger handleSheetEdit.
  */
 function setupDatabase() {
   var ss = getSpreadsheet_();
   ensureSheetTab_(ss, "Permohonan", PERMOHONAN_HEADERS_, GAS_CONFIG.PERMOHONAN_STATUSES);
   ensureSheetTab_(ss, "Keberatan", KEBERATAN_HEADERS_, GAS_CONFIG.KEBERATAN_STATUSES);
   ensureFeedbackTab_(ss);
+  ensurePengaturanTab_(ss);
+  ensurePejabatTab_(ss);
 
   var triggers = ScriptApp.getProjectTriggers();
   var exists = false;
@@ -1141,7 +1438,7 @@ function setupDatabase() {
       .onEdit()
       .create();
   }
-  return "Setup selesai: tab Permohonan, Keberatan, Feedback, dan trigger handleSheetEdit aktif.";
+  return "Setup selesai: tab Permohonan, Keberatan, Feedback, Pengaturan_Portal, Pejabat_PPID, dan trigger handleSheetEdit aktif.";
 }
 
 function findOrCreateSubfolder_(parentFolder, name) {
@@ -1176,6 +1473,7 @@ function setupWorkspaceFolders() {
   }
   var internalRoot = findOrCreateSubfolder_(root, "PPID_BDK_Bandung_Internal_Tim");
 
+  var publicAssetsFolderId = findOrCreateSubfolder_(publicRoot, "00_Aset_Gambar_Portal").getId();
   var publicSpec = [
     ["profil", "01_Profil_dan_SK_PPID"],
     ["dip", "02_Daftar_Informasi_DIP_DIK"],
@@ -1220,6 +1518,7 @@ function setupWorkspaceFolders() {
   var summary = {
     rootFolderId: GAS_CONFIG.ROOT_FOLDER_ID,
     publicRootId: publicRoot.getId(),
+    publicAssetsFolderId: publicAssetsFolderId,
     internalRootId: internalRoot.getId(),
     publicFolders: publicFolders,
     privateFolders: privateFolders,
@@ -1396,13 +1695,22 @@ function processNotificationRow_(sheet, row, cols, nowStr) {
 function handleSheetEdit(e) {
   if (!e || !e.range) return;
   var range = e.range;
+  var sheet = range.getSheet();
+  var sheetName = sheet && typeof sheet.getName === "function" ? sheet.getName() : "";
+
+  if (sheetName === "Pengaturan_Portal" || sheetName === "Pejabat_PPID") {
+    var cmsCache = CacheService.getScriptCache();
+    cmsCache.remove(GAS_CONFIG.CACHE_KEY_BOOTSTRAP);
+    cmsCache.remove(GAS_CONFIG.NEWS_CACHE_KEY);
+    return;
+  }
+
   var numCols = typeof range.getNumColumns === "function" ? range.getNumColumns() : 1;
   var numRows = typeof range.getNumRows === "function" ? range.getNumRows() : 1;
   if (numCols > 1) return;
 
   var startRow = range.getRow();
   var editedCol = range.getColumn();
-  var sheet = range.getSheet();
   var cols = getSheetColumnSpec_(sheet);
   if (!cols) return;
 

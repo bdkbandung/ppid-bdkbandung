@@ -205,6 +205,105 @@
     );
   }
 
+  function mergeDynamicConfig(baseConfig, cms) {
+    var base = baseConfig || getConfig();
+    if (!cms || typeof cms !== "object") return base;
+    var s = cms.settings || {};
+    var imgs = cms.images || {};
+    var merged = Object.assign({}, base);
+
+    merged.SERVICE_INFO = Object.assign({}, base.SERVICE_INFO || {});
+    if (s.alamat_layanan) merged.SERVICE_INFO.address = s.alamat_layanan;
+    if (s.jam_layanan) merged.SERVICE_INFO.serviceHours = s.jam_layanan;
+    if (s.email_resmi) merged.SERVICE_INFO.email = s.email_resmi;
+    if (s.whatsapp_resmi) merged.SERVICE_INFO.whatsapp = s.whatsapp_resmi;
+    if (s.biaya_layanan) merged.SERVICE_INFO.cost = s.biaya_layanan;
+
+    merged.LEADERSHIP = Object.assign({}, base.LEADERSHIP || {});
+    if (s.nama_kepala_bdk) merged.LEADERSHIP.headName = s.nama_kepala_bdk;
+    if (s.jabatan_kepala_bdk) merged.LEADERSHIP.headPosition = s.jabatan_kepala_bdk;
+    if (s.lhkpn_label) merged.LEADERSHIP.lhkpnLabel = s.lhkpn_label;
+    if (s.lhkpn_url) merged.LEADERSHIP.lhkpnUrl = s.lhkpn_url;
+    if (s.profil_ringkas) merged.LEADERSHIP.profileSummary = s.profil_ringkas;
+    if (imgs.nama_kepala_bdk) merged.LEADERSHIP.headPhotoUrl = imgs.nama_kepala_bdk;
+
+    if (s.maklumat_pelayanan) merged.MAKLUMAT = s.maklumat_pelayanan;
+    if (imgs.hero_bg_image) merged.HERO_BG_IMAGE_URL = imgs.hero_bg_image;
+    if (imgs.logo_instansi) merged.LOGO_URL = imgs.logo_instansi;
+
+    if (Array.isArray(cms.officials) && cms.officials.length > 0) {
+      merged.OFFICIALS = cms.officials.map(function (o) {
+        return {
+          role: o.role || "",
+          name: o.name || "",
+          position: o.duty || o.position || "",
+          photoUrl: o.photoUrl || ""
+        };
+      });
+    }
+    return merged;
+  }
+
+  function renderNewsSection(state, config) {
+    var esc = getUtils().escapeHtml;
+    var links = config.LINKS || {};
+    var newsState = state.news || {};
+    var items = Array.isArray(newsState.items) ? newsState.items : [];
+    var sourceUrl = safeUrl(newsState.sourceUrl || ((links.mainSite || "https://bdkbandung.kemenag.go.id/").replace(/\/+$/, "") + "/berita"));
+
+    var contentHtml = "";
+    if (state.loading && !state.previewMode && items.length === 0) {
+      contentHtml =
+        '<div class="card card--soft" role="status">' +
+        '<p style="margin:0 0 12px 0;color:var(--color-text-muted)">Memuat berita terbaru dari website utama BDK Bandung...</p>' +
+        '<div class="skeleton-line skeleton-line--lg"></div>' +
+        '<div class="skeleton-line skeleton-line--md"></div>' +
+        "</div>";
+    } else if (items.length === 0) {
+      contentHtml =
+        '<div class="notice-box notice-box--info stack-xs">' +
+        '<p style="margin:0"><strong>Berita Website Utama BDK Bandung:</strong> Daftar berita bergambar akan tampil otomatis setelah koneksi backend Apps Script aktif.</p>' +
+        '<div><a class="btn btn--secondary btn--sm" href="' + esc(sourceUrl) + '" target="_blank" rel="noopener noreferrer">' + iconSvg("external") + " Buka Berita di bdkbandung.kemenag.go.id</a></div>" +
+        "</div>";
+    } else {
+      contentHtml = '<div class="news-grid">';
+      for (var i = 0; i < items.length; i++) {
+        var n = items[i] || {};
+        var nUrl = esc(safeUrl(n.url || sourceUrl));
+        var imgSrc = safeUrl(n.imageUrl);
+        var mediaHtml = imgSrc && imgSrc !== "#"
+          ? '<div class="news-card__media"><img class="news-card__img" src="' + esc(imgSrc) + '" alt="' + esc(n.title || "Berita BDK Bandung") + '" width="640" height="360" loading="lazy" referrerpolicy="no-referrer"></div>'
+          : "";
+        contentHtml +=
+          '<article class="news-card">' +
+          '<a class="news-card__link" href="' + nUrl + '" target="_blank" rel="noopener noreferrer">' +
+          mediaHtml +
+          '<div class="news-card__body">' +
+          '<div class="news-card__meta">' +
+          '<span class="badge badge--teal">' + esc(n.category || "Berita") + "</span>" +
+          (n.date ? '<span class="news-card__date">' + esc(n.date) + "</span>" : "") +
+          "</div>" +
+          '<h3 class="news-card__title">' + esc(n.title || "Berita BDK Bandung") + "</h3>" +
+          (n.excerpt ? '<p class="news-card__excerpt">' + esc(n.excerpt) + "</p>" : "") +
+          '<span class="news-card__cta">Baca di Website BDK Bandung ' + iconSvg("external") + "</span>" +
+          "</div>" +
+          "</a>" +
+          "</article>";
+      }
+      contentHtml += "</div>";
+    }
+
+    return (
+      '<section aria-labelledby="news-heading">' +
+      '<div class="section-heading">' +
+      '<div><h2 id="news-heading" style="margin:0">Berita Terbaru BDK Bandung</h2><p class="section-heading__sub">Disinkronkan otomatis beserta gambar dari website utama Balai Diklat Keagamaan Bandung.</p></div>' +
+      '<a class="btn btn--secondary btn--sm" href="' + esc(sourceUrl) + '" target="_blank" rel="noopener noreferrer">' + iconSvg("external") + " Semua Berita</a>" +
+      "</div>" +
+      contentHtml +
+      "</section>"
+    );
+  }
+
   function renderBeranda(state, config) {
     var u = getUtils();
     var esc = u.escapeHtml;
@@ -371,6 +470,7 @@
       "</div>" +
       dirHtml +
       "</section>" +
+      renderNewsSection(state, config) +
       '<section class="grid-2" aria-label="Standar waktu biaya dan meja layanan">' +
       '<div class="card stack-sm">' +
       '<h3 style="margin:0">Waktu, Biaya, &amp; Dasar Layanan</h3>' +
@@ -407,18 +507,32 @@
     var officialsHtml = '<div class="grid-3">';
     for (var i = 0; i < officials.length; i++) {
       var o = officials[i];
+      var oPhoto = safeUrl(o.photoUrl);
+      var oPhotoHtml = oPhoto && oPhoto !== "#"
+        ? '<img class="official-photo" src="' + esc(oPhoto) + '" alt="Foto ' + esc(o.name || o.role) + '" width="64" height="64" loading="lazy" referrerpolicy="no-referrer">'
+        : "";
       officialsHtml +=
         '<div class="card stack-xs">' +
+        '<div class="official-header">' +
+        oPhotoHtml +
+        '<div class="stack-xs" style="min-width:0">' +
         '<span class="badge badge--teal">' + esc(o.role) + "</span>" +
         '<h3 style="margin:4px 0 0 0">' + esc(o.name) + "</h3>" +
-        '<p style="margin:0;color:var(--color-text-muted)">' + esc(o.position) + "</p>" +
+        "</div>" +
+        "</div>" +
+        '<p style="margin:0;color:var(--color-text-muted)">' + esc(o.position || o.duty || "") + "</p>" +
         "</div>";
     }
     officialsHtml += "</div>";
 
+    var headPhoto = safeUrl(lead.headPhotoUrl);
+    var headPhotoHtml = headPhoto && headPhoto !== "#"
+      ? '<img class="official-photo official-photo--lg" src="' + esc(headPhoto) + '" alt="Foto ' + esc(lead.headName || "Kepala BDK Bandung") + '" width="72" height="72" loading="lazy" referrerpolicy="no-referrer">'
+      : "";
+
     var lhkpnAction = lead.lhkpnUrl
       ? '<a class="btn btn--secondary btn--sm" href="' + esc(safeUrl(lead.lhkpnUrl)) + '" target="_blank" rel="noopener noreferrer">' + iconSvg("external") + " Buka Dokumen LHKPN</a>"
-      : '<p class="field__hint">Tautan LHKPN belum diisi pada <code>config.js</code> atau dapat diunggah sebagai PDF pada folder Drive <code>01_Profil_dan_SK_PPID</code>.</p>';
+      : '<p class="field__hint">Tautan LHKPN dapat diisi langsung pada tab <code>Pengaturan_Portal</code> (kunci <code>lhkpn_url</code>) di Google Sheets atau diunggah sebagai PDF pada folder Drive <code>01_Profil_dan_SK_PPID</code>.</p>';
 
     return (
       '<div>' +
@@ -458,8 +572,13 @@
       "</div>" +
       '<div class="card stack-sm">' +
       '<h2 style="margin:0">Profil Pimpinan &amp; LHKPN</h2>' +
+      '<div class="official-header">' +
+      headPhotoHtml +
+      '<div class="stack-xs" style="min-width:0">' +
       '<p style="margin:0"><strong>' + esc(lead.headName || "[Isi Nama Kepala BDK Bandung]") + "</strong></p>" +
       '<p style="margin:0;color:var(--color-text-muted)">' + esc(lead.headPosition || "Kepala Balai Diklat Keagamaan Bandung") + "</p>" +
+      "</div>" +
+      "</div>" +
       '<p style="margin:0"><strong>' + esc(lead.lhkpnLabel || "LHKPN") + "</strong></p>" +
       lhkpnAction +
       "</div>" +
@@ -1426,7 +1545,8 @@
   function initBrowserApp() {
     if (typeof document === "undefined") return;
 
-    var config = getConfig();
+    var baseConfig = getConfig();
+    var config = baseConfig;
     var utils = getUtils();
     var appEl = document.getElementById("app");
     var headerEl = document.getElementById("site-header");
@@ -1460,6 +1580,8 @@
       selectedStandarDocId: "",
       lastAppliedTicketByTab: {},
       folders: { profil: [], dip: [], berkala: [], sertaMerta: [], setiapSaat: [], standar: [], laporan: [] },
+      cms: null,
+      news: { sourceUrl: "", items: [] },
       stats: {
         totalDocuments: 0,
         totalPermohonan: 0,
@@ -1611,7 +1733,24 @@
       if (liveStatus) liveStatus.textContent = msg;
     }
 
+    function syncDynamicChrome() {
+      config = mergeDynamicConfig(baseConfig, state.cms);
+      if (footerContactEl && config.SERVICE_INFO) {
+        footerContactEl.textContent = config.SERVICE_INFO.serviceHours + " | Email: " + config.SERVICE_INFO.email;
+      }
+      if (config.LOGO_URL) {
+        var safeLogo = safeUrl(config.LOGO_URL);
+        if (safeLogo && safeLogo !== "#") {
+          var logos = document.querySelectorAll(".brand__logo, .site-footer__logo");
+          for (var li = 0; li < logos.length; li++) {
+            logos[li].src = safeLogo;
+          }
+        }
+      }
+    }
+
     function render() {
+      syncDynamicChrome();
       var route = utils.parseHashRoute(window.location.hash);
       applyRoutePrefillToState(state, route);
       syncActiveNav(route.page);
@@ -1689,7 +1828,10 @@
           if (!data || !data.ok) throw new Error((data && data.error) || "Respons server tidak valid.");
           state.folders = data.folders || state.folders;
           state.stats = data.stats || state.stats;
+          if (data.cms) state.cms = data.cms;
+          if (data.news) state.news = data.news;
           state.loading = false;
+          syncDynamicChrome();
           var currentRoute = utils.parseHashRoute(window.location.hash);
           if (shouldRerenderAfterBootstrap(currentRoute, !!silent)) {
             render();
@@ -2172,6 +2314,7 @@
   }
 
   var api = {
+    mergeDynamicConfig: mergeDynamicConfig,
     renderPdfEmbedFrame: renderPdfEmbedFrame,
     renderTicketTimeline: renderTicketTimeline,
     renderDocumentsList: renderDocumentsList,

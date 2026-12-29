@@ -257,6 +257,17 @@ function createMockGasEnv(options = {}) {
         };
         return out;
       }
+    },
+    UrlFetchApp: {
+      fetch: (url, opts) => {
+        if (typeof options.urlFetchImpl === "function") {
+          return options.urlFetchImpl(url, opts);
+        }
+        return {
+          getResponseCode: () => 200,
+          getContentText: () => options.mockNewsHtml || ""
+        };
+      }
     }
   };
 
@@ -283,6 +294,7 @@ test("appsscript.json memakai runtime V8, Asia/Jakarta, ANYONE_ANONYMOUS, dan se
   assert.ok(manifest.oauthScopes.includes("https://www.googleapis.com/auth/drive"));
   assert.ok(manifest.oauthScopes.includes("https://www.googleapis.com/auth/spreadsheets"));
   assert.ok(manifest.oauthScopes.includes("https://www.googleapis.com/auth/script.send_mail"));
+  assert.ok(manifest.oauthScopes.includes("https://www.googleapis.com/auth/script.external_request"));
 });
 
 test("doGet HTML mengarahkan ke PORTAL_PUBLIC_URL tanpa wajib Index.html, action=ping, dan sanitasi callback JSONP", () => {
@@ -1034,4 +1046,86 @@ test("Fix #4: processNotificationRow_ menolak URL folder Drive, mengecek ukuran 
   trigger();
   assert.ok(String(sheetsData.Permohonan[1][19]).includes("Invalid attachment MIME"));
   assert.equal(String(sheetsData.Permohonan[1][19]).includes("Kuota email harian habis"), false);
+});
+
+test("CMS Sheets (Pengaturan_Portal & Pejabat_PPID) dan Berita BDK Bandung (UrlFetchApp) berjalan idempoten dan bebas hardcode", () => {
+  const sampleBdkHtml = `
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div class="bg-white rounded-3xl">
+        <a href="/berita/menuju-usia-ke-81-kemenag-x1oc3" class="block flex-1">
+          <div class="relative w-full h-56 overflow-hidden">
+            <img src="/storage/berita/01M9Y7GFWCRNW3FJAGYRKW8S3T.png" alt="Menuju Usia ke-81" class="w-full h-full">
+            <div class="absolute top-4 left-4"><span class="px-3">Umum</span></div>
+          </div>
+          <div class="p-6">
+            <span class="block"><i class="far fa-clock mr-1"></i> 16 Des 2026</span>
+            <h2 class="text-[19px]">Menuju Usia ke-81, Kemenag &amp; Pelayanan Nyata</h2>
+            <p class="text-gray-600">Ringkasan berita resmi BDK Bandung untuk publik.</p>
+          </div>
+        </a>
+      </div>
+      <div class="bg-white rounded-3xl">
+        <a href="/berita/kegiatan-diklat-bdk-x2abc" class="block flex-1">
+          <div class="relative w-full h-56 overflow-hidden">
+            <img src="/storage/berita/foto2.jpg" alt="Kegiatan Diklat" class="w-full h-full">
+            <div class="absolute top-4 left-4"><span class="px-3">Berita</span></div>
+          </div>
+          <div class="p-6">
+            <span class="block"><i class="far fa-clock mr-1"></i> 20 Des 2026</span>
+            <h2 class="text-[19px]">Pelatihan Moderasi Beragama BDK Bandung</h2>
+            <p class="text-gray-600">Peserta mengikuti diklat secara aktif di Bandung.</p>
+          </div>
+        </a>
+      </div>
+    </div>`;
+
+  const { context, sheetsData, makeSheet } = createMockGasEnv({ mockNewsHtml: sampleBdkHtml });
+  const ws = context.setupWorkspaceFolders();
+  assert.ok(ws.publicAssetsFolderId, "setupWorkspaceFolders harus membuat 00_Aset_Gambar_Portal");
+
+  context.setupDatabase();
+  assert.ok(Array.isArray(sheetsData.Pengaturan_Portal) && sheetsData.Pengaturan_Portal.length > 5, "Tab Pengaturan_Portal harus ter-seed");
+  assert.ok(Array.isArray(sheetsData.Pejabat_PPID) && sheetsData.Pejabat_PPID.length >= 4, "Tab Pejabat_PPID harus ter-seed 3 pejabat default");
+
+  const heroRowIdx = sheetsData.Pengaturan_Portal.findIndex((r) => r[0] === "hero_bg_image");
+  sheetsData.Pengaturan_Portal[heroRowIdx][2] = "https://drive.google.com/file/d/HERO_IMG_12345/view?usp=sharing";
+  const headRowIdx = sheetsData.Pengaturan_Portal.findIndex((r) => r[0] === "nama_kepala_bdk");
+  sheetsData.Pengaturan_Portal[headRowIdx][1] = "Dr. H. Ahmad Fauzi, M.Ag";
+  sheetsData.Pengaturan_Portal[headRowIdx][2] = "https://drive.google.com/file/d/KEPALA_FOTO_99/view";
+
+  sheetsData.Pejabat_PPID[1][2] = "Dr. H. Ahmad Fauzi, M.Ag";
+  sheetsData.Pejabat_PPID[1][4] = "https://drive.google.com/file/d/ATASAN_FOTO_77/view";
+  sheetsData.Pejabat_PPID[3][5] = false;
+
+  // Running setupDatabase again must NOT overwrite staff edits!
+  context.setupDatabase();
+  assert.equal(sheetsData.Pengaturan_Portal[headRowIdx][1], "Dr. H. Ahmad Fauzi, M.Ag");
+
+  const boot = JSON.parse(context.doGet({ parameter: { action: "bootstrap", refresh: "1" } }).text);
+  assert.equal(boot.ok, true);
+  assert.equal(boot.cms.settings.nama_kepala_bdk, "Dr. H. Ahmad Fauzi, M.Ag");
+  assert.equal(boot.cms.images.hero_bg_image, "https://drive.google.com/thumbnail?id=HERO_IMG_12345&sz=w1600");
+  assert.equal(boot.cms.images.nama_kepala_bdk, "https://drive.google.com/thumbnail?id=KEPALA_FOTO_99&sz=w1600");
+  assert.equal(boot.cms.officials.length, 2, "Hanya pejabat dengan Aktif=TRUE yang dikembalikan");
+  assert.equal(boot.cms.officials[0].photoUrl, "https://drive.google.com/thumbnail?id=ATASAN_FOTO_77&sz=w1600");
+
+  assert.ok(Array.isArray(boot.news.items) && boot.news.items.length === 2, "Harus mem-parsing 2 berita BDK Bandung");
+  assert.equal(boot.news.items[0].title, "Menuju Usia ke-81, Kemenag & Pelayanan Nyata");
+  assert.equal(boot.news.items[0].url, "https://bdkbandung.kemenag.go.id/berita/menuju-usia-ke-81-kemenag-x1oc3");
+  assert.equal(boot.news.items[0].imageUrl, "https://bdkbandung.kemenag.go.id/storage/berita/01M9Y7GFWCRNW3FJAGYRKW8S3T.png");
+  assert.equal(boot.news.items[0].date, "16 Des 2026");
+
+  const newsRes = JSON.parse(context.doGet({ parameter: { action: "news", refresh: "1" } }).text);
+  assert.equal(newsRes.ok, true);
+  assert.equal(newsRes.items.length, 2);
+
+  // Editing Pengaturan_Portal clears bootstrap cache automatically
+  const cachedBoot = JSON.parse(context.doGet({ parameter: { action: "bootstrap" } }).text);
+  assert.equal(cachedBoot.cached, true);
+  const cmsSheet = makeSheet("Pengaturan_Portal");
+  context.handleSheetEdit({
+    range: { getSheet: () => cmsSheet, getRow: () => 2, getColumn: () => 2, getNumRows: () => 1, getNumColumns: () => 1 }
+  });
+  const freshBoot = JSON.parse(context.doGet({ parameter: { action: "bootstrap" } }).text);
+  assert.equal(freshBoot.cached, false, "Edit tab Pengaturan_Portal wajib mengosongkan cache bootstrap");
 });

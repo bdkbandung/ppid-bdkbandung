@@ -1636,6 +1636,125 @@ h3 {
   margin: 0;
 }
 
+/* Official Portraits & Embedded BDK Bandung News Cards */
+.official-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.official-photo {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--color-primary-border);
+  background: var(--color-surface-alt);
+  flex-shrink: 0;
+}
+
+.official-photo--lg {
+  width: 72px;
+  height: 72px;
+}
+
+.news-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+.news-card {
+  display: flex;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.news-card:hover {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-2px);
+}
+
+.news-card__link {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  text-decoration: none;
+  color: var(--color-text);
+}
+
+.news-card__link:hover {
+  color: var(--color-text);
+}
+
+.news-card__media {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  background: var(--color-surface-alt);
+  overflow: hidden;
+}
+
+.news-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.news-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  flex: 1 1 auto;
+}
+
+.news-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.news-card__date {
+  font-size: 0.84rem;
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.news-card__title {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.32;
+  color: var(--color-text);
+}
+
+.news-card__excerpt {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--color-text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.news-card__cta {
+  margin-top: auto;
+  padding-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
 /* Skeleton Loader */
 .skeleton-line {
   height: 16px;
@@ -1768,7 +1887,8 @@ h3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .grid-2,
-  .form-grid--2 {
+  .form-grid--2,
+  .news-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .grid-3,
@@ -1836,6 +1956,9 @@ h3 {
   }
   .grid-4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .news-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .pdf-workspace {
     grid-template-columns: 320px minmax(0, 1fr);
