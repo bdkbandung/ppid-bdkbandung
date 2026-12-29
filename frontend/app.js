@@ -480,7 +480,7 @@
       var t = tabs[i];
       var selected = t.key === activeTab;
       tabButtons +=
-        '<button type="button" class="tab-btn" role="tab" id="tab-info-' + t.key + '" aria-selected="' + (selected ? "true" : "false") + '" aria-controls="panel-info" data-route="#informasi/' + t.key + '">' +
+        '<button type="button" class="tab-btn" role="tab" id="tab-info-' + t.key + '" tabindex="' + (selected ? "0" : "-1") + '" aria-selected="' + (selected ? "true" : "false") + '" aria-controls="panel-info" data-route="#informasi/' + t.key + '">' +
         esc(t.label) +
         "</button>";
     }
@@ -716,7 +716,7 @@
         (s.emailSent ? "Tanda terima otomatis telah dikirim ke email Anda." : "Simpan nomor tiket di atas untuk memantau perkembangan layanan.") +
         "</p>" +
         '<div class="hero__actions">' +
-        '<a class="btn btn--primary" href="#permohonan/status">Cek Status Tiket Sekarang</a>' +
+        '<a class="btn btn--primary" href="#permohonan/status?tiket=' + encodeURIComponent(s.ticketNumber || "") + '">Cek Status Tiket Sekarang</a>' +
         '<button type="button" class="btn btn--secondary" data-action="reset-permohonan">Ajukan Permohonan Lain</button>' +
         "</div>" +
         "</div>"
@@ -806,11 +806,14 @@
     );
   }
 
-  function renderKeberatanForm(state, config) {
+  function renderKeberatanForm(state, config, routeParams) {
     var esc = getUtils().escapeHtml;
     var draft = state.keberatanDraft || {};
     var errors = state.keberatanErrors || {};
     var fileMeta = state.keberatanFileMeta;
+    var prefillTicket = draft.nomor_tiket_permohonan !== undefined
+      ? draft.nomor_tiket_permohonan
+      : ((routeParams && routeParams.tiket) || "");
 
     if (state.keberatanSuccess) {
       var s = state.keberatanSuccess;
@@ -822,7 +825,7 @@
         (s.emailSent ? "Tanda terima otomatis telah dikirim ke email Anda." : "Simpan nomor tiket di atas untuk memantau tindak lanjut Atasan PPID.") +
         "</p>" +
         '<div class="hero__actions">' +
-        '<a class="btn btn--primary" href="#permohonan/status">Cek Status Tiket</a>' +
+        '<a class="btn btn--primary" href="#permohonan/status?tiket=' + encodeURIComponent(s.ticketNumber || "") + '">Cek Status Tiket</a>' +
         '<button type="button" class="btn btn--secondary" data-action="reset-keberatan">Kirim Keberatan Lain</button>' +
         "</div>" +
         "</div>"
@@ -838,7 +841,7 @@
       '<form id="form-keberatan" class="stack-md" novalidate>' +
       renderErrorSummary(errors, "keberatan-error-summary") +
       '<div class="form-grid form-grid--2">' +
-      '<div class="field"><label class="field__label" for="nomor_tiket_permohonan">Nomor Tiket Permohonan Sebelumnya (Jika Ada)</label><input id="nomor_tiket_permohonan" name="nomor_tiket_permohonan" class="input' + (errors.nomor_tiket_permohonan ? " is-invalid" : "") + '" type="text" placeholder="Contoh: PPID-2026-0001" value="' + esc(draft.nomor_tiket_permohonan || "") + '"' + (errors.nomor_tiket_permohonan ? ' aria-invalid="true" aria-describedby="err-nomor_tiket_permohonan"' : "") + ">" + fieldErrorHtml(errors, "nomor_tiket_permohonan") + "</div>" +
+      '<div class="field"><label class="field__label" for="nomor_tiket_permohonan">Nomor Tiket Permohonan Sebelumnya (Jika Ada)</label><input id="nomor_tiket_permohonan" name="nomor_tiket_permohonan" class="input' + (errors.nomor_tiket_permohonan ? " is-invalid" : "") + '" type="text" placeholder="Contoh: PPID-2026-0001" value="' + esc(prefillTicket) + '"' + (errors.nomor_tiket_permohonan ? ' aria-invalid="true" aria-describedby="err-nomor_tiket_permohonan"' : "") + ">" + fieldErrorHtml(errors, "nomor_tiket_permohonan") + "</div>" +
       '<div class="field"><label class="field__label" for="nama_pemohon">Nama Pemohon / Kuasa <span class="field__req">*</span></label><input id="nama_pemohon" name="nama_pemohon" class="input' + (errors.nama_pemohon ? " is-invalid" : "") + '" type="text" value="' + esc(draft.nama_pemohon || "") + '"' + (errors.nama_pemohon ? ' aria-invalid="true" aria-describedby="err-nama_pemohon"' : "") + ">" + fieldErrorHtml(errors, "nama_pemohon") + "</div>" +
       '<div class="field"><label class="field__label" for="keb_email">Alamat Email Aktif <span class="field__req">*</span></label><input id="keb_email" name="email" class="input' + (errors.email ? " is-invalid" : "") + '" type="email" value="' + esc(draft.email || "") + '"' + (errors.email ? ' aria-invalid="true" aria-describedby="err-email"' : "") + ">" + fieldErrorHtml(errors, "email") + "</div>" +
       '<div class="field"><label class="field__label" for="keb_no_hp">Nomor HP / WhatsApp <span class="field__req">*</span></label><input id="keb_no_hp" name="no_hp" class="input' + (errors.no_hp ? " is-invalid" : "") + '" type="tel" value="' + esc(draft.no_hp || "") + '"' + (errors.no_hp ? ' aria-invalid="true" aria-describedby="err-no_hp"' : "") + ">" + fieldErrorHtml(errors, "no_hp") + "</div>" +
@@ -858,12 +861,86 @@
     var s = String(status || "").toLowerCase();
     if (s === "selesai") return "badge--success";
     if (s === "ditolak") return "badge--danger";
-    if (s.indexOf("perpanjangan") !== -1) return "badge--amber";
+    if (s.indexOf("perpanjangan") !== -1 || s.indexOf("perbaikan") !== -1) return "badge--amber";
     return "badge--teal";
   }
 
-  function renderStatusLookup(state) {
+  function renderTicketTimeline(ticket, config) {
     var esc = getUtils().escapeHtml;
+    var cfg = config || getConfig();
+    var flows = cfg.STATUS_FLOWS || {};
+    var isKeberatan = String((ticket && ticket.type) || "").toLowerCase().indexOf("keberatan") !== -1 ||
+      String((ticket && ticket.ticketNumber) || "").toUpperCase().indexOf("KEB-") === 0;
+    var baseSteps = isKeberatan
+      ? (flows.keberatan || ["Diterima", "Diteruskan ke Atasan PPID", "Diproses", "Selesai"]).slice()
+      : (flows.permohonan || ["Diterima", "Verifikasi", "Diproses", "Selesai"]).slice();
+
+    var currentStatus = String((ticket && ticket.status) || "Diterima").trim();
+    var activeIdx = -1;
+    var activeVariant = "current";
+
+    if (!isKeberatan && currentStatus === "Perlu Perbaikan") {
+      baseSteps.splice(2, 0, "Perlu Perbaikan");
+      activeIdx = 2;
+      activeVariant = "alert";
+    } else if (!isKeberatan && currentStatus === "Perlu Perpanjangan") {
+      baseSteps.splice(3, 0, "Perlu Perpanjangan");
+      activeIdx = 3;
+      activeVariant = "alert";
+    } else if (currentStatus === "Ditolak") {
+      baseSteps[baseSteps.length - 1] = "Ditolak";
+      activeIdx = baseSteps.length - 1;
+      activeVariant = "rejected";
+    } else {
+      activeIdx = baseSteps.indexOf(currentStatus);
+      if (activeIdx === -1) activeIdx = 0;
+    }
+
+    var html = '<ol class="ticket-timeline" aria-label="Progres tahapan layanan">';
+    for (var i = 0; i < baseSteps.length; i++) {
+      var stepLabel = baseSteps[i];
+      var cls = "timeline-step";
+      var marker = String(i + 1);
+      var stateNote = "";
+
+      if (i < activeIdx) {
+        cls += " timeline-step--done";
+        marker = "OK";
+        stateNote = "Selesai";
+      } else if (i === activeIdx) {
+        if (activeVariant === "alert") {
+          cls += " timeline-step--alert is-current";
+          marker = "!";
+          stateNote = "Memerlukan perhatian";
+        } else if (activeVariant === "rejected") {
+          cls += " timeline-step--rejected is-current";
+          marker = "X";
+          stateNote = "Keputusan akhir";
+        } else if (stepLabel === "Selesai") {
+          cls += " timeline-step--done timeline-step--current is-current";
+          marker = "OK";
+          stateNote = "Tahap akhir";
+        } else {
+          cls += " timeline-step--current is-current";
+          stateNote = "Tahap saat ini";
+        }
+      } else {
+        stateNote = "Menunggu";
+      }
+
+      html +=
+        '<li class="' + cls + '"' + (i === activeIdx ? ' aria-current="step"' : "") + ">" +
+        '<span class="timeline-step__marker" aria-hidden="true">' + esc(marker) + "</span>" +
+        '<span><strong style="display:block">' + esc(stepLabel) + '</strong><span style="font-size:0.82rem;color:var(--color-text-muted)">' + esc(stateNote) + "</span></span>" +
+        "</li>";
+    }
+    html += "</ol>";
+    return html;
+  }
+
+  function renderStatusLookup(state, config, routeParams) {
+    var esc = getUtils().escapeHtml;
+    var queryVal = state.statusTicketQuery || (routeParams && routeParams.tiket) || "";
     var resultHtml = "";
 
     if (state.statusError) {
@@ -873,27 +950,45 @@
         resultHtml = '<div class="notice-box notice-box--warning" role="status"><p style="margin:0">Nomor tiket tersebut tidak ditemukan. Periksa kembali penulisan huruf dan angka tiket Anda (contoh: <code>PPID-2026-0001</code>).</p></div>';
       } else {
         var t = state.statusResult.ticket || {};
+        var isFinal = t.status === "Selesai" || t.status === "Ditolak";
+        var actionsHtml = "";
+
+        if (t.canSubmitFeedback) {
+          actionsHtml += '<a class="btn btn--primary btn--sm" href="#permohonan/feedback?tiket=' + encodeURIComponent(t.ticketNumber || "") + '">Isi Feedback Layanan</a>';
+        } else if (t.feedbackSubmitted) {
+          actionsHtml += '<span class="badge badge--success">Feedback telah dikirim</span>';
+        }
+
+        if (t.canFileObjection) {
+          actionsHtml += '<a class="btn btn--secondary btn--sm" href="#permohonan/keberatan?tiket=' + encodeURIComponent(t.ticketNumber || "") + '">Ajukan Keberatan atas Tiket Ini</a>';
+        }
+
         resultHtml =
-          '<div class="card card--soft stack-sm" role="status">' +
+          '<div class="card card--soft stack-md" role="status">' +
           '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">' +
           '<strong class="mono" style="font-size:1.15rem">' + esc(t.ticketNumber) + "</strong>" +
           '<span class="badge ' + statusBadgeClass(t.status) + '">' + esc(t.status) + "</span>" +
           "</div>" +
+          renderTicketTimeline(t, config) +
+          '<div class="stack-sm">' +
           '<p style="margin:0"><strong>Jenis Layanan:</strong> ' + esc(t.type) + "</p>" +
           '<p style="margin:0"><strong>Tanggal Masuk:</strong> ' + esc(t.submittedAt) + "</p>" +
           '<p style="margin:0"><strong>Catatan Petugas:</strong> ' + esc(t.statusNote || "-") + "</p>" +
+          (isFinal ? '<p style="margin:0;color:var(--color-primary)"><strong>Pengiriman Jawaban:</strong> Jawaban atau tanggapan resmi dikirimkan ke alamat email terdaftar demi keamanan data pribadi.</p>' : "") +
           '<p style="margin:0;color:var(--color-text-muted);font-size:0.9rem">Terakhir diperbarui: ' + esc(t.updatedAt || "-") + "</p>" +
+          "</div>" +
+          (actionsHtml ? '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-top:4px">' + actionsHtml + "</div>" : "") +
           "</div>";
       }
     }
 
     return (
       '<div class="stack-md">' +
-      '<p class="prose-measure" style="margin:0;color:var(--color-text-muted)">Masukkan nomor registrasi tiket untuk melihat status layanan. Demi perlindungan data pribadi, halaman ini hanya menampilkan progres tiket tanpa memunculkan identitas pemohon.</p>' +
+      '<p class="prose-measure" style="margin:0;color:var(--color-text-muted)">Masukkan nomor registrasi tiket untuk melihat progres layanan. Demi perlindungan data pribadi, halaman ini hanya menampilkan status tiket tanpa memunculkan identitas pemohon maupun tautan dokumen jawaban.</p>' +
       '<form id="form-cek-status" class="search-bar">' +
       '<div class="field search-bar__input-wrap">' +
       '<label class="field__label" for="status-ticket-input">Nomor Tiket Registrasi</label>' +
-      '<input id="status-ticket-input" class="input mono" type="text" value="' + esc(state.statusTicketQuery || "") + '" placeholder="Contoh: PPID-2026-0001 atau KEB-2026-0001" required>' +
+      '<input id="status-ticket-input" class="input mono" type="text" value="' + esc(queryVal) + '" placeholder="Contoh: PPID-2026-0001 atau KEB-2026-0001" required>' +
       "</div>" +
       '<button type="submit" class="btn btn--primary"' + (state.statusLoading ? ' disabled aria-busy="true"' : "") + ">" +
       (state.statusLoading ? "Memeriksa..." : "Cek Status") +
@@ -904,38 +999,116 @@
     );
   }
 
-  function renderPermohonanSection(state, tabKey, config) {
+  function renderRatingScaleField(name, label, selectedVal, errors) {
+    var esc = getUtils().escapeHtml;
+    var err = errors && errors[name];
+    var scaleLabels = ["Sangat Kurang", "Kurang", "Cukup", "Puas", "Sangat Puas"];
+    var optionsHtml = '<div class="rating-scale">';
+    for (var s = 1; s <= 5; s++) {
+      var valStr = String(s);
+      var checked = String(selectedVal || "") === valStr;
+      optionsHtml +=
+        '<label class="rating-option' + (checked ? " is-selected" : "") + '" title="' + esc(scaleLabels[s - 1]) + '">' +
+        '<input id="' + esc(name) + "_" + valStr + '" type="radio" name="' + esc(name) + '" value="' + valStr + '"' + (checked ? " checked" : "") + ">" +
+        "<span>" + valStr + "</span>" +
+        "</label>";
+    }
+    optionsHtml += "</div>";
+    return (
+      '<fieldset class="category-group">' +
+      '<legend class="category-group__legend">' + esc(label) + ' <span class="field__req">*</span></legend>' +
+      optionsHtml +
+      '<p class="field__hint">Skala 1 (Sangat Kurang) sampai 5 (Sangat Puas).</p>' +
+      (err ? fieldErrorHtml(errors, name) : "") +
+      "</fieldset>"
+    );
+  }
+
+  function renderFeedbackForm(state, config, routeParams) {
+    var esc = getUtils().escapeHtml;
+    var draft = state.feedbackDraft || {};
+    var errors = state.feedbackErrors || {};
+    var prefillTicket = draft.nomor_tiket !== undefined
+      ? draft.nomor_tiket
+      : ((routeParams && routeParams.tiket) || "");
+
+    if (state.feedbackSuccess) {
+      var s = state.feedbackSuccess;
+      return (
+        '<div class="notice-box notice-box--success stack-sm" role="status">' +
+        '<h2 style="margin:0;color:#065F46">' + iconSvg("check") + " Terima Kasih atas Penilaian Anda</h2>" +
+        '<p style="margin:0">Penilaian untuk tiket <strong class="mono">' + esc(s.ticketNumber || prefillTicket) + "</strong> telah tercatat pada sistem evaluasi kualitas layanan PPID Pelaksana BDK Bandung.</p>" +
+        '<div style="display:flex;flex-wrap:wrap;gap:10px">' +
+        '<a class="btn btn--primary" href="#laporan">Lihat Rekap Laporan &amp; Evaluasi</a>' +
+        '<button type="button" class="btn btn--secondary" data-action="reset-feedback">Kirim Penilaian Tiket Lain</button>' +
+        "</div>" +
+        "</div>"
+      );
+    }
+
+    var matchOptions = (config.FEEDBACK_MATCH_OPTIONS || ["Ya", "Sebagian", "Tidak"]).map(function (opt) {
+      var sel = (draft.informasi_sesuai || "") === opt ? " selected" : "";
+      return '<option value="' + esc(opt) + '"' + sel + ">" + esc(opt) + "</option>";
+    }).join("");
+
+    return (
+      '<form id="form-feedback" class="stack-md" novalidate>' +
+      '<p class="prose-measure" style="margin:0;color:var(--color-text-muted)">Formulir ini khusus bagi pemohon yang tiketnya telah berstatus <strong>Selesai</strong> atau <strong>Ditolak</strong>. Sistem memverifikasi kecocokan Nomor Tiket dan Email terdaftar serta membatasi 1 penilaian per tiket.</p>' +
+      renderErrorSummary(errors, "feedback-error-summary") +
+      '<div class="form-grid form-grid--2">' +
+      '<div class="field"><label class="field__label" for="fb_nomor_tiket">Nomor Tiket Registrasi <span class="field__req">*</span></label><input id="fb_nomor_tiket" name="nomor_tiket" class="input mono' + (errors.nomor_tiket ? " is-invalid" : "") + '" type="text" placeholder="Contoh: PPID-2026-0001" value="' + esc(prefillTicket) + '"' + (errors.nomor_tiket ? ' aria-invalid="true" aria-describedby="err-nomor_tiket"' : "") + ">" + fieldErrorHtml(errors, "nomor_tiket") + "</div>" +
+      '<div class="field"><label class="field__label" for="fb_email">Email Terdaftar Saat Pengajuan <span class="field__req">*</span></label><input id="fb_email" name="email" class="input' + (errors.email ? " is-invalid" : "") + '" type="email" autocomplete="email" value="' + esc(draft.email || "") + '"' + (errors.email ? ' aria-invalid="true" aria-describedby="err-email"' : "") + ">" + fieldErrorHtml(errors, "email") + "</div>" +
+      "</div>" +
+      '<div class="card card--soft stack-md">' +
+      renderRatingScaleField("skor_keseluruhan", "1. Kepuasan Keseluruhan Layanan PPID", draft.skor_keseluruhan, errors) +
+      renderRatingScaleField("skor_kecepatan", "2. Kecepatan Tanggapan Petugas", draft.skor_kecepatan, errors) +
+      renderRatingScaleField("skor_kemudahan", "3. Kemudahan Prosedur & Portal", draft.skor_kemudahan, errors) +
+      "</div>" +
+      '<div class="field"><label class="field__label" for="informasi_sesuai">Apakah informasi atau tanggapan yang diterima sesuai kebutuhan Anda? <span class="field__req">*</span></label><select id="informasi_sesuai" name="informasi_sesuai" class="select' + (errors.informasi_sesuai ? " is-invalid" : "") + '"' + (errors.informasi_sesuai ? ' aria-invalid="true" aria-describedby="err-informasi_sesuai"' : "") + '><option value="">-- Pilih kesesuaian informasi --</option>' + matchOptions + "</select>" + fieldErrorHtml(errors, "informasi_sesuai") + "</div>" +
+      '<div class="field"><label class="field__label" for="saran_masukan">Saran / Masukan Perbaikan Layanan (Opsional)</label><textarea id="saran_masukan" name="saran_masukan" class="textarea' + (errors.saran_masukan ? " is-invalid" : "") + '" maxlength="1000" placeholder="Tuliskan masukan Anda untuk peningkatan mutu layanan PPID BDK Bandung...">' + esc(draft.saran_masukan || "") + "</textarea>" + fieldErrorHtml(errors, "saran_masukan") + "</div>" +
+      '<div class="honeypot-field" aria-hidden="true"><label for="fb_website_url">Website</label><input id="fb_website_url" name="website_url" type="text" tabindex="-1" autocomplete="off"></div>' +
+      '<div><button type="submit" class="btn btn--primary"' + (state.feedbackSubmitting ? ' disabled aria-busy="true"' : "") + ">" +
+      (state.feedbackSubmitting ? "Mengirim Penilaian..." : "Kirim Penilaian Layanan") +
+      "</button></div>" +
+      "</form>"
+    );
+  }
+
+  function renderPermohonanSection(state, tabKey, config, routeParams) {
     var activeTab = tabKey || "permohonan";
     var tabs = [
       { key: "permohonan", label: "Form Permohonan Informasi" },
       { key: "keberatan", label: "Form Pengajuan Keberatan" },
-      { key: "status", label: "Cek Status Tiket" }
+      { key: "status", label: "Cek Status Tiket" },
+      { key: "feedback", label: "Feedback Layanan" }
     ];
 
-    var tabButtons = '<div class="tablist" role="tablist" aria-label="Layanan Permohonan dan Keberatan">';
+    var tabButtons = '<div class="tablist" role="tablist" aria-label="Layanan Permohonan, Keberatan, Status, dan Feedback">';
     for (var i = 0; i < tabs.length; i++) {
       var t = tabs[i];
       var selected = t.key === activeTab;
       tabButtons +=
-        '<button type="button" class="tab-btn" role="tab" id="tab-layanan-' + t.key + '" aria-selected="' + (selected ? "true" : "false") + '" aria-controls="panel-layanan" data-route="#permohonan/' + t.key + '">' +
+        '<button type="button" class="tab-btn" role="tab" id="tab-layanan-' + t.key + '" tabindex="' + (selected ? "0" : "-1") + '" aria-selected="' + (selected ? "true" : "false") + '" aria-controls="panel-layanan" data-route="#permohonan/' + t.key + '">' +
         getUtils().escapeHtml(t.label) +
         "</button>";
     }
     tabButtons += "</div>";
 
     var bodyHtml = "";
-    if (activeTab === "keberatan") bodyHtml = renderKeberatanForm(state, config);
-    else if (activeTab === "status") bodyHtml = renderStatusLookup(state);
+    if (activeTab === "keberatan") bodyHtml = renderKeberatanForm(state, config, routeParams);
+    else if (activeTab === "status") bodyHtml = renderStatusLookup(state, config, routeParams);
+    else if (activeTab === "feedback") bodyHtml = renderFeedbackForm(state, config, routeParams);
     else bodyHtml = renderPermohonanForm(state, config);
 
     return (
-      '<div class="stack-lg">' +
+      '<div>' +
+      '<section class="page-header"><div class="container">' +
+      '<div class="page-header__meta"><span class="pixel-tag">LAYANAN ONLINE</span></div>' +
+      "<h1>Loket Layanan Permohonan, Keberatan, &amp; Feedback</h1>" +
+      '<p class="page-header__lead">Alur end-to-end sesuai PERKI No. 1 Tahun 2021: ajukan permohonan, pantau progres tiket, sampaikan keberatan, hingga berikan penilaian layanan pasca-jawaban.</p>' +
+      "</div></section>" +
+      '<div class="container page-shell stack-lg">' +
       renderErrorBanner(state) +
-      '<section class="page-header">' +
-      '<span class="page-header__eyebrow">' + iconSvg("doc") + " Layanan Permohonan Informasi</span>" +
-      "<h1>Loket Layanan Permohonan &amp; Keberatan Informasi</h1>" +
-      '<p class="page-header__desc">Ajukan permohonan informasi publik secara daring sesuai PERKI No. 1 Tahun 2021, ajukan keberatan, atau pantau progres tiket Anda.</p>' +
-      "</section>" +
       renderPreviewBanner(state) +
       '<section class="card stack-md">' +
       tabButtons +
@@ -943,6 +1116,7 @@
       bodyHtml +
       "</div>" +
       "</section>" +
+      "</div>" +
       "</div>"
     );
   }
@@ -951,29 +1125,67 @@
     var stats = state.stats || {};
     var folderMeta = findFolderMeta(config, "laporan");
     var docs = (state.folders && state.folders.laporan) || [];
+    var fbCount = Number(stats.feedbackCount || 0);
+
+    function fmtScore(val) {
+      return typeof val === "number" && !isNaN(val) ? val.toFixed(1) + " / 5" : "-";
+    }
+
+    var feedbackSectionHtml = "";
+    if (fbCount === 0) {
+      feedbackSectionHtml =
+        '<div class="notice-box stack-sm">' +
+        '<p style="margin:0"><strong>Belum ada penilaian kepuasan layanan yang tercatat.</strong></p>' +
+        '<p style="margin:0;color:var(--color-text-muted)">Rekap indeks kepuasan (Skor Keseluruhan, Kecepatan, Kemudahan, dan Persentase Informasi Sesuai Penuh) akan muncul otomatis dari data nyata setelah pemohon mengisi formulir Feedback Layanan pada tiket berstatus Selesai atau Ditolak.</p>' +
+        '<div><a class="btn btn--secondary btn--sm" href="#permohonan/feedback">Buka Formulir Feedback Layanan</a></div>' +
+        "</div>";
+    } else {
+      var matchDisplay = typeof stats.feedbackMatchPct === "number" && !isNaN(stats.feedbackMatchPct)
+        ? Math.round(stats.feedbackMatchPct) + "%"
+        : "-";
+      feedbackSectionHtml =
+        '<div class="grid-4">' +
+        '<div class="metric-tile"><div class="metric-tile__value">' + fmtScore(stats.feedbackAvgScore) + '</div><div class="metric-tile__label">Skor Keseluruhan</div></div>' +
+        '<div class="metric-tile"><div class="metric-tile__value">' + fmtScore(stats.feedbackAvgSpeed) + '</div><div class="metric-tile__label">Kecepatan Tanggapan</div></div>' +
+        '<div class="metric-tile"><div class="metric-tile__value">' + fmtScore(stats.feedbackAvgEase) + '</div><div class="metric-tile__label">Kemudahan Prosedur</div></div>' +
+        '<div class="metric-tile"><div class="metric-tile__value">' + matchDisplay + '</div><div class="metric-tile__label">Informasi Sesuai Penuh (Ya)</div></div>' +
+        "</div>";
+    }
 
     return (
-      '<div class="stack-lg">' +
+      '<div>' +
+      '<section class="page-header"><div class="container">' +
+      '<div class="page-header__meta"><span class="pixel-tag">07 LAPORAN &amp; EVALUASI</span></div>' +
+      "<h1>Laporan Layanan &amp; Evaluasi Kepuasan PPID</h1>" +
+      '<p class="page-header__lead">Rekapitulasi statistik pelayanan permohonan informasi, agregasi feedback pemohon untuk audit Zona Integritas, dan arsip laporan tahunan PPID Pelaksana BDK Bandung.</p>' +
+      "</div></section>" +
+      '<div class="container page-shell stack-lg">' +
       renderErrorBanner(state) +
-      '<section class="page-header">' +
-      '<span class="page-header__eyebrow">' + iconSvg("chart") + " Transparansi &amp; Statistik</span>" +
-      "<h1>Laporan Layanan Informasi Publik</h1>" +
-      '<p class="page-header__desc">Rekapitulasi statistik pelayanan permohonan informasi dan arsip laporan berkala PPID Pelaksana BDK Bandung.</p>' +
-      "</section>" +
       renderPreviewBanner(state) +
       '<section class="stack-sm">' +
       '<div class="grid-4">' +
-      '<div class="kpi-card"><div class="kpi-card__top"><span class="kpi-card__label">Total Permohonan Masuk</span><span class="card__icon">' + iconSvg("doc") + '</span></div><div class="kpi-card__value">' + Number(stats.totalPermohonan || 0) + "</div></div>" +
-      '<div class="kpi-card"><div class="kpi-card__top"><span class="kpi-card__label">Sedang Diproses</span><span class="card__icon card__icon--amber">' + iconSvg("clock") + '</span></div><div class="kpi-card__value">' + Number(stats.prosesPermohonan || 0) + "</div></div>" +
-      '<div class="kpi-card"><div class="kpi-card__top"><span class="kpi-card__label">Permohonan Selesai</span><span class="card__icon">' + iconSvg("check") + '</span></div><div class="kpi-card__value">' + Number(stats.selesaiPermohonan || 0) + "</div></div>" +
-      '<div class="kpi-card"><div class="kpi-card__top"><span class="kpi-card__label">Total Keberatan</span><span class="card__icon card__icon--amber">' + iconSvg("alert") + '</span></div><div class="kpi-card__value">' + Number(stats.totalKeberatan || 0) + "</div></div>" +
+      '<div class="metric-tile"><div class="metric-tile__value">' + Number(stats.totalPermohonan || 0) + '</div><div class="metric-tile__label">Total Permohonan Masuk</div></div>' +
+      '<div class="metric-tile"><div class="metric-tile__value">' + Number(stats.prosesPermohonan || 0) + '</div><div class="metric-tile__label">Sedang Diproses</div></div>' +
+      '<div class="metric-tile"><div class="metric-tile__value">' + Number(stats.selesaiPermohonan || 0) + '</div><div class="metric-tile__label">Permohonan Selesai</div></div>' +
+      '<div class="metric-tile"><div class="metric-tile__value">' + Number(stats.totalKeberatan || 0) + '</div><div class="metric-tile__label">Total Keberatan</div></div>' +
       "</div>" +
       "</section>" +
+      '<section class="card stack-md" aria-labelledby="feedback-report-heading">' +
+      '<div class="section-heading">' +
+      "<div>" +
+      '<h2 id="feedback-report-heading" style="margin:0">Evaluasi Kepuasan Layanan (Feedback Pemohon)</h2>' +
+      '<p class="section-heading__sub">Data teragregasi langsung dari sheet <code>Feedback</code> (hanya tiket berstatus Selesai atau Ditolak yang terverifikasi).</p>' +
+      "</div>" +
+      '<span class="badge badge--teal mono">' + fbCount + " Responden</span>" +
+      "</div>" +
+      feedbackSectionHtml +
+      "</section>" +
       '<section class="card stack-sm">' +
-      "<h2>Arsip Laporan Layanan PPID</h2>" +
-      '<p style="margin:0;color:var(--color-text-muted)">Dokumen di bawah ditarik otomatis dari folder Drive <code>07_Laporan_Layanan_PPID</code>.</p>' +
+      '<h2 style="margin:0">Arsip Laporan Layanan PPID</h2>' +
+      '<p style="margin:0;color:var(--color-text-muted)">Dokumen di bawah ditarik otomatis dari folder Drive <code>07_Laporan_Layanan_PPID</code> dan dapat dibaca melalui pratinjau Embed PDF.</p>' +
       renderDocumentsList(docs, folderMeta) +
       "</section>" +
+      "</div>" +
       "</div>"
     );
   }
@@ -1002,7 +1214,8 @@
       var formLabels = {
         "permohonan": "Form Permohonan Informasi",
         "keberatan": "Form Pengajuan Keberatan",
-        "status": "Cek Status Tiket"
+        "status": "Cek Status Tiket",
+        "feedback": "Feedback Layanan"
       };
       return (formLabels[r.tab] || "Permohonan & Keberatan") + " | " + base;
     }
@@ -1011,10 +1224,11 @@
 
   function renderAppPage(route, state, config) {
     var page = (route && route.page) || "beranda";
+    var params = (route && route.params) || {};
     if (page === "profil") return renderProfil(state, config);
     if (page === "informasi") return renderInformasiPublik(state, route.tab, config);
     if (page === "standar-layanan") return renderStandarLayanan(state, config);
-    if (page === "permohonan") return renderPermohonanSection(state, route.tab, config);
+    if (page === "permohonan") return renderPermohonanSection(state, route.tab, config, params);
     if (page === "laporan") return renderLaporan(state, config);
     return renderBeranda(state, config);
   }
@@ -1031,7 +1245,7 @@
 
   function shouldApplyFatalBootstrapError(state, silent) {
     if (silent) return false;
-    if (state && (state.permohonanSuccess || state.keberatanSuccess)) return false;
+    if (state && (state.permohonanSuccess || state.keberatanSuccess || state.feedbackSuccess)) return false;
     return true;
   }
 
@@ -1197,7 +1411,18 @@
       heroMotionPaused: prefersReducedMotion,
       selectedStandarDocId: "",
       folders: { profil: [], dip: [], berkala: [], sertaMerta: [], setiapSaat: [], standar: [], laporan: [] },
-      stats: { totalDocuments: 0, totalPermohonan: 0, prosesPermohonan: 0, selesaiPermohonan: 0, totalKeberatan: 0, feedbackCount: 0, feedbackAvgScore: null },
+      stats: {
+        totalDocuments: 0,
+        totalPermohonan: 0,
+        prosesPermohonan: 0,
+        selesaiPermohonan: 0,
+        totalKeberatan: 0,
+        feedbackCount: 0,
+        feedbackAvgScore: null,
+        feedbackAvgSpeed: null,
+        feedbackAvgEase: null,
+        feedbackMatchPct: null
+      },
       searchQuery: "",
       folderFilterQuery: "",
       permohonanCategory: "perorangan",
@@ -1213,6 +1438,10 @@
       keberatanErrors: {},
       keberatanSubmitting: false,
       keberatanSuccess: null,
+      feedbackDraft: {},
+      feedbackErrors: {},
+      feedbackSubmitting: false,
+      feedbackSuccess: null,
       statusTicketQuery: "",
       statusLoading: false,
       statusError: "",
@@ -1330,8 +1559,21 @@
       if (liveStatus) liveStatus.textContent = msg;
     }
 
+    function applyRoutePrefill(route) {
+      var tiket = route && route.params && route.params.tiket;
+      if (!tiket || route.page !== "permohonan") return;
+      if (route.tab === "status" && !state.statusTicketQuery) {
+        state.statusTicketQuery = tiket;
+      } else if (route.tab === "keberatan" && !state.keberatanDraft.nomor_tiket_permohonan) {
+        state.keberatanDraft = Object.assign({}, state.keberatanDraft, { nomor_tiket_permohonan: tiket });
+      } else if (route.tab === "feedback" && !state.feedbackDraft.nomor_tiket) {
+        state.feedbackDraft = Object.assign({}, state.feedbackDraft, { nomor_tiket: tiket });
+      }
+    }
+
     function render() {
       var route = utils.parseHashRoute(window.location.hash);
+      applyRoutePrefill(route);
       syncActiveNav(route.page);
       syncHeaderStyle(route.page);
       document.title = getPageTitle(route, config);
@@ -1427,6 +1669,16 @@
       return fields;
     }
 
+    function captureFeedbackDraft(form) {
+      var fields = {};
+      var fd = new FormData(form);
+      fd.forEach(function (val, key) {
+        if (typeof val === "string") fields[key] = val;
+      });
+      state.feedbackDraft = fields;
+      return fields;
+    }
+
     if (navToggle && navEl) {
       navToggle.addEventListener("click", function () {
         var open = navEl.classList.toggle("is-open");
@@ -1503,6 +1755,11 @@
           state.keberatanFileMeta = null;
           state.keberatanErrors = {};
           render();
+        } else if (act === "reset-feedback") {
+          state.feedbackSuccess = null;
+          state.feedbackDraft = {};
+          state.feedbackErrors = {};
+          render();
         }
         return;
       }
@@ -1534,8 +1791,42 @@
       if (focusLink) {
         e.preventDefault();
         var targetId = focusLink.getAttribute("data-focus-field");
-        var el = document.getElementById(targetId) || document.getElementById("file_" + targetId) || document.getElementById("keb_" + targetId);
+        var el =
+          document.getElementById(targetId) ||
+          document.getElementById("file_" + targetId) ||
+          document.getElementById("keb_" + targetId) ||
+          document.getElementById("fb_" + targetId) ||
+          document.getElementById(targetId + "_1");
         if (el) el.focus();
+      }
+    });
+
+    appEl.addEventListener("keydown", function (e) {
+      var currentTab = e.target.closest('[role="tab"]');
+      if (!currentTab) return;
+      var list = currentTab.closest('[role="tablist"]');
+      if (!list) return;
+      var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
+      var idx = tabs.indexOf(currentTab);
+      if (idx === -1) return;
+      var nextIdx = -1;
+      if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+      else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+      else if (e.key === "Home") nextIdx = 0;
+      else if (e.key === "End") nextIdx = tabs.length - 1;
+      if (nextIdx === -1) return;
+      e.preventDefault();
+      var nextTab = tabs[nextIdx];
+      var nextId = nextTab.id;
+      var nextRoute = nextTab.getAttribute("data-route");
+      if (nextRoute) {
+        window.location.hash = nextRoute;
+        setTimeout(function () {
+          var el = document.getElementById(nextId);
+          if (el) el.focus();
+        }, 0);
+      } else {
+        nextTab.focus();
       }
     });
 
@@ -1578,6 +1869,19 @@
         state.keberatanFileMeta = kebFile ? { name: kebFile.name, size: kebFile.size, type: inferMimeType(kebFile) } : null;
         delete state.keberatanErrors.file_lampiran;
         render();
+        return;
+      }
+
+      if (e.target.name === "skor_keseluruhan" || e.target.name === "skor_kecepatan" || e.target.name === "skor_kemudahan") {
+        var fbForm = document.getElementById("form-feedback");
+        if (fbForm) captureFeedbackDraft(fbForm);
+        var group = e.target.closest(".rating-scale");
+        if (group) {
+          var labels = group.querySelectorAll(".rating-option");
+          for (var li = 0; li < labels.length; li++) {
+            labels[li].classList.toggle("is-selected", labels[li].contains(e.target));
+          }
+        }
       }
     });
 
@@ -1736,6 +2040,45 @@
             var kSum = document.getElementById("keberatan-error-summary");
             if (kSum) kSum.focus();
           });
+        return;
+      }
+
+      if (form.id === "form-feedback") {
+        var fbFields = captureFeedbackDraft(form);
+        var fbCheck = utils.validateFeedbackForm(fbFields);
+        if (!fbCheck.valid) {
+          state.feedbackErrors = fbCheck.errors;
+          render();
+          var fbSum = document.getElementById("feedback-error-summary");
+          if (fbSum) fbSum.focus();
+          return;
+        }
+        if (state.previewMode) {
+          state.feedbackErrors = { _form: "API_BASE_URL belum diisi pada config.js. Silakan deploy Code.gs terlebih dahulu." };
+          render();
+          return;
+        }
+
+        state.feedbackErrors = {};
+        state.feedbackSubmitting = true;
+        render();
+
+        postApiJson(config.API_BASE_URL, { action: "submitFeedback", payload: fbFields })
+          .then(function (res) {
+            state.feedbackSubmitting = false;
+            if (!res || !res.ok) throw new Error((res && res.error) || "Pengiriman penilaian layanan gagal.");
+            state.feedbackSuccess = res;
+            state.feedbackDraft = {};
+            loadBootstrap(true, true);
+            render();
+          })
+          .catch(function (err) {
+            state.feedbackSubmitting = false;
+            state.feedbackErrors = { _form: err.message || "Gagal mengirim penilaian ke server." };
+            render();
+            var fbSum = document.getElementById("feedback-error-summary");
+            if (fbSum) fbSum.focus();
+          });
       }
     });
 
@@ -1753,6 +2096,7 @@
 
   var api = {
     renderPdfEmbedFrame: renderPdfEmbedFrame,
+    renderTicketTimeline: renderTicketTimeline,
     renderDocumentsList: renderDocumentsList,
     renderAppPage: renderAppPage,
     getPageTitle: getPageTitle,

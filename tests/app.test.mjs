@@ -295,3 +295,121 @@ test("Profil menyertakan slot Profil Pimpinan dan LHKPN serta tombol Baca (Embed
   assert.ok(html.includes("LHKPN") && html.includes("JUARA"));
   assert.ok(html.includes('data-preview-doc-id="sk01"'), "Daftar dokumen menyediakan tombol Baca (Embed)");
 });
+
+test("renderTicketTimeline dan Cek Status menampilkan progres end-to-end serta tombol kontekstual Feedback dan Keberatan", () => {
+  assert.equal(typeof app.renderTicketTimeline, "function");
+
+  const statusState = {
+    loading: false,
+    error: "",
+    previewMode: false,
+    folders: { profil: [], dip: [], berkala: [], sertaMerta: [], setiapSaat: [], standar: [], laporan: [] },
+    stats: {},
+    statusTicketQuery: "PPID-2026-0001",
+    statusResult: {
+      found: true,
+      ticket: {
+        ticketNumber: "PPID-2026-0001",
+        type: "Permohonan Informasi",
+        submittedAt: "2026-12-28 09:00:00",
+        status: "Selesai",
+        statusNote: "Jawaban resmi telah dikirim melalui email.",
+        updatedAt: "2026-12-29 10:00:00",
+        canSubmitFeedback: true,
+        feedbackSubmitted: false,
+        canFileObjection: true
+      }
+    }
+  };
+  const html = app.renderAppPage({ page: "permohonan", tab: "status", params: {} }, statusState, config);
+  assert.ok(html.includes("ticket-timeline"));
+  assert.ok(html.includes("#permohonan/feedback?tiket=PPID-2026-0001"));
+  assert.ok(html.includes("#permohonan/keberatan?tiket=PPID-2026-0001"));
+  assert.equal(html.includes("\u2014"), false, "R-02: nol em dash pada tampilan Cek Status");
+
+  const perbaikanTimeline = app.renderTicketTimeline(
+    { ticketNumber: "PPID-2026-0002", type: "Permohonan Informasi", status: "Perlu Perbaikan" },
+    config
+  );
+  assert.ok(perbaikanTimeline.includes("Perlu Perbaikan") && perbaikanTimeline.includes("is-current"));
+
+  const submittedState = {
+    ...statusState,
+    statusResult: {
+      found: true,
+      ticket: {
+        ...statusState.statusResult.ticket,
+        canSubmitFeedback: false,
+        feedbackSubmitted: true
+      }
+    }
+  };
+  const submittedHtml = app.renderAppPage({ page: "permohonan", tab: "status", params: {} }, submittedState, config);
+  assert.ok(submittedHtml.includes("Feedback telah dikirim"));
+});
+
+test("Tab Feedback Layanan merender form terverifikasi tiket+email dengan prefill dari hash params", () => {
+  const previewState = {
+    loading: false,
+    error: "",
+    previewMode: true,
+    folders: { profil: [], dip: [], berkala: [], sertaMerta: [], setiapSaat: [], standar: [], laporan: [] },
+    stats: {}
+  };
+  const html = app.renderAppPage(
+    { page: "permohonan", tab: "feedback", params: { tiket: "PPID-2026-0007" } },
+    previewState,
+    config
+  );
+  assert.ok(html.includes('id="form-feedback"'));
+  assert.ok(html.includes('value="PPID-2026-0007"'));
+  assert.ok(
+    html.includes('name="skor_keseluruhan"') &&
+    html.includes('name="skor_kecepatan"') &&
+    html.includes('name="skor_kemudahan"')
+  );
+  assert.ok(html.includes('name="informasi_sesuai"'));
+  assert.equal(html.includes("\u2014"), false, "R-02: nol em dash pada Tab Feedback");
+});
+
+test("Halaman Laporan menampilkan status jujur saat responden 0 dan rincian dimensi saat data nyata tersedia", () => {
+  const emptyState = {
+    loading: false,
+    error: "",
+    previewMode: true,
+    folders: { profil: [], dip: [], berkala: [], sertaMerta: [], setiapSaat: [], standar: [], laporan: [] },
+    stats: {
+      totalPermohonan: 0,
+      prosesPermohonan: 0,
+      selesaiPermohonan: 0,
+      totalKeberatan: 0,
+      feedbackCount: 0,
+      feedbackAvgScore: null,
+      feedbackAvgSpeed: null,
+      feedbackAvgEase: null,
+      feedbackMatchPct: null
+    }
+  };
+  const emptyHtml = app.renderAppPage({ page: "laporan", tab: null, params: {} }, emptyState, config);
+  assert.ok(emptyHtml.includes("Belum ada penilaian"));
+
+  const populatedState = {
+    ...emptyState,
+    previewMode: false,
+    stats: {
+      totalPermohonan: 4,
+      prosesPermohonan: 1,
+      selesaiPermohonan: 3,
+      totalKeberatan: 1,
+      feedbackCount: 2,
+      feedbackAvgScore: 4.5,
+      feedbackAvgSpeed: 4.0,
+      feedbackAvgEase: 5.0,
+      feedbackMatchPct: 100
+    }
+  };
+  const popHtml = app.renderAppPage({ page: "laporan", tab: null, params: {} }, populatedState, config);
+  assert.ok(popHtml.includes("4.5") && popHtml.includes("4.0") && popHtml.includes("5.0"));
+  assert.ok(popHtml.includes("100%") && popHtml.includes("Informasi Sesuai Penuh"));
+  assert.equal(popHtml.includes("\u2014"), false, "R-02: nol em dash pada Halaman Laporan");
+});

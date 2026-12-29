@@ -34,6 +34,7 @@ test("app.getPageTitle menghasilkan judul browser dinamis sesuai rute 6 Rumah", 
   assert.ok(app.getPageTitle({ page: "beranda", tab: null }, config).includes("Beranda"));
   assert.ok(app.getPageTitle({ page: "informasi", tab: "berkala" }, config).includes("Informasi Berkala"));
   assert.ok(app.getPageTitle({ page: "permohonan", tab: "status" }, config).includes("Cek Status Tiket"));
+  assert.ok(app.getPageTitle({ page: "permohonan", tab: "feedback", params: {} }, config).includes("Feedback Layanan"));
 });
 
 test("postApiJson memberi pesan error bahasa Indonesia yang jelas saat GAS membalas HTML error non-JSON", async () => {
