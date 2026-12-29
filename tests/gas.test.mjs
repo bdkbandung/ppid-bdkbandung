@@ -12,6 +12,9 @@ function createMockGasEnv(options = {}) {
     Permohonan: options.permohonanRows ? [...options.permohonanRows] : [],
     Keberatan: options.keberatanRows ? [...options.keberatanRows] : []
   };
+  if (options.feedbackRows) {
+    sheetsData.Feedback = [...options.feedbackRows];
+  }
 
   function makeSheet(name) {
     return {
@@ -73,6 +76,7 @@ function createMockGasEnv(options = {}) {
     const createdFiles = [];
     return {
       getId: () => id,
+      getName: () => id,
       getUrl: () => `https://drive.google.com/drive/folders/${id}`,
       getFiles: () => {
         let idx = 0;
@@ -81,21 +85,42 @@ function createMockGasEnv(options = {}) {
           next: () => files[idx++]
         };
       },
+      getFilesByName: (name) => {
+        const matches = createdFiles.filter((f) => f.name === name);
+        let idx = 0;
+        return {
+          hasNext: () => idx < matches.length,
+          next: () => matches[idx++]
+        };
+      },
+      getFoldersByName: (name) => {
+        const matches = subFolders.filter((sf) => sf._folderName === name);
+        let idx = 0;
+        return {
+          hasNext: () => idx < matches.length,
+          next: () => matches[idx++]
+        };
+      },
       createFolder: (name) => {
         const sub = makeFolder(`${id}_${name}`);
+        sub._folderName = name;
         subFolders.push(sub);
         return sub;
       },
       createFile: (blob) => {
         const f = { name: blob.name, mimeType: blob.mimeType, bytes: blob.bytes };
         createdFiles.push(f);
-        return { getId: () => `file_${name}`, getUrl: () => `https://drive.google.com/file/d/file_${blob.name}/view` };
+        return { getId: () => `file_${blob.name}`, getUrl: () => `https://drive.google.com/file/d/file_${blob.name}/view` };
       },
-      _subFolders: subFolders
+      _subFolders: subFolders,
+      _createdFiles: createdFiles
     };
   }
 
   const mockDriveFolders = options.driveFolders || {};
+  const mockDriveFiles = options.driveFiles || {};
+  const createdSpreadsheets = [];
+  const rootFoldersMap = {};
 
   const context = {
     console,
@@ -113,10 +138,30 @@ function createMockGasEnv(options = {}) {
     parseFloat,
     isNaN,
     DriveApp: {
-      getFolderById: (id) => mockDriveFolders[id] || makeFolder(id, [])
+      getFolderById: (id) => {
+        if (mockDriveFolders[id]) return mockDriveFolders[id];
+        if (!rootFoldersMap[id]) rootFoldersMap[id] = makeFolder(id, []);
+        return rootFoldersMap[id];
+      },
+      getFileById: (id) => {
+        if (mockDriveFiles[id]) return mockDriveFiles[id];
+        return {
+          getId: () => id,
+          getName: () => `${id}.pdf`,
+          getSize: () => 1024,
+          getMimeType: () => "application/pdf",
+          getBlob: () => ({ name: `${id}.pdf`, mimeType: "application/pdf", bytes: Buffer.from("%PDF-1.4") }),
+          moveTo: () => {}
+        };
+      }
     },
     SpreadsheetApp: {
       openById: () => mockSs,
+      create: (title) => {
+        const newId = `SS_${title}`;
+        createdSpreadsheets.push({ id: newId, title });
+        return { getId: () => newId, getUrl: () => `https://docs.google.com/spreadsheets/d/${newId}/edit` };
+      },
       newDataValidation: () => {
         const builder = {
           requireValueInList: () => builder,
@@ -661,4 +706,208 @@ test("lookupSanitizedTicket_ memformat objek Date dari Sheets dan mendukung subm
   });
   assert.equal(sheetsData.Keberatan[1][12], false);
   assert.ok(String(sheetsData.Keberatan[1][13]).includes("Kuota email"));
+});
+
+test("listDriveFolderFiles_ menyertakan previewUrl untuk PDF dan export PDF untuk Google Docs native", () => {
+  const mixedFiles = [
+    {
+      getId: () => "pdf_01",
+      getName: () => "01_SOP_PPID.pdf",
+      getMimeType: () => "application/pdf",
+      getSize: () => 54000,
+      getLastUpdated: () => new Date("2026-12-28T01:00:00Z"),
+      isTrashed: () => false
+    },
+    {
+      getId: () => "gdoc_02",
+      getName: () => "Alur Layanan",
+      getMimeType: () => "application/vnd.google-apps.document",
+      getSize: () => 0,
+      getLastUpdated: () => new Date("2026-12-29T01:00:00Z"),
+      isTrashed: () => false
+    }
+  ];
+  const driveFolders = {
+    FOLDER_PROFIL: {
+      getFiles: () => {
+        let i = 0;
+        return { hasNext: () => i < mixedFiles.length, next: () => mixedFiles[i++] };
+      }
+    }
+  };
+  const { context } = createMockGasEnv({ driveFolders });
+  context.setupDatabase();
+
+  const res = JSON.parse(context.doGet({ parameter: { action: "bootstrap" } }).text);
+  assert.equal(res.ok, true);
+  assert.equal(res.stats.totalDocuments, 2);
+  const gdoc = res.folders.profil.find((f) => f.id === "gdoc_02");
+  const pdf = res.folders.profil.find((f) => f.id === "pdf_01");
+  assert.equal(pdf.previewUrl, "https://drive.google.com/file/d/pdf_01/preview");
+  assert.equal(gdoc.previewUrl, "https://docs.google.com/document/d/gdoc_02/preview");
+  assert.equal(gdoc.downloadUrl, "https://docs.google.com/document/d/gdoc_02/export?format=pdf");
+});
+
+test("doPost submitFeedback memvalidasi status Selesai/Ditolak, kecocokan email, anti-duplikat, dan memperbarui statistik audit ZI", () => {
+  const { context, sheetsData } = createMockGasEnv({ mailQuota: 50 });
+  context.setupDatabase();
+
+  // Seed 2 Permohonan rows: 1 Diproses, 1 Selesai, plus 1 Keberatan Selesai
+  const pRow1 = new Array(21).fill("");
+  pRow1[0] = "2026-12-28 08:00:00"; pRow1[1] = "PPID-2026-0001"; pRow1[3] = "Ani"; pRow1[8] = "ani@example.com"; pRow1[15] = "Diproses"; pRow1[20] = "https://drive.google.com/file/d/secret_file/view";
+  const pRow2 = new Array(21).fill("");
+  pRow2[0] = "2026-12-28 09:00:00"; pRow2[1] = "PPID-2026-0002"; pRow2[3] = "Budi"; pRow2[8] = "budi@example.com"; pRow2[15] = "Selesai"; pRow2[20] = "https://drive.google.com/file/d/secret_ans/view";
+  sheetsData.Permohonan.push(pRow1, pRow2);
+
+  const kRow1 = new Array(15).fill("");
+  kRow1[0] = "2026-12-28 10:00:00"; kRow1[1] = "KEB-2026-0001"; kRow1[3] = "Citra"; kRow1[4] = "citra@example.com"; kRow1[9] = "Ditolak";
+  sheetsData.Keberatan.push(kRow1);
+
+  // Status check must NEVER leak Link_Jawaban_Resmi and must expose canSubmitFeedback accurately
+  const st1 = JSON.parse(context.doGet({ parameter: { action: "status", ticket: "PPID-2026-0001" } }).text);
+  assert.equal(st1.ticket.canSubmitFeedback, false);
+  assert.equal(JSON.stringify(st1).includes("secret_file"), false);
+
+  const st2 = JSON.parse(context.doGet({ parameter: { action: "status", ticket: "PPID-2026-0002" } }).text);
+  assert.equal(st2.ticket.canSubmitFeedback, true);
+  assert.equal(st2.ticket.feedbackSubmitted, false);
+  assert.equal(st2.ticket.canFileObjection, true);
+  assert.equal(JSON.stringify(st2).includes("secret_ans"), false);
+
+  const postFb = (payload) => JSON.parse(context.doPost({ postData: { contents: JSON.stringify({ action: "submitFeedback", payload }) } }).text);
+
+  // 1. Reject ticket not yet Selesai/Ditolak
+  const notReady = postFb({ nomor_tiket: "PPID-2026-0001", email: "ani@example.com", skor_keseluruhan: 5, skor_kecepatan: 5, skor_kemudahan: 5, informasi_sesuai: "Ya", saran_masukan: "" });
+  assert.equal(notReady.ok, false);
+
+  // 2. Reject mismatched email without leaking real email
+  const wrongEmail = postFb({ nomor_tiket: "PPID-2026-0002", email: "penebak@example.com", skor_keseluruhan: 5, skor_kecepatan: 5, skor_kemudahan: 5, informasi_sesuai: "Ya", saran_masukan: "" });
+  assert.equal(wrongEmail.ok, false);
+  assert.equal(wrongEmail.error.includes("budi@example.com"), false);
+
+  // 3. Valid feedback for PPID-2026-0002 (case-insensitive email)
+  const okFb1 = postFb({ nomor_tiket: "ppid-2026-0002", email: "BUDI@example.com", skor_keseluruhan: 5, skor_kecepatan: 4, skor_kemudahan: 5, informasi_sesuai: "Ya", saran_masukan: "Sangat jelas" });
+  assert.equal(okFb1.ok, true);
+
+  // 4. Reject duplicate feedback for same ticket
+  const dupFb = postFb({ nomor_tiket: "PPID-2026-0002", email: "budi@example.com", skor_keseluruhan: 3, skor_kecepatan: 3, skor_kemudahan: 3, informasi_sesuai: "Tidak", saran_masukan: "" });
+  assert.equal(dupFb.ok, false);
+
+  // 5. Valid feedback for Keberatan Ditolak ("Sebagian" must NOT inflate strict Ya percentage)
+  const okFb2 = postFb({ nomor_tiket: "KEB-2026-0001", email: "citra@example.com", skor_keseluruhan: 3, skor_kecepatan: 2, skor_kemudahan: 3, informasi_sesuai: "Sebagian", saran_masukan: "=SUM(A1)" });
+  assert.equal(okFb2.ok, true);
+  assert.equal(String(sheetsData.Feedback[2][8]).startsWith("'"), true, "Saran formula injection harus dinetralkan");
+
+  // 6. Status now reflects feedbackSubmitted === true & canSubmitFeedback === false
+  const st2After = JSON.parse(context.doGet({ parameter: { action: "status", ticket: "PPID-2026-0002" } }).text);
+  assert.equal(st2After.ticket.canSubmitFeedback, false);
+  assert.equal(st2After.ticket.feedbackSubmitted, true);
+
+  // 7. Bootstrap stats aggregate accurately: avg overall=(5+3)/2=4, speed=(4+2)/2=3, ease=(5+3)/2=4, matchPct=1/2=50
+  const boot = JSON.parse(context.doGet({ parameter: { action: "bootstrap", refresh: "1" } }).text);
+  assert.equal(boot.stats.feedbackCount, 2);
+  assert.equal(boot.stats.feedbackAvgScore, 4);
+  assert.equal(boot.stats.feedbackAvgSpeed, 3);
+  assert.equal(boot.stats.feedbackAvgEase, 4);
+  assert.equal(boot.stats.feedbackMatchPct, 50);
+});
+
+test("handleSheetEdit melampirkan PDF Drive Private (<= 15 MB) ke email saat Selesai, mendukung Perlu Perbaikan, dan menolak file > 15 MB tanpa ubah izin", () => {
+  const driveFiles = {
+    ans_ok_123: {
+      getId: () => "ans_ok_123",
+      getName: () => "Jawaban_Resmi_PPID.pdf",
+      getSize: () => 2 * 1024 * 1024,
+      getMimeType: () => "application/pdf",
+      getBlob: () => ({ name: "Jawaban_Resmi_PPID.pdf", mimeType: "application/pdf" })
+    },
+    ans_huge_999: {
+      getId: () => "ans_huge_999",
+      getName: () => "Lampiran_Besar.pdf",
+      getSize: () => 20 * 1024 * 1024,
+      getMimeType: () => "application/pdf",
+      getBlob: () => ({ name: "Lampiran_Besar.pdf", mimeType: "application/pdf" })
+    }
+  };
+  const { context, sentEmails, sheetsData, makeSheet } = createMockGasEnv({ mailQuota: 50, driveFiles });
+  context.setupDatabase();
+  context.GAS_CONFIG.PORTAL_PUBLIC_URL = "https://bdkbandung.github.io/ppid-bdkbandung";
+
+  const row = new Array(21).fill("");
+  row[0] = "2026-12-28 09:00:00";
+  row[1] = "PPID-2026-0010";
+  row[3] = "Dina";
+  row[8] = "dina@kemenag.go.id";
+  row[15] = "Perlu Perbaikan";
+  row[16] = "Foto KTP kurang terbaca, mohon kirim ulang.";
+  row[18] = true;
+  sheetsData.Permohonan.push(row);
+
+  const sheet = makeSheet("Permohonan");
+  const triggerSend = (r) => context.handleSheetEdit({
+    range: {
+      getSheet: () => sheet,
+      getRow: () => r,
+      getColumn: () => 19,
+      getNumRows: () => 1,
+      getNumColumns: () => 1,
+      getValue: () => true,
+      setValue: (v) => { sheetsData.Permohonan[r - 1][18] = v; }
+    }
+  });
+
+  // 1. Perlu Perbaikan email includes repair instruction
+  triggerSend(2);
+  assert.equal(sentEmails.length, 1);
+  assert.ok(sentEmails[0].body.includes("Perlu Perbaikan"));
+  assert.ok(sentEmails[0].body.includes("bdkbdg82@gmail.com"));
+
+  // 2. Selesai with Drive Private file <= 15 MB -> attaches PDF blob directly & includes feedback/keberatan links
+  sheetsData.Permohonan[1][15] = "Selesai";
+  sheetsData.Permohonan[1][16] = "Dokumen terlampir.";
+  sheetsData.Permohonan[1][20] = "https://drive.google.com/file/d/ans_ok_123/view";
+  sheetsData.Permohonan[1][18] = true;
+  triggerSend(2);
+  assert.equal(sentEmails.length, 2);
+  assert.equal(Array.isArray(sentEmails[1].attachments) && sentEmails[1].attachments.length, 1);
+  assert.equal(sentEmails[1].attachments[0].name, "Jawaban_Resmi_PPID.pdf");
+  assert.ok(sentEmails[1].body.includes("#permohonan/feedback?tiket=PPID-2026-0010"));
+  assert.ok(sentEmails[1].body.includes("#permohonan/keberatan?tiket=PPID-2026-0010"));
+
+  // 3. Selesai with Drive Private file > 15 MB -> aborts email send safely with warning in Notifikasi_Terakhir
+  sheetsData.Permohonan[1][20] = "https://drive.google.com/file/d/ans_huge_999/view";
+  sheetsData.Permohonan[1][18] = true;
+  triggerSend(2);
+  assert.equal(sentEmails.length, 2, "Email tidak boleh terkirim jika lampiran > 15 MB");
+  assert.equal(sheetsData.Permohonan[1][18], false);
+  assert.ok(String(sheetsData.Permohonan[1][19]).includes("15 MB"));
+});
+
+test("setupDatabase meng-upgrade sheet skema lama (20 kolom Permohonan / 14 kolom Keberatan) secara idempoten tanpa kehilangan data", () => {
+  const legacyPermohonan = [
+    ["Timestamp", "Nomor_Tiket", "Kategori_Pemohon", "Nama_Lengkap", "Nama_Organisasi", "Pekerjaan", "No_Identitas", "Alamat", "Email", "No_HP", "Rincian_Informasi", "Tujuan_Penggunaan", "Cara_Memperoleh", "Cara_Salinan", "Link_Folder_Lampiran", "Status", "Keterangan_Status", "Updated_At", "Kirim_Email_Status", "Notifikasi_Terakhir"],
+    ["2026-12-28 08:00:00", "PPID-2026-0001", "perorangan", "Lama", "", "Guru", "'327301", "Bandung", "lama@example.com", "'0812345678", "Info", "Tujuan", "Salinan", "Email", "", "Diterima", "OK", "2026-12-28 08:00:00", false, ""]
+  ];
+  const legacyKeberatan = [
+    ["Timestamp", "Nomor_Tiket_Keberatan", "Nomor_Tiket_Permohonan", "Nama_Pemohon", "Email", "No_HP", "Alasan_Keberatan", "Uraian_Keberatan", "Link_Lampiran", "Status", "Keterangan_Status", "Updated_At", "Kirim_Email_Status", "Notifikasi_Terakhir"]
+  ];
+  const { context, sheetsData } = createMockGasEnv({ permohonanRows: legacyPermohonan, keberatanRows: legacyKeberatan });
+  context.setupDatabase();
+
+  assert.equal(sheetsData.Permohonan[0][20], "Link_Jawaban_Resmi");
+  assert.equal(sheetsData.Permohonan[1][1], "PPID-2026-0001", "Data baris lama wajib utuh");
+  assert.equal(sheetsData.Keberatan[0][14], "Link_Tanggapan_Resmi");
+  assert.ok(Array.isArray(sheetsData.Feedback) && sheetsData.Feedback[0][0] === "Timestamp");
+});
+
+test("setupWorkspaceFolders membuat struktur 2 jalur Drive dan Spreadsheet di bawah ROOT_FOLDER_ID 197if6zg0AQswY7bZEhXQVUgYtA94Vs5p", () => {
+  const { context } = createMockGasEnv();
+  assert.equal(context.GAS_CONFIG.ROOT_FOLDER_ID, "197if6zg0AQswY7bZEhXQVUgYtA94Vs5p");
+  const out = context.setupWorkspaceFolders();
+  assert.equal(out.rootFolderId, "197if6zg0AQswY7bZEhXQVUgYtA94Vs5p");
+  assert.equal(Object.keys(out.publicFolders).length, 7);
+  assert.ok(out.privateFolders.lampiranPermohonan);
+  assert.ok(out.privateFolders.lampiranKeberatan);
+  assert.ok(out.privateFolders.jawabanPrivate);
+  assert.ok(out.spreadsheetId);
 });
