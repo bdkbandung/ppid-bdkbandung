@@ -22,7 +22,7 @@ var GAS_CONFIG = {
     jawabanPrivate: "1i6-ErFb7L4OCeFr9pcvbuExqjl7bhaQL"
   },
   CACHE_KEY_BOOTSTRAP: "ppid_bootstrap_v1",
-  CACHE_TTL_SECONDS: 120,
+  CACHE_TTL_SECONDS: 60,
   NEWS_SOURCE_URL: "https://bdkbandung.kemenag.go.id/berita",
   NEWS_CACHE_KEY: "ppid_bdk_news_v1",
   NEWS_CACHE_TTL_SECONDS: 900,
@@ -259,7 +259,41 @@ function isDriveFolderUrl_(rawUrl) {
   return /drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\//i.test(s);
 }
 
-function appendRowByHeaders_(sheet, recordObj, fallbackOrder) {
+function findNextEmptyDataRow_(sheet, keyColIdx) {
+  var lastRow = sheet.getLastRow();
+  if (lastRow <= 1) return 2;
+  var col = keyColIdx || 1;
+  var vals = sheet.getRange(2, col, lastRow - 1, 1).getValues();
+  for (var i = vals.length - 1; i >= 0; i--) {
+    if (String(vals[i][0] || "").trim() !== "") {
+      return i + 3;
+    }
+  }
+  return 2;
+}
+
+function applyTicketRowValidation_(sheet, targetRow, statusAllowedList) {
+  if (!sheet || !targetRow || targetRow < 2) return;
+  try {
+    var hMap = getHeaderMap_(sheet);
+    if (hMap.Status) {
+      var statusRule = SpreadsheetApp.newDataValidation()
+        .requireValueInList(statusAllowedList || GAS_CONFIG.ALLOWED_STATUSES, true)
+        .setAllowInvalid(false)
+        .build();
+      sheet.getRange(targetRow, hMap.Status).setDataValidation(statusRule);
+    }
+    if (hMap.Kirim_Email_Status) {
+      var checkboxRule = SpreadsheetApp.newDataValidation()
+        .requireCheckbox()
+        .setAllowInvalid(false)
+        .build();
+      sheet.getRange(targetRow, hMap.Kirim_Email_Status).setDataValidation(checkboxRule);
+    }
+  } catch (ignoreValErr) {}
+}
+
+function appendRowByHeaders_(sheet, recordObj, fallbackOrder, keyColName) {
   var hMap = getHeaderMap_(sheet);
   var headerKeys = Object.keys(hMap);
   if (headerKeys.length === 0) {
@@ -269,7 +303,7 @@ function appendRowByHeaders_(sheet, recordObj, fallbackOrder) {
       fallbackRow.push(Object.prototype.hasOwnProperty.call(recordObj, fk) ? recordObj[fk] : "");
     }
     sheet.appendRow(fallbackRow);
-    return;
+    return sheet.getLastRow();
   }
   var totalCols = Math.max(sheet.getLastColumn(), fallbackOrder.length);
   var row = [];
@@ -280,7 +314,10 @@ function appendRowByHeaders_(sheet, recordObj, fallbackOrder) {
       row[hMap[colName] - 1] = recordObj[colName];
     }
   }
-  sheet.appendRow(row);
+  var keyColIdx = (keyColName && hMap[keyColName]) || hMap.Nomor_Tiket || hMap.Nomor_Tiket_Keberatan || hMap.Timestamp || 1;
+  var targetRow = findNextEmptyDataRow_(sheet, keyColIdx);
+  sheet.getRange(targetRow, 1, 1, totalCols).setValues([row]);
+  return targetRow;
 }
 
 function extractDriveFileId_(rawUrl) {
@@ -1129,7 +1166,7 @@ function handleSubmitPermohonan_(payload, files) {
     nowStr = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd HH:mm:ss");
     var folderUrl = saveTicketAttachments_(GAS_CONFIG.PRIVATE_FOLDERS.lampiranPermohonan, ticketNumber, fileCheck);
 
-    appendRowByHeaders_(sheet, {
+    var insertedRow = appendRowByHeaders_(sheet, {
       Timestamp: nowStr,
       Nomor_Tiket: ticketNumber,
       Kategori_Pemohon: cat,
@@ -1151,13 +1188,8 @@ function handleSubmitPermohonan_(payload, files) {
       Kirim_Email_Status: false,
       Notifikasi_Terakhir: "",
       Link_Jawaban_Resmi: ""
-    }, [
-      "Timestamp", "Nomor_Tiket", "Kategori_Pemohon", "Nama_Lengkap", "Nama_Organisasi",
-      "Pekerjaan", "No_Identitas", "Alamat", "Email", "No_HP",
-      "Rincian_Informasi", "Tujuan_Penggunaan", "Cara_Memperoleh", "Cara_Salinan",
-      "Link_Folder_Lampiran", "Status", "Keterangan_Status", "Updated_At",
-      "Kirim_Email_Status", "Notifikasi_Terakhir", "Link_Jawaban_Resmi"
-    ]);
+    }, PERMOHONAN_HEADERS_, "Nomor_Tiket");
+    applyTicketRowValidation_(sheet, insertedRow, GAS_CONFIG.PERMOHONAN_STATUSES);
 
     bumpRateLimit_(rateInfo);
     CacheService.getScriptCache().remove(GAS_CONFIG.CACHE_KEY_BOOTSTRAP);
@@ -1236,7 +1268,7 @@ function handleSubmitKeberatan_(payload, files) {
     nowStr = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd HH:mm:ss");
     var folderUrl = saveTicketAttachments_(GAS_CONFIG.PRIVATE_FOLDERS.lampiranKeberatan, ticketNumber, fileCheck);
 
-    appendRowByHeaders_(sheet, {
+    var insertedKebRow = appendRowByHeaders_(sheet, {
       Timestamp: nowStr,
       Nomor_Tiket_Keberatan: ticketNumber,
       Nomor_Tiket_Permohonan: sanitizeSheetText_(String(payload.nomor_tiket_permohonan || "").trim().toUpperCase()),
@@ -1252,12 +1284,8 @@ function handleSubmitKeberatan_(payload, files) {
       Kirim_Email_Status: false,
       Notifikasi_Terakhir: "",
       Link_Tanggapan_Resmi: ""
-    }, [
-      "Timestamp", "Nomor_Tiket_Keberatan", "Nomor_Tiket_Permohonan", "Nama_Pemohon",
-      "Email", "No_HP", "Alasan_Keberatan", "Uraian_Keberatan", "Link_Lampiran",
-      "Status", "Keterangan_Status", "Updated_At", "Kirim_Email_Status",
-      "Notifikasi_Terakhir", "Link_Tanggapan_Resmi"
-    ]);
+    }, KEBERATAN_HEADERS_, "Nomor_Tiket_Keberatan");
+    applyTicketRowValidation_(sheet, insertedKebRow, GAS_CONFIG.KEBERATAN_STATUSES);
 
     bumpRateLimit_(rateInfo);
     CacheService.getScriptCache().remove(GAS_CONFIG.CACHE_KEY_BOOTSTRAP);
@@ -1381,6 +1409,32 @@ function handleSubmitFeedback_(payload) {
   };
 }
 
+function compactGhostCheckboxRows_(sheet, keyColIdx) {
+  var lastRow = sheet.getLastRow();
+  var lastCol = sheet.getLastColumn();
+  if (lastRow <= 1 || lastCol < 1) return 0;
+  var vals = sheet.getRange(2, 1, lastRow - 1, lastCol).getValues();
+  var realRows = [];
+  var hasGhostRow = false;
+  for (var i = 0; i < vals.length; i++) {
+    var keyVal = String(vals[i][keyColIdx - 1] || "").trim();
+    if (keyVal !== "") {
+      realRows.push(vals[i]);
+    } else {
+      hasGhostRow = true;
+    }
+  }
+  if (hasGhostRow) {
+    var fullBody = sheet.getRange(2, 1, lastRow - 1, lastCol);
+    if (typeof fullBody.clearDataValidations === "function") fullBody.clearDataValidations();
+    if (typeof fullBody.clearContent === "function") fullBody.clearContent();
+    if (realRows.length > 0) {
+      sheet.getRange(2, 1, realRows.length, lastCol).setValues(realRows);
+    }
+  }
+  return realRows.length;
+}
+
 function ensureSheetTab_(ss, name, headers, statusAllowedList) {
   var sheet = ss.getSheetByName(name) || ss.insertSheet(name);
   if (sheet.getLastRow() === 0) {
@@ -1400,23 +1454,26 @@ function ensureSheetTab_(ss, name, headers, statusAllowedList) {
   }
 
   var finalMap = getHeaderMap_(sheet);
-  var statusColIdx = finalMap.Status;
-  var checkboxColIdx = finalMap.Kirim_Email_Status;
-  var maxRows = Math.max(500, sheet.getLastRow() + 100);
+  var keyColIdx = finalMap.Nomor_Tiket || finalMap.Nomor_Tiket_Keberatan || 2;
+  var realCount = compactGhostCheckboxRows_(sheet, keyColIdx);
 
-  if (statusColIdx) {
-    var statusRule = SpreadsheetApp.newDataValidation()
-      .requireValueInList(statusAllowedList || GAS_CONFIG.ALLOWED_STATUSES, true)
-      .setAllowInvalid(false)
-      .build();
-    sheet.getRange(2, statusColIdx, maxRows, 1).setDataValidation(statusRule);
-  }
-  if (checkboxColIdx) {
-    var checkboxRule = SpreadsheetApp.newDataValidation()
-      .requireCheckbox()
-      .setAllowInvalid(false)
-      .build();
-    sheet.getRange(2, checkboxColIdx, maxRows, 1).setDataValidation(checkboxRule);
+  if (realCount > 0) {
+    var statusColIdx = finalMap.Status;
+    var checkboxColIdx = finalMap.Kirim_Email_Status;
+    if (statusColIdx) {
+      var statusRule = SpreadsheetApp.newDataValidation()
+        .requireValueInList(statusAllowedList || GAS_CONFIG.ALLOWED_STATUSES, true)
+        .setAllowInvalid(false)
+        .build();
+      sheet.getRange(2, statusColIdx, realCount, 1).setDataValidation(statusRule);
+    }
+    if (checkboxColIdx) {
+      var checkboxRule = SpreadsheetApp.newDataValidation()
+        .requireCheckbox()
+        .setAllowInvalid(false)
+        .build();
+      sheet.getRange(2, checkboxColIdx, realCount, 1).setDataValidation(checkboxRule);
+    }
   }
 }
 
@@ -1466,12 +1523,14 @@ function ensurePejabatTab_(ss) {
   }
   var hMap = getHeaderMap_(sheet);
   var activeCol = hMap.Aktif || 6;
-  var maxRows = Math.max(50, sheet.getLastRow() + 20);
-  var checkboxRule = SpreadsheetApp.newDataValidation()
-    .requireCheckbox()
-    .setAllowInvalid(false)
-    .build();
-  sheet.getRange(2, activeCol, maxRows, 1).setDataValidation(checkboxRule);
+  var realPejabatCount = compactGhostCheckboxRows_(sheet, hMap.Jabatan_PPID || 2);
+  if (realPejabatCount > 0) {
+    var checkboxRule = SpreadsheetApp.newDataValidation()
+      .requireCheckbox()
+      .setAllowInvalid(false)
+      .build();
+    sheet.getRange(2, activeCol, realPejabatCount, 1).setDataValidation(checkboxRule);
+  }
 }
 
 function ensureBeritaTab_(ss) {
@@ -1483,12 +1542,14 @@ function ensureBeritaTab_(ss) {
   }
   var hMap = getHeaderMap_(sheet);
   var activeCol = hMap.Aktif || 7;
-  var maxRows = Math.max(50, sheet.getLastRow() + 20);
-  var checkboxRule = SpreadsheetApp.newDataValidation()
-    .requireCheckbox()
-    .setAllowInvalid(false)
-    .build();
-  sheet.getRange(2, activeCol, maxRows, 1).setDataValidation(checkboxRule);
+  var realBeritaCount = compactGhostCheckboxRows_(sheet, hMap.Judul || 3);
+  if (realBeritaCount > 0) {
+    var checkboxRule = SpreadsheetApp.newDataValidation()
+      .requireCheckbox()
+      .setAllowInvalid(false)
+      .build();
+    sheet.getRange(2, activeCol, realBeritaCount, 1).setDataValidation(checkboxRule);
+  }
 }
 
 /**

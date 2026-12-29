@@ -1140,3 +1140,42 @@ test("CMS Sheets (Pengaturan_Portal & Pejabat_PPID) dan Berita BDK Bandung (UrlF
   const freshBoot = JSON.parse(context.doGet({ parameter: { action: "bootstrap" } }).text);
   assert.equal(freshBoot.cached, false, "Edit tab Pengaturan_Portal wajib mengosongkan cache bootstrap");
 });
+
+test("Fix E2E: tiket baru ditulis tepat di baris kosong pertama (Baris 2), bukan di bawah baris checkbox FALSE kosong", () => {
+  const { context, sheetsData } = createMockGasEnv({ mailQuota: 50 });
+  context.setupDatabase();
+
+  // Simulate Google Sheets pre-filled FALSE checkboxes on empty rows 2..6 (like S2:S602 in production)
+  for (let r = 0; r < 5; r++) {
+    const ghostRow = new Array(21).fill("");
+    ghostRow[18] = false;
+    sheetsData.Permohonan.push(ghostRow);
+  }
+
+  const pdfB64 = Buffer.from("%PDF-1.4\n%ok").toString("base64");
+  const res = JSON.parse(context.doPost({
+    postData: {
+      contents: JSON.stringify({
+        action: "submitPermohonan",
+        payload: {
+          kategori_pemohon: "perorangan",
+          nama_lengkap: "Row Dua",
+          pekerjaan: "ASN",
+          no_identitas: "3273010101900055",
+          alamat: "Jl. Bandung",
+          email: "rowdua@example.com",
+          no_hp: "081234567890",
+          rincian_informasi: "Tes posisi baris",
+          tujuan_penggunaan: "Uji",
+          cara_memperoleh: "Salinan",
+          cara_salinan: "Email",
+          website_url: ""
+        },
+        files: [{ slot: "ktp", name: "ktp.pdf", mimeType: "application/pdf", sizeBytes: 12, base64: pdfB64 }]
+      })
+    }
+  }).text);
+
+  assert.equal(res.ok, true);
+  assert.equal(sheetsData.Permohonan[1][1], "PPID-2026-0001", "Tiket pertama wajib tertulis di baris ke-2 (indeks 1), bukan baris 7+");
+});

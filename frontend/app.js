@@ -1918,9 +1918,16 @@
       });
     }
 
+    var lastRenderedPage = utils.parseHashRoute(window.location.hash).page;
     window.addEventListener("hashchange", function () {
       state.folderFilterQuery = "";
+      var nextRoute = utils.parseHashRoute(window.location.hash);
+      var pageChanged = nextRoute.page !== lastRenderedPage;
+      lastRenderedPage = nextRoute.page;
       render();
+      if (pageChanged && typeof window.scrollTo === "function") {
+        window.scrollTo(0, 0);
+      }
       var main = document.getElementById("main-content");
       if (main) main.focus({ preventScroll: true });
     });
