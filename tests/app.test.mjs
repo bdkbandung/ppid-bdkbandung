@@ -550,6 +550,9 @@ test("Dynamic CMS dari Sheets menimpa pejabat/gambar/kontak tanpa hardcode dan B
   const homeHtml = app.renderAppPage({ page: "beranda", tab: null, params: {} }, stateWithNews, merged);
   assert.ok(homeHtml.includes("news-grid") && homeHtml.includes("https://bdkbandung.kemenag.go.id/storage/berita/img1.png"));
   assert.ok(homeHtml.includes("https://drive.google.com/thumbnail?id=HERO_IMG_1&amp;sz=w1600"));
+  assert.ok(homeHtml.includes("nimbus-hero--has-photo"), "Saat foto hero diset di Sheets, kelas nimbus-hero--has-photo harus aktif agar foto tidak tertutup kanvas dither");
+  assert.ok(homeHtml.includes('referrerpolicy="no-referrer"'), "Foto Drive harus menyertakan referrerpolicy=no-referrer");
+  assert.equal(homeHtml.includes("hero-dither-canvas"), false, "Kanvas dither solid tidak boleh menimpa foto hero asli");
   assert.equal(homeHtml.includes("<b>Berita</b>"), false, "Judul berita wajib di-escape terhadap XSS");
   assert.ok(homeHtml.includes("&lt;b&gt;Berita&lt;/b&gt;"));
 

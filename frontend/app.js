@@ -330,8 +330,9 @@
     }
     chipsHtml += "</div>";
 
-    var heroPhotoHtml = config.HERO_BG_IMAGE_URL
-      ? '<img class="nimbus-hero__photo" src="' + esc(safeUrl(config.HERO_BG_IMAGE_URL)) + '" alt="" width="1600" height="900">'
+    var hasHeroPhoto = !!String(config.HERO_BG_IMAGE_URL || "").trim();
+    var heroPhotoHtml = hasHeroPhoto
+      ? '<img class="nimbus-hero__photo" src="' + esc(safeUrl(config.HERO_BG_IMAGE_URL)) + '" alt="" width="1600" height="900" fetchpriority="high" referrerpolicy="no-referrer">'
       : "";
 
     var searchBandHtml = "";
@@ -407,16 +408,19 @@
     dirHtml += "</ul>";
 
     var paused = !!state.heroMotionPaused;
-    var motionToggleHtml = state.prefersReducedMotion
+    var heroCanvasHtml = hasHeroPhoto
+      ? ""
+      : '<canvas id="hero-dither-canvas" class="nimbus-hero__canvas" aria-hidden="true"></canvas>';
+    var motionToggleHtml = (state.prefersReducedMotion || hasHeroPhoto)
       ? ""
       : '<button id="hero-motion-toggle" type="button" class="hero-motion-btn" data-action="toggle-hero-motion" aria-pressed="' + (paused ? "true" : "false") + '" aria-label="' + (paused ? "Jalankan animasi latar hero" : "Jeda animasi latar hero") + '">' +
         iconSvg(paused ? "play" : "pause") +
         "</button>";
     return (
       '<div>' +
-      '<section class="nimbus-hero" aria-label="Pencarian dan pengantar PPID BDK Bandung">' +
+      '<section class="nimbus-hero' + (hasHeroPhoto ? " nimbus-hero--has-photo" : "") + '" aria-label="Pencarian dan pengantar PPID BDK Bandung">' +
       heroPhotoHtml +
-      '<canvas id="hero-dither-canvas" class="nimbus-hero__canvas" aria-hidden="true"></canvas>' +
+      heroCanvasHtml +
       '<div class="nimbus-hero__scrim" aria-hidden="true"></div>' +
       '<div class="container nimbus-hero__stage">' +
       '<p class="nimbus-hero__org">' + esc(inst.ministry) + " &bull; " + esc(inst.unitName) + "</p>" +

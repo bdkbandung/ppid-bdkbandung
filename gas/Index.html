@@ -501,7 +501,7 @@ h3 {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.32;
+  opacity: 0.92;
   pointer-events: none;
 }
 
@@ -522,6 +522,12 @@ h3 {
   background:
     radial-gradient(ellipse 62% 50% at 50% 44%, rgba(6, 14, 30, 0.44) 0%, rgba(6, 14, 30, 0) 100%),
     linear-gradient(180deg, rgba(6, 14, 30, 0.56) 0%, rgba(6, 14, 30, 0.12) 28%, rgba(6, 14, 30, 0.52) 100%);
+}
+
+.nimbus-hero--has-photo .nimbus-hero__scrim {
+  background:
+    radial-gradient(ellipse 70% 56% at 50% 45%, rgba(6, 14, 30, 0.48) 0%, rgba(6, 14, 30, 0.18) 100%),
+    linear-gradient(180deg, rgba(6, 14, 30, 0.62) 0%, rgba(6, 14, 30, 0.34) 45%, rgba(6, 14, 30, 0.68) 100%);
 }
 
 .nimbus-hero__stage {
@@ -3119,8 +3125,9 @@ h3 {
     }
     chipsHtml += "</div>";
 
-    var heroPhotoHtml = config.HERO_BG_IMAGE_URL
-      ? '<img class="nimbus-hero__photo" src="' + esc(safeUrl(config.HERO_BG_IMAGE_URL)) + '" alt="" width="1600" height="900">'
+    var hasHeroPhoto = !!String(config.HERO_BG_IMAGE_URL || "").trim();
+    var heroPhotoHtml = hasHeroPhoto
+      ? '<img class="nimbus-hero__photo" src="' + esc(safeUrl(config.HERO_BG_IMAGE_URL)) + '" alt="" width="1600" height="900" fetchpriority="high" referrerpolicy="no-referrer">'
       : "";
 
     var searchBandHtml = "";
@@ -3196,16 +3203,19 @@ h3 {
     dirHtml += "</ul>";
 
     var paused = !!state.heroMotionPaused;
-    var motionToggleHtml = state.prefersReducedMotion
+    var heroCanvasHtml = hasHeroPhoto
+      ? ""
+      : '<canvas id="hero-dither-canvas" class="nimbus-hero__canvas" aria-hidden="true"></canvas>';
+    var motionToggleHtml = (state.prefersReducedMotion || hasHeroPhoto)
       ? ""
       : '<button id="hero-motion-toggle" type="button" class="hero-motion-btn" data-action="toggle-hero-motion" aria-pressed="' + (paused ? "true" : "false") + '" aria-label="' + (paused ? "Jalankan animasi latar hero" : "Jeda animasi latar hero") + '">' +
         iconSvg(paused ? "play" : "pause") +
         "</button>";
     return (
       '<div>' +
-      '<section class="nimbus-hero" aria-label="Pencarian dan pengantar PPID BDK Bandung">' +
+      '<section class="nimbus-hero' + (hasHeroPhoto ? " nimbus-hero--has-photo" : "") + '" aria-label="Pencarian dan pengantar PPID BDK Bandung">' +
       heroPhotoHtml +
-      '<canvas id="hero-dither-canvas" class="nimbus-hero__canvas" aria-hidden="true"></canvas>' +
+      heroCanvasHtml +
       '<div class="nimbus-hero__scrim" aria-hidden="true"></div>' +
       '<div class="container nimbus-hero__stage">' +
       '<p class="nimbus-hero__org">' + esc(inst.ministry) + " &bull; " + esc(inst.unitName) + "</p>" +
