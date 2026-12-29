@@ -1,113 +1,138 @@
-# Panduan Setup, GitHub Pages, & Serah Terima Portal PPID BDK Bandung
+# Panduan Setup, GitHub Pages, & Serah Terima Portal PPID BDK Bandung (PRD v2.0)
 
-Panduan ini disusun untuk arsitektur terbaru: **Frontend di-host di GitHub Pages** (repo milik **akun BDK**, di-push oleh **akun kontributor kamu**) dan **Backend JSON API di Google Apps Script (`bdkbdg82@gmail.com`)** yang membaca Google Drive serta mencatat tiket ke Google Sheets Private.
+Panduan ini disusun untuk arsitektur **Portal PPID Pelaksana BDK Bandung v2.0**:
+- **Frontend Statis (Desain Hybrid Nimbus + Civic Light):** di-host di GitHub Pages (`https://bdkbandung.github.io/ppid-bdkbandung/`) pada repo organisasi BDK (`https://github.com/bdkbandung/ppid-bdkbandung.git`), dikelola lewat commit akun kontributor (Fauzan).
+- **Backend JSON API:** Google Apps Script (`bdkbdg82@gmail.com`) yang terhubung ke Google Drive (konsep **Upload Drive -> Embed PDF**) dan Google Sheets Private (Permohonan, Keberatan, dan Feedback end-to-end).
 
 ---
 
-## Bagian A — Setup Google Drive & Google Sheets (`bdkbdg82@gmail.com`)
+## Bagian A: Setup Google Drive & Google Sheets (`bdkbdg82@gmail.com`)
 
-Masuk ke Google Drive dengan akun **`bdkbdg82@gmail.com`**, lalu buat dua folder induk terpisah:
+Folder induk sementara proyek berada di:
+`https://drive.google.com/drive/u/2/folders/197if6zg0AQswY7bZEhXQVUgYtA94Vs5p`
+(Folder ID: `197if6zg0AQswY7bZEhXQVUgYtA94Vs5p`).
 
-### 1. Jalur Publik (`PPID_BDK_Bandung_Publik`)
-1. Buat folder bernama **`PPID_BDK_Bandung_Publik`**.
-2. Klik kanan folder tersebut → **Bagikan (*Share*)** → ubah akses umum menjadi **"Siapa saja yang memiliki link (*Anyone with the link*) = Pelihat (*Viewer*)"**. *(Cukup diset SEKALI di folder induk ini agar seluruh subfolder dan file PDF di dalamnya otomatis terbuka untuk publik & asesor ZI.)*
-3. Di dalam `PPID_BDK_Bandung_Publik`, buat tepat **7 subfolder** berikut dan catat masing-masing **Folder ID**-nya (kode huruf/angka setelah `/folders/` di URL browser):
-   - `01_Profil_dan_SK_PPID`
-   - `02_Daftar_Informasi_DIP_DIK`
-   - `03_Informasi_Berkala`
-   - `04_Informasi_Serta_Merta`
-   - `05_Informasi_Setiap_Saat`
-   - `06_Standar_Layanan_dan_SOP`
-   - `07_Laporan_Layanan_PPID`
+Kamu dapat memilih **Opsi 1 (Otomatis 1 Klik)** melalui Apps Script atau **Opsi 2 (Manual)**.
 
-### 2. Jalur Internal Rahasia (`PPID_BDK_Bandung_Internal_Tim`)
-1. Buat folder bernama **`PPID_BDK_Bandung_Internal_Tim`** dan pastikan aksesnya tetap **Dibatasi (*Restricted*)** hanya untuk akun pengelola PPID.
+### Opsi 1: Inisialisasi Otomatis 1 Klik (`setupWorkspaceFolders`)
+1. Buat project Google Apps Script baru di dalam folder induk di atas, beri nama **`PPID_BDK_Bandung_App`**.
+2. Salin isi `gas/appsscript.json` dan `gas/Code.gs` ke editor Apps Script (pastikan `GAS_CONFIG.ROOT_FOLDER_ID` berisi `"197if6zg0AQswY7bZEhXQVUgYtA94Vs5p"`).
+3. Pilih fungsi **`setupWorkspaceFolders`** pada dropdown toolbar editor Apps Script lalu klik **Jalankan (*Run*)**.
+4. Fungsi ini secara idempoten membuat:
+   - Jalur Publik **`PPID_BDK_Bandung_Publik`** (`Anyone with the link = Viewer`) beserta **7 subfolder publik**.
+   - Jalur Internal **`PPID_BDK_Bandung_Internal_Tim`** (*Restricted*) beserta 3 folder privat (`Lampiran_Permohonan`, `Lampiran_Keberatan`, `Jawaban_Permohonan_Private`) dan Spreadsheet **`PPID_BDK_Bandung_Database`**.
+5. Salin daftar ID JSON yang tampil pada **Execution Log** ke blok `GAS_CONFIG` di `Code.gs`.
+
+### Opsi 2: Setup Manual Struktur 2 Jalur Drive
+
+#### 1. Jalur Publik (`PPID_BDK_Bandung_Publik`)
+1. Di dalam folder induk `197if6zg0AQswY7bZEhXQVUgYtA94Vs5p`, buat folder **`PPID_BDK_Bandung_Publik`**.
+2. Klik kanan folder tersebut -> **Bagikan (*Share*)** -> ubah akses umum menjadi **"Siapa saja yang memiliki link (*Anyone with the link*) = Pelihat (*Viewer*)"**. *(Cukup diset sekali di folder induk ini agar seluruh PDF di bawahnya dapat ditampilkan melalui Embed PDF Viewer.)*
+3. Buat tepat **7 subfolder** berikut dan catat masing-masing **Folder ID**-nya:
+   - `01_Profil_dan_SK_PPID` (SK PPID, Struktur Organisasi, Profil Pimpinan & LHKPN)
+   - `02_Daftar_Informasi_DIP_DIK` (DIP dan SK/Daftar Informasi Dikecualikan)
+   - `03_Informasi_Berkala` (DIPA/RKA-KL, Renstra, LAKIP/LKJIP, Kalender Diklat)
+   - `04_Informasi_Serta_Merta` (Pengumuman darurat atau perubahan mendadak)
+   - `05_Informasi_Setiap_Saat` (Perjanjian kerja sama, SOP teknis, data umum)
+   - `06_Standar_Layanan_dan_SOP` (SOP PPID, Alur Permohonan, Alur Keberatan, Tata Cara Sengketa Informasi, Tata Cara Pengaduan Wewenang, Maklumat, Regulasi)
+   - `07_Laporan_Layanan_PPID` (Laporan Layanan PPID Tahunan & Rekapitulasi)
+
+#### 2. Jalur Internal Rahasia (`PPID_BDK_Bandung_Internal_Tim`)
+1. Di dalam folder induk yang sama, buat folder **`PPID_BDK_Bandung_Internal_Tim`** dan pastikan aksesnya tetap **Dibatasi (*Restricted*)** hanya untuk pengelola PPID.
 2. Di dalamnya buat:
    - Folder **`Lampiran_Permohonan`** (catat ID foldernya).
    - Folder **`Lampiran_Keberatan`** (catat ID foldernya).
+   - Folder **`Jawaban_Permohonan_Private`** (catat ID foldernya; tetap **Restricted** untuk menyimpan PDF jawaban resmi sebelum dikirim lewat lampiran email).
    - 1 file Google Sheets baru bernama **`PPID_BDK_Bandung_Database`** (catat **Spreadsheet ID**-nya dari URL di antara `/d/` dan `/edit`).
 
 ---
 
-## Bagian B — Setup & Deploy Backend Google Apps Script
+## Bagian B: Setup & Deploy Backend Google Apps Script
 
-Karena frontend di-host di GitHub Pages, kamu **tidak perlu menyalin file HTML apa pun ke editor Apps Script**—cukup `Code.gs` dan `appsscript.json` saja.
+Karena frontend di-host di GitHub Pages, kamu cukup menyalin `gas/Code.gs` dan `gas/appsscript.json` ke editor Apps Script. (File `gas/Index.html` tetap disediakan sebagai cadangan mandiri bila suatu saat diperlukan.)
 
-1. Di dalam folder `PPID_BDK_Bandung_Internal_Tim`, buat project Google Apps Script baru (**Baru → Lainnya → Google Apps Script**) dan beri nama **`PPID_BDK_Bandung_App`**.
-2. Pada menu kiri **Setelan Proyek (ikon roda gigi)**, centang **"Tampilkan file manifes `appsscript.json` di editor"**.
-3. Buka `appsscript.json`, ganti isinya dengan `gas/appsscript.json` dari proyek ini.
-4. Buka `Code.gs`, ganti isinya dengan `gas/Code.gs`, lalu isi bagian **`GAS_CONFIG`** di paling atas:
-   - `SPREADSHEET_ID` → ID Google Sheets `PPID_BDK_Bandung_Database`
-   - `ADMIN_EMAIL` → `"bdkbdg82@gmail.com"` (atau email resmi admin PPID)
-   - `PORTAL_PUBLIC_URL` → alamat GitHub Pages repo BDK, misal `"https://<username-bdk>.github.io/ppid-bdk-bandung/"` *(diisi setelah Bagian C aktif, atau biarkan sementara lalu perbarui saat deploy versi 2)*
-   - `PUBLIC_FOLDERS` (`profil`, `dip`, `berkala`, `sertaMerta`, `setiapSaat`, `standar`, `laporan`) → 7 Folder ID dari Bagian A.1
-   - `PRIVATE_FOLDERS` (`lampiranPermohonan`, `lampiranKeberatan`) → 2 Folder ID dari Bagian A.2
-5. **Jalankan Inisialisasi Database (1 Klik):**
-   - Pilih fungsi **`setupDatabase`** pada dropdown toolbar atas editor Apps Script, lalu klik **Jalankan (*Run*)**.
-   - Beri izin otorisasi saat diminta (*Review permissions* → pilih `bdkbdg82@gmail.com` → *Advanced* → *Go to PPID_BDK_Bandung_App* → *Allow*).
-   - Pastikan muncul tab **`Permohonan`** (20 kolom) dan **`Keberatan`** (14 kolom) di Google Sheets beserta dropdown `Status`, checkbox `Kirim_Email_Status`, dan trigger `handleSheetEdit`.
-6. **Deploy Web App (`/exec`) & Smoke Test Incognito:**
-   - Klik **Deploy → Deployment baru (*New deployment*)** → pilih **Aplikasi web (*Web app*)**.
+1. Pada editor Apps Script **`PPID_BDK_Bandung_App`**, buka menu kiri **Setelan Proyek (ikon roda gigi)** dan centang **"Tampilkan file manifes `appsscript.json` di editor"**.
+2. Ganti isi `appsscript.json` dengan `gas/appsscript.json`.
+3. Ganti isi `Code.gs` dengan `gas/Code.gs`, lalu lengkapi **`GAS_CONFIG`** di bagian atas:
+   - `ROOT_FOLDER_ID`: `"197if6zg0AQswY7bZEhXQVUgYtA94Vs5p"`
+   - `SPREADSHEET_ID`: ID Google Sheets `PPID_BDK_Bandung_Database`
+   - `ADMIN_EMAIL`: `"bdkbdg82@gmail.com"` (atau email resmi admin PPID)
+   - `PORTAL_PUBLIC_URL`: `"https://bdkbandung.github.io/ppid-bdkbandung/"`
+   - `PUBLIC_FOLDERS` (`profil`, `dip`, `berkala`, `sertaMerta`, `setiapSaat`, `standar`, `laporan`): 7 Folder ID Jalur Publik
+   - `PRIVATE_FOLDERS` (`lampiranPermohonan`, `lampiranKeberatan`, `jawabanPrivate`): 3 Folder ID Jalur Internal
+4. **Jalankan Inisialisasi / Upgrade Database (1 Klik):**
+   - Pilih fungsi **`setupDatabase`** pada toolbar atas editor Apps Script, lalu klik **Jalankan (*Run*)**.
+   - Beri izin otorisasi saat diminta (*Review permissions* -> pilih `bdkbdg82@gmail.com` -> *Advanced* -> *Go to PPID_BDK_Bandung_App* -> *Allow*).
+   - `setupDatabase()` aman dijalankan berulang kali (idempoten): untuk instalasi baru ia membentuk tab **`Permohonan`** (21 kolom termasuk `Link_Jawaban_Resmi`), **`Keberatan`** (15 kolom termasuk `Link_Tanggapan_Resmi`), dan **`Feedback`** (10 kolom); untuk sheet lama (20/14 kolom) ia otomatis menambahkan kolom baru di ujung kanan tanpa menggeser data lama.
+   - Trigger otomatis **`handleSheetEdit`** juga terpasang pada spreadsheet tersebut.
+5. **Deploy Web App (`/exec`) & Smoke Test Incognito:**
+   - Klik **Deploy -> Deployment baru (*New deployment*)** -> pilih **Aplikasi web (*Web app*)**.
    - **Jalankan sebagai (*Execute as*):** `Saya (bdkbdg82@gmail.com)`
    - **Yang memiliki akses (*Who has access*):** `Siapa saja (*Anyone*)`
-   - Klik **Deploy** lalu salin **URL Aplikasi Web** (akhiran `/exec`).
-   - Buka tab **Incognito/Samaran**, buka `<URL_EXEC>?action=ping`. Pastikan tampil JSON `{"ok":true,...}` tanpa layar login.
+   - Klik **Deploy** lalu salin **URL Aplikasi Web** berakhiran `/exec`.
+   - Buka jendela **Incognito/Samaran**, kunjungi `<URL_EXEC>?action=ping`. Pastikan tampil JSON `{"ok":true,...}` tanpa layar login.
 
 ---
 
-## Bagian C — Setup Repo GitHub (Milik BDK) & Push Pakai Akun Kamu
+## Bagian C: Konfigurasi Frontend & Deploy GitHub Pages
 
-### 1. Di GitHub (Akun BDK Bandung)
-1. Login ke https://github.com dengan **akun GitHub BDK**, buat repository **Public** baru bernama **`ppid-bdk-bandung`** (tanpa mencentang *Add a README*).
-2. Masuk ke **Settings → Collaborators → Add people**, lalu undang **username / email GitHub kamu**.
-3. Login ke email/GitHub kamu, lalu klik **Accept invitation**.
+### 1. Lengkapi `frontend/config.js`
+Sebelum push rilis produksi ke `main`, buka `frontend/config.js` dan isi:
+- `API_BASE_URL`: tempel URL `/exec` dari Bagian B.5.
+- `SERVICE_INFO`: pastikan alamat, jam layanan, WhatsApp, dan email resmi sudah akurat.
+- `OFFICIALS` & `LEADERSHIP`: lengkapi nama pejabat PPID, Kepala BDK Bandung, serta tautan LHKPN resmi bila sudah tersedia.
+- `HERO_BG_IMAGE_URL`: opsional, dapat diisi URL gambar hero statis resmi BDK (bila kosong, kanvas dither Nimbus tetap aktif secara halus).
 
-### 2. Lengkapi `frontend/config.js` di Laptop Ini
-Sebelum push, buka `frontend/config.js` dan isi:
-- `API_BASE_URL`: tempel URL `/exec` dari Bagian B.6.
-- `SERVICE_INFO`: lengkapi `address`, `serviceHours`, `whatsapp`, `email`.
-- `OFFICIALS`: lengkapi nama Atasan PPID, PPID Pelaksana, dan Petugas Layanan.
-
-### 3. Push dari Terminal (Identitas Email Kamu)
-Di folder proyek `ppid-bdk-bandung`, jalankan perintah berikut satu per satu:
+### 2. Verifikasi & Push ke Repo BDK (`bdkbandung/ppid-bdkbandung`)
+Pastikan identitas Git lokal memakai akun kontributor Fauzan, jalankan test, lalu push ke branch `main`:
 ```powershell
-# 1. Login GitHub CLI (1 kali saja, pakai akun GitHub pribadi kamu)
-gh auth login
+git config user.name "fauzanahmadan"
+git config user.email "<email-github-fauzan>"
 
-# 2. Inisialisasi Git & pastikan nama/email commit milik kamu
-git init -b main
-git config user.name "Nama Kamu"
-git config user.email "emailkamu@example.com"
-
-# 3. Cek tes sebelum push
 node --test tests/*.test.mjs
-
-# 4. Bungkus & kirim ke repo milik BDK
-git add .
-git commit -m "feat: rilis awal portal PPID Pelaksana BDK Bandung"
-git remote add origin https://github.com/<username-bdk>/ppid-bdk-bandung.git
-git push -u origin main
+git push origin main
 ```
 
-### 4. Aktifkan GitHub Pages (1 Kali di Repo Akun BDK)
-1. Di repo GitHub BDK, buka **Settings → Pages**.
-2. Pada bagian **Build and deployment → Source**, pilih **GitHub Actions**.
-3. Buka tab **Actions** di repo tersebut — workflow **Deploy Portal PPID ke GitHub Pages** akan otomatis berjalan dan menampilkan link publik website (`https://<username-bdk>.github.io/ppid-bdk-bandung/`).
-4. Setelah URL GitHub Pages muncul, salin ke `GAS_CONFIG.PORTAL_PUBLIC_URL` di editor Apps Script (`Code.gs`), lalu klik **Deploy → Manage deployments → Edit → New version → Deploy** agar email tanda terima pemohon langsung menyertakan tautan Cek Status Tiket yang benar.
-5. Koordinasikan dengan admin `https://bdkbandung.kemenag.go.id/` untuk menautkan menu **PPID** ke URL GitHub Pages tersebut (atau pasang custom domain *CNAME* `ppid.bdkbandung.kemenag.go.id` di **Settings → Pages → Custom domain**).
+### 3. Verifikasi GitHub Pages
+1. Di repo `https://github.com/bdkbandung/ppid-bdkbandung`, buka **Settings -> Pages** dan pastikan **Source = GitHub Actions**.
+2. Pantau tab **Actions** hingga workflow **Deploy Portal PPID ke GitHub Pages** berstatus hijau.
+3. Portal aktif di `https://bdkbandung.github.io/ppid-bdkbandung/`.
+4. Pastikan `GAS_CONFIG.PORTAL_PUBLIC_URL` di `Code.gs` sudah menunjuk URL tersebut agar tautan Cek Status & Feedback di email pemohon mengarah tepat ke portal.
 
 ---
 
-## Bagian D — SOP Harian Tim Pengelola & Transfer Kepemilikan
+## Bagian D: SOP Operasional Harian & Transfer Kepemilikan
 
-1. **Menambah / Memperbarui Dokumen Publik (Tanpa Sentuh GitHub/Coding):**
-   - Unggah file PDF ke subfolder yang sesuai di `PPID_BDK_Bandung_Publik` (`01` s.d. `07`) dengan penamaan file yang rapi.
-   - Portal otomatis menampilkan dokumen baru maksimal dalam 2 menit (atau langsung saat menekan tombol **Segarkan Data Drive** di Beranda).
-2. **Memproses Permohonan / Keberatan di Google Sheets:**
-   - Ubah dropdown **`Status`** (`Diproses`, `Perlu Perpanjangan`, `Selesai`, `Ditolak`) dan isi **`Keterangan_Status`** (`Updated_At` otomatis terisi oleh trigger).
-   - Setelah catatan lengkap, centang kotak **`Kirim_Email_Status`** pada baris tersebut — sistem langsung mengirim email resmi ke pemohon lalu otomatis mengosongkan centang dan mencatat waktu kirim di `Notifikasi_Terakhir`. *(Batas pengiriman akun Gmail reguler: 100 email/hari.)*
-3. **Transfer Kepemilikan Akun Google (`bdkbdg82@gmail.com` → Akun Resmi PPID):**
-   - Pindahkan kepemilikan (*Transfer ownership*) folder Drive, Spreadsheet, dan project Apps Script ke akun baru tersebut.
-   - **Penting:** Login sebagai akun pemilik baru di editor Apps Script, **hapus trigger `handleSheetEdit` milik akun lama (`bdkbdg82@gmail.com`)** di menu *Triggers* agar email tidak terkirim ganda, jalankan ulang `setupDatabase()`, perbarui `GAS_CONFIG.ADMIN_EMAIL`, dan buat deployment Web App baru di akun pemilik baru lalu perbarui `API_BASE_URL` di `frontend/config.js` + `git push`.
-4. **Migrasi ke Server BDK Sendiri (Bila Diperlukan Nanti):**
-   - Unggah langsung seluruh isi folder `frontend/` ke direktori web server (`public_html` cPanel / Nginx / Apache). Selama `API_BASE_URL` tetap menunjuk URL `/exec` Apps Script, portal langsung aktif di server baru tanpa ubah kode UI.
+### 1. SOP Upload PDF (Konsep Upload Drive -> Embed PDF)
+- **Dokumen SOP, Alur Layanan, Tata Cara, & Regulasi:** Unggah file PDF ke folder **`06_Standar_Layanan_dan_SOP`** dengan prefiks angka agar urutan rapi, contoh:
+  - `01_SOP_Pelayanan_Informasi_Publik.pdf`
+  - `02_Alur_Permohonan_Informasi.pdf`
+  - `03_Alur_Pengajuan_Keberatan.pdf`
+  - `04_Tata_Cara_Sengketa_Informasi_dan_Pengaduan_Wewenang.pdf`
+  - `05_Maklumat_Pelayanan_PPID.pdf`
+  Seluruh PDF di folder `06` langsung tampil pada **Embedded PDF Viewer** di halaman `#standar-layanan` lengkap dengan daftar dokumen di sisi kiri, fallback **Buka di Tab Baru**, dan tombol **Unduh**.
+- **Dokumen Publik Lainnya (Folder `01` s.d. `05` dan `07`):** Cukup unggah PDF (atau Google Docs native) ke subfolder yang sesuai. Setiap dokumen di portal otomatis memiliki tombol **Baca (Embed)** untuk membuka pratinjau modal, **Buka Drive**, dan **Unduh**. Perubahan muncul maksimal dalam 2 menit (atau langsung melalui tombol **Segarkan Data Drive**).
+
+### 2. SOP Memproses Permohonan & Keberatan End-to-End di Google Sheets
+1. **Verifikasi & Tindak Lanjut:**
+   - Petugas mengubah kolom **`Status`** pada tab `Permohonan` (`Diterima`, `Verifikasi`, `Perlu Perbaikan`, `Diproses`, `Perlu Perpanjangan`, `Selesai`, `Ditolak`) atau tab `Keberatan` (`Diterima`, `Diteruskan ke Atasan PPID`, `Diproses`, `Selesai`, `Ditolak`) serta mengisi **`Keterangan_Status`**.
+   - Kolom `Updated_At` terisi otomatis oleh trigger.
+2. **Mengirim Jawaban Resmi (Auto-Attach PDF `<= 15 MB`):**
+   - Simpan PDF surat jawaban resmi di folder privat **`Jawaban_Permohonan_Private`** (JANGAN ubah izin folder/file menjadi publik).
+   - Salin link Google Drive file jawaban tersebut dan tempel ke kolom **`Link_Jawaban_Resmi`** (tab `Permohonan`) atau **`Link_Tanggapan_Resmi`** (tab `Keberatan`).
+   - Pastikan `Status` dan `Keterangan_Status` sudah lengkap, lalu centang **`Kirim_Email_Status`**.
+   - Jika ukuran PDF `<= 15 MB`: Apps Script otomatis mengambil blob file dari Drive Private dan melampirkannya pada email resmi ke pemohon, menyertakan tautan **Cek Status** serta tautan **Feedback Layanan** (`#permohonan/feedback?tiket=<NOMOR_TIKET>`), lalu menghapus centang dan mencatat waktu kirim di `Notifikasi_Terakhir`.
+   - Jika ukuran PDF `> 15 MB`: Apps Script otomatis membatalkan pengiriman email dan menuliskan peringatan di `Notifikasi_Terakhir` tanpa mengubah izin Drive. Kompres file PDF hingga `<= 15 MB`, perbarui file di Drive, lalu centang ulang `Kirim_Email_Status`.
+3. **Alur Feedback & Audit Zona Integritas (ZI):**
+   - Pemohon dengan status tiket **`Selesai`** atau **`Ditolak`** dapat mengisi form `#permohonan/feedback` (diverifikasi kecocokan Nomor Tiket + Email terdaftar, dibatasi 1 penilaian per tiket).
+   - Data masuk otomatis ke tab **`Feedback`** (10 kolom) dan langsung teragregasi di halaman **`#laporan`** (Skor Keseluruhan, Kecepatan Tanggapan, Kemudahan Prosedur, Persentase Informasi Sesuai Penuh, serta Jumlah Responden).
+   - *(Catatan kuota Gmail reguler: batas pengiriman 100 email/hari.)*
+
+### 3. Transfer Kepemilikan Akun Google (`bdkbdg82@gmail.com` -> Akun Resmi PPID)
+1. Pindahkan kepemilikan (*Transfer ownership*) folder induk Drive, seluruh subfolder, Spreadsheet, dan project Apps Script ke akun resmi PPID BDK Bandung.
+2. **Penting:** Login dengan akun pemilik baru pada editor Apps Script, buka menu **Pemicu (*Triggers*)**, dan **hapus trigger `handleSheetEdit` milik akun lama (`bdkbdg82@gmail.com`)** agar notifikasi email tidak terkirim ganda.
+3. Perbarui `GAS_CONFIG.ADMIN_EMAIL` ke alamat email resmi baru, jalankan ulang `setupDatabase()` untuk memasang trigger di bawah akun baru, lalu buat deployment Web App baru.
+4. Perbarui `API_BASE_URL` pada `frontend/config.js` sesuai URL `/exec` baru dan push ke repo GitHub.
+
+### 4. Migrasi ke Server BDK Sendiri (Opsional di Masa Depan)
+Seluruh isi folder `frontend/` adalah HTML/CSS/JS statis murni tanpa proses build maupun runtime server. Cukup unggah isi `frontend/` ke direktori web server (`public_html` cPanel / Nginx / Apache) dan portal langsung berjalan penuh.
