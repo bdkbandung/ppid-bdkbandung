@@ -26,22 +26,37 @@ export function bundleForGas(frontendDir) {
     html = html.replace(/\.\/assets\/logo-kemenag\.png/g, () => logoDataUri);
   }
 
-  html = html.replace(
+  const replaceRequired = (source, pattern, replacer, label) => {
+    if (!pattern.test(source)) {
+      throw new Error(`Tag ${label} tidak ditemukan pada frontend/index.html`);
+    }
+    return source.replace(pattern, replacer);
+  };
+
+  html = replaceRequired(
+    html,
     /<link\s+rel=["']stylesheet["']\s+href=["']\.\/styles\.css["']\s*\/?>/i,
-    () => `<style>\n${css}\n</style>`
+    () => `<style>\n${css}\n</style>`,
+    "styles.css"
   );
 
-  html = html.replace(
+  html = replaceRequired(
+    html,
     /<script\s+defer\s+src=["']\.\/config\.js["']\s*><\/script>/i,
-    () => `<script>\n${configJs}\n</script>`
+    () => `<script>\n${configJs}\n</script>`,
+    "config.js"
   );
-  html = html.replace(
+  html = replaceRequired(
+    html,
     /<script\s+defer\s+src=["']\.\/utils\.js["']\s*><\/script>/i,
-    () => `<script>\n${utilsJs}\n</script>`
+    () => `<script>\n${utilsJs}\n</script>`,
+    "utils.js"
   );
-  html = html.replace(
+  html = replaceRequired(
+    html,
     /<script\s+defer\s+src=["']\.\/app\.js["']\s*><\/script>/i,
-    () => `<script>\n${appJs}\n</script>`
+    () => `<script>\n${appJs}\n</script>`,
+    "app.js"
   );
 
   return html;

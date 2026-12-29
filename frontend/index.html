@@ -5,41 +5,38 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PPID Pelaksana BDK Bandung | Layanan Keterbukaan Informasi Publik</title>
   <meta name="description" content="Portal resmi Pejabat Pengelola Informasi dan Dokumentasi (PPID) Pelaksana Balai Diklat Keagamaan Bandung, Kementerian Agama RI.">
+  <meta name="theme-color" content="#0B1626">
   <meta property="og:type" content="website">
   <meta property="og:title" content="PPID Pelaksana BDK Bandung | Keterbukaan Informasi Publik">
-  <meta property="og:description" content="Layanan Informasi Publik, Daftar Informasi Publik (DIP), Permohonan Informasi, Keberatan, dan Laporan PPID Balai Diklat Keagamaan Bandung.">
+  <meta property="og:description" content="Layanan Informasi Publik, Daftar Informasi Publik (DIP), Standar Layanan Embed PDF, Permohonan Informasi, Keberatan, dan Feedback Layanan PPID BDK Bandung.">
   <link rel="icon" type="image/png" href="./assets/logo-kemenag.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Lexend:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Silkscreen:wght@400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <a id="skip-link" class="skip-link" href="#main-content">Langsung ke konten utama</a>
 
-  <div class="top-utility" role="region" aria-label="Tautan resmi instansi">
-    <div class="container top-utility__inner">
-      <div class="top-utility__org">
-        <span class="top-utility__pill">Zona Integritas</span>
-        <span class="top-utility__label">Kementerian Agama RI &bull; Balai Diklat Keagamaan Bandung</span>
-      </div>
-      <div class="top-utility__links">
-        <a href="https://bdkbandung.kemenag.go.id/" target="_blank" rel="noopener noreferrer">Situs Utama BDK Bandung</a>
-        <span class="top-utility__sep" aria-hidden="true">/</span>
-        <a href="https://ppid.kemenag.go.id/" target="_blank" rel="noopener noreferrer">PPID Utama Kemenag</a>
-      </div>
-    </div>
-  </div>
-
-  <header class="site-header">
+  <header id="site-header" class="site-header site-header--over-hero">
     <div class="container site-header__inner">
       <a class="brand" href="#beranda" aria-label="Beranda PPID Pelaksana BDK Bandung">
         <span class="brand__emblem">
-          <img class="brand__logo" src="./assets/logo-kemenag.png" alt="Logo Kementerian Agama Republik Indonesia" width="44" height="40">
+          <img
+            class="brand__logo"
+            src="./assets/logo-kemenag.png"
+            alt="Logo Kementerian Agama Republik Indonesia"
+            width="40"
+            height="36"
+            fetchpriority="high"
+          >
         </span>
         <span class="brand__text">
-          <strong class="brand__title">PPID Pelaksana</strong>
-          <span class="brand__subtitle">Balai Diklat Keagamaan Bandung</span>
+          <span class="brand__title-row">
+            <strong class="brand__title">PPID BDK Bandung</strong>
+            <span class="brand__tag" aria-hidden="true">PPID</span>
+          </span>
+          <span class="brand__subtitle">Kementerian Agama RI</span>
         </span>
       </a>
 
@@ -62,20 +59,23 @@
       <nav id="main-nav" class="main-nav" aria-label="Navigasi utama">
         <ul class="main-nav__list">
           <li><a class="nav-link" href="#beranda" data-page="beranda">Beranda</a></li>
-          <li><a class="nav-link" href="#profil" data-page="profil">Profil PPID</a></li>
+          <li><a class="nav-link" href="#profil" data-page="profil">Profil</a></li>
           <li><a class="nav-link" href="#informasi" data-page="informasi">Informasi Publik</a></li>
           <li><a class="nav-link" href="#standar-layanan" data-page="standar-layanan">Standar Layanan</a></li>
-          <li><a class="nav-link" href="#permohonan" data-page="permohonan">Permohonan &amp; Keberatan</a></li>
+          <li><a class="nav-link" href="#permohonan" data-page="permohonan">Layanan Online</a></li>
           <li><a class="nav-link" href="#laporan" data-page="laporan">Laporan</a></li>
+          <li class="main-nav__cta-item">
+            <a class="nav-cta" href="#permohonan/permohonan">Ajukan Permohonan</a>
+          </li>
         </ul>
       </nav>
     </div>
   </header>
 
   <main id="main-content" class="site-main" tabindex="-1">
-    <div class="container">
-      <div id="live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
-      <div id="app">
+    <div id="live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div id="app">
+      <div class="container page-shell">
         <section class="card skeleton-panel" aria-label="Memuat portal PPID">
           <div class="skeleton-line skeleton-line--lg"></div>
           <div class="skeleton-line skeleton-line--md"></div>
@@ -86,24 +86,69 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container site-footer__inner">
+    <div class="container site-footer__grid">
       <div class="site-footer__identity">
-        <img class="site-footer__logo" src="./assets/logo-kemenag.png" alt="Logo Kementerian Agama Republik Indonesia" width="44" height="40">
+        <img
+          class="site-footer__logo"
+          src="./assets/logo-kemenag.png"
+          alt="Logo Kementerian Agama Republik Indonesia"
+          width="44"
+          height="40"
+          loading="lazy"
+        >
         <div class="site-footer__brand">
           <strong>PPID Pelaksana Balai Diklat Keagamaan (BDK) Bandung</strong>
           <p id="footer-tagline">Layanan Informasi Publik yang Transparan, Akuntabel, dan Responsif</p>
-          <p class="site-footer__legal">Kementerian Agama Republik Indonesia &bull; Mengacu UU No. 14 Tahun 2008 &amp; PERKI SLIP No. 1 Tahun 2021</p>
+          <p id="footer-contact" class="site-footer__contact">Kementerian Agama RI. Mengacu UU No. 14 Tahun 2008 dan PERKI SLIP No. 1 Tahun 2021.</p>
         </div>
       </div>
-      <div class="site-footer__meta">
-        <a href="#profil">Profil PPID</a>
-        <a href="#standar-layanan">Standar Layanan</a>
-        <a href="#permohonan/status">Cek Status Tiket</a>
-        <a href="https://bdkbandung.kemenag.go.id/" target="_blank" rel="noopener noreferrer">Website BDK Bandung</a>
-        <a href="https://ppid.kemenag.go.id/" target="_blank" rel="noopener noreferrer">Portal PPID Kemenag RI</a>
+
+      <div class="site-footer__col">
+        <h2 class="site-footer__heading">Layanan Cepat</h2>
+        <ul class="site-footer__list">
+          <li><a href="#permohonan/permohonan">Form Permohonan Informasi</a></li>
+          <li><a href="#permohonan/keberatan">Form Pengajuan Keberatan</a></li>
+          <li><a href="#permohonan/status">Cek Status Tiket</a></li>
+          <li><a href="#permohonan/feedback">Isi Feedback Layanan</a></li>
+        </ul>
+      </div>
+
+      <div class="site-footer__col">
+        <h2 class="site-footer__heading">Tautan Resmi</h2>
+        <ul class="site-footer__list">
+          <li><a href="https://bdkbandung.kemenag.go.id/" target="_blank" rel="noopener noreferrer">Website Utama BDK Bandung</a></li>
+          <li><a href="https://ppid.kemenag.go.id/" target="_blank" rel="noopener noreferrer">PPID Utama Kemenag RI</a></li>
+          <li><a href="https://www.lapor.go.id/" target="_blank" rel="noopener noreferrer">SP4N-LAPOR!</a></li>
+          <li><a href="https://komisiinformasi.go.id/" target="_blank" rel="noopener noreferrer">Komisi Informasi Pusat</a></li>
+        </ul>
       </div>
     </div>
   </footer>
+
+  <div
+    id="pdf-preview-modal"
+    class="pdf-modal"
+    hidden
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="pdf-modal-title"
+  >
+    <div class="pdf-modal__backdrop" data-close-pdf-modal="true"></div>
+    <div class="pdf-modal__dialog">
+      <div class="pdf-modal__header">
+        <div class="pdf-modal__title-wrap">
+          <span class="pixel-tag">EMBED PDF</span>
+          <h2 id="pdf-modal-title" class="pdf-modal__title">Pratinjau Dokumen</h2>
+        </div>
+        <div class="pdf-modal__actions">
+          <a id="pdf-modal-view-link" class="btn btn--secondary btn--sm" href="#" target="_blank" rel="noopener noreferrer">Buka di Tab Baru</a>
+          <a id="pdf-modal-download-link" class="btn btn--primary btn--sm" href="#" target="_blank" rel="noopener noreferrer">Unduh</a>
+          <button id="pdf-modal-close" type="button" class="btn btn--secondary btn--sm" data-close-pdf-modal="true" aria-label="Tutup pratinjau dokumen">Tutup</button>
+        </div>
+      </div>
+      <div id="pdf-modal-body" class="pdf-modal__body"></div>
+    </div>
+  </div>
 
   <script defer src="./config.js"></script>
   <script defer src="./utils.js"></script>
