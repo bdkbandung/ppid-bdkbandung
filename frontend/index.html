@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
+  <div id="top-progress-bar" class="top-progress-bar" aria-hidden="true"></div>
   <a id="skip-link" class="skip-link" href="#main-content">Langsung ke konten utama</a>
 
   <header id="site-header" class="site-header site-header--over-hero">
@@ -65,7 +66,7 @@
           <li><a class="nav-link" href="#permohonan" data-page="permohonan">Layanan Online</a></li>
           <li><a class="nav-link" href="#laporan" data-page="laporan">Laporan</a></li>
           <li class="main-nav__cta-item">
-            <a class="nav-cta" href="#permohonan/permohonan">Ajukan Permohonan</a>
+            <a class="nav-login-pill" href="#admin" data-page="admin">Masuk</a>
           </li>
         </ul>
       </nav>
@@ -150,8 +151,11 @@
     </div>
   </div>
 
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
   <script defer src="./config.js"></script>
   <script defer src="./utils.js"></script>
+  <script defer src="./admin.js"></script>
   <script defer src="./app.js"></script>
 </body>
 </html>

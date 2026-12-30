@@ -4,6 +4,7 @@
   var PPID_CONFIG = {
     // URL Deployment Web App Apps Script (/exec) aktif untuk Portal PPID BDK Bandung.
     API_BASE_URL: "https://script.google.com/macros/s/AKfycbzz0Q_R597V7TYgEOqh9smKfrHGu1qzw2aF6oqvnuoNJhRe6hT-1VDVk3oT6zRS8SH3/exec",
+    ADMIN_API_URL: "https://script.google.com/macros/s/AKfycbwYqsiXxESocUbBRw3SDMwgcphdn-PFrYcJDe2aNx24xou1yRawY7vT-oHGs5-U5Yc9/exec",
     ADMIN_EMAIL_PLACEHOLDER: "bdkbdg82@gmail.com",
 
     INSTITUTION: {
@@ -23,6 +24,13 @@
     },
 
     HERO_BG_IMAGE_URL: "",
+
+    HERO_TYPING_PROMPTS: [
+      "Cari SK PPID, DIP, atau SOP layanan...",
+      "Cari DIPA, LKJiP, atau laporan keuangan BDK...",
+      "Cari alur permohonan & keberatan informasi...",
+      "Cari kalender diklat atau laporan tahunan PPID..."
+    ],
 
     HERO_SEARCH_CHIPS: [
       { label: "SK PPID", query: "SK", route: "" },

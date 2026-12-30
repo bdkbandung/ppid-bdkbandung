@@ -1,12 +1,16 @@
 /**
- * Backend Khusus Dashboard Pelaksana PPID Pelaksana BDK Bandung (Non-Anyone).
- * Di-deploy sebagai project Apps Script terpisah di dalam PPID_BDK_Bandung_Internal_Tim
- * dengan proteksi 2 lapis: akses deployment Google + whitelist email admin di Pengaturan_Portal.
+ * Backend Khusus Dashboard Pelaksana PPID Pelaksana BDK Bandung (Token-Protected JSON API).
+ * Di-deploy sebagai project Apps Script terpisah di dalam PPID_BDK_Bandung_Internal_Tim.
+ * Autentikasi menggunakan Username + Password yang disimpan sebagai salted SHA-256 hash
+ * di PropertiesService (nol kredensial plaintext di kode maupun di GitHub), rate-limit lockout
+ * 5x gagal (15 menit), dan Session Token acak 6 jam di CacheService.
  */
 var ADMIN_CONFIG = {
   SPREADSHEET_ID: "1R0FKFfhnBGtZoN6kJCnagqRfJ_nGAoVgOTPsuFvRRD8",
   ADMIN_EMAIL: "bdkbdg82@gmail.com",
-  DEFAULT_ADMIN_EMAILS: ["bdkbdg82@gmail.com"],
+  SESSION_TTL_SECONDS: 21600,
+  LOGIN_MAX_ATTEMPTS: 5,
+  LOGIN_LOCKOUT_SECONDS: 900,
   PORTAL_PUBLIC_URL: "https://bdkbandung.github.io/ppid-bdkbandung/",
   PUBLIC_API_URL: "https://script.google.com/macros/s/AKfycbzz0Q_R597V7TYgEOqh9smKfrHGu1qzw2aF6oqvnuoNJhRe6hT-1VDVk3oT6zRS8SH3/exec",
   PUBLIC_ROOT_ID: "1mLTDwXVIa3gDhPjGKCczi71t3_MOZ0Xn",
@@ -152,90 +156,207 @@ function roundOneDecimal_(num) {
   return Math.round(num * 10) / 10;
 }
 
-function getAllowedAdminEmails_() {
-  var set = {};
-  var out = [];
-  function addEmail(raw) {
-    var e = String(raw || "").trim().toLowerCase();
-    if (e && isValidSingleEmail_(e) && !set[e]) {
-      set[e] = true;
-      out.push(e);
-    }
+function sha256Hex_(input) {
+  var raw = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(input || ""), Utilities.Charset.UTF_8);
+  var hex = "";
+  for (var i = 0; i < raw.length; i++) {
+    var b = raw[i];
+    if (b < 0) b += 256;
+    var h = b.toString(16);
+    hex += h.length === 1 ? ("0" + h) : h;
   }
-
-  for (var i = 0; i < ADMIN_CONFIG.DEFAULT_ADMIN_EMAILS.length; i++) {
-    addEmail(ADMIN_CONFIG.DEFAULT_ADMIN_EMAILS[i]);
-  }
-
-  try {
-    var ss = getSpreadsheet_();
-    var pSheet = ss.getSheetByName("Pengaturan_Portal");
-    if (pSheet && pSheet.getLastRow() > 1) {
-      var pMap = getHeaderMap_(pSheet);
-      var keyCol = (pMap.Kunci || 1) - 1;
-      var valCol = (pMap.Nilai || 2) - 1;
-      var rows = pSheet.getDataRange().getValues();
-      for (var r = 1; r < rows.length; r++) {
-        if (String(rows[r][keyCol] || "").trim().toLowerCase() === "admin_emails") {
-          var parts = String(rows[r][valCol] || "").split(/[,;\n]+/);
-          for (var p = 0; p < parts.length; p++) addEmail(parts[p]);
-        }
-      }
-    }
-  } catch (ignoreReadErr) {}
-
-  return out;
+  return hex;
 }
 
-function getCurrentUserEmail_() {
-  try {
-    var user = Session.getActiveUser();
-    return String((user && user.getEmail()) || "").trim().toLowerCase();
-  } catch (err) {
-    return "";
+function constantTimeEqual_(a, b) {
+  var sa = String(a || "");
+  var sb = String(b || "");
+  if (sa.length !== sb.length || sa.length === 0) return false;
+  var diff = 0;
+  for (var i = 0; i < sa.length; i++) {
+    diff |= sa.charCodeAt(i) ^ sb.charCodeAt(i);
   }
+  return diff === 0;
 }
 
-function assertAdminAuthorized_() {
-  var email = getCurrentUserEmail_();
-  if (!email) {
-    throw new Error("Akses ditolak: akun Anda (tidak teridentifikasi) tidak memiliki izin sebagai Pelaksana PPID BDK Bandung.");
+function jsonOut_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function getAdminProps_() {
+  return PropertiesService.getScriptProperties();
+}
+
+function isAdminConfigured_() {
+  var props = getAdminProps_();
+  return Boolean(
+    props.getProperty("ADMIN_SALT") &&
+    props.getProperty("ADMIN_USER_HASH") &&
+    props.getProperty("ADMIN_PASS_HASH")
+  );
+}
+
+function setAdminCredentials(username, password) {
+  var cleanUser = String(username || "").trim();
+  var cleanPass = String(password || "");
+  if (cleanUser.length < 3 || cleanUser.length > 64) {
+    throw new Error("Username minimal 3 karakter dan maksimal 64 karakter.");
   }
-  for (var i = 0; i < ADMIN_CONFIG.DEFAULT_ADMIN_EMAILS.length; i++) {
-    if (String(ADMIN_CONFIG.DEFAULT_ADMIN_EMAILS[i] || "").trim().toLowerCase() === email) {
-      return email;
+  if (/\s/.test(cleanUser)) {
+    throw new Error("Username tidak boleh mengandung spasi.");
+  }
+  if (cleanPass.length < 8 || cleanPass.length > 128) {
+    throw new Error("Password minimal 8 karakter dan maksimal 128 karakter.");
+  }
+  var salt = Utilities.getUuid() + ":" + new Date().getTime();
+  var userHash = sha256Hex_(salt + ":u:" + cleanUser.toLowerCase());
+  var passHash = sha256Hex_(salt + ":p:" + cleanPass);
+  var props = getAdminProps_();
+  props.setProperties({
+    ADMIN_SALT: salt,
+    ADMIN_USER_HASH: userHash,
+    ADMIN_PASS_HASH: passHash,
+    ADMIN_DISPLAY_NAME: cleanUser
+  });
+  return { ok: true, username: cleanUser };
+}
+
+function createSessionToken_(displayName) {
+  var token = Utilities.getUuid() + "-" + Utilities.getUuid();
+  var tokenKey = "admin_sess_" + sha256Hex_(token);
+  var cache = CacheService.getScriptCache();
+  cache.put(tokenKey, String(displayName || "Admin PPID"), ADMIN_CONFIG.SESSION_TTL_SECONDS);
+  return token;
+}
+
+function assertAdminToken_(token) {
+  var raw = String(token || "").trim();
+  if (!raw || raw.length < 20) {
+    throw new Error("Sesi tidak valid atau telah berakhir. Silakan masuk kembali.");
+  }
+  var cache = CacheService.getScriptCache();
+  var sessionUser = cache.get("admin_sess_" + sha256Hex_(raw));
+  if (!sessionUser) {
+    throw new Error("Sesi telah berakhir atau tidak sah. Silakan masuk kembali.");
+  }
+  return sessionUser;
+}
+
+function loginAdmin_(username, password) {
+  if (!isAdminConfigured_()) {
+    return { ok: false, error: "Akun admin belum diinisialisasi di server Apps Script." };
+  }
+  var cache = CacheService.getScriptCache();
+  var lockedUntil = Number(cache.get("admin_login_locked_until") || 0);
+  var nowMs = new Date().getTime();
+  if (lockedUntil && nowMs < lockedUntil) {
+    var waitMin = Math.max(1, Math.ceil((lockedUntil - nowMs) / 60000));
+    return { ok: false, error: "Terlalu banyak percobaan gagal. Coba lagi dalam " + waitMin + " menit." };
+  }
+
+  var u = String(username || "").trim().toLowerCase();
+  var p = String(password || "");
+  if (!u || !p) {
+    return { ok: false, error: "Username dan password wajib diisi." };
+  }
+
+  var props = getAdminProps_();
+  var salt = props.getProperty("ADMIN_SALT") || "";
+  var storedUserHash = props.getProperty("ADMIN_USER_HASH") || "";
+  var storedPassHash = props.getProperty("ADMIN_PASS_HASH") || "";
+  var displayName = props.getProperty("ADMIN_DISPLAY_NAME") || "Admin PPID";
+
+  var userOk = constantTimeEqual_(sha256Hex_(salt + ":u:" + u), storedUserHash);
+  var passOk = constantTimeEqual_(sha256Hex_(salt + ":p:" + p), storedPassHash);
+
+  if (!userOk || !passOk) {
+    var fails = Number(cache.get("admin_login_fail_count") || 0) + 1;
+    if (fails >= ADMIN_CONFIG.LOGIN_MAX_ATTEMPTS) {
+      cache.put("admin_login_locked_until", String(nowMs + ADMIN_CONFIG.LOGIN_LOCKOUT_SECONDS * 1000), ADMIN_CONFIG.LOGIN_LOCKOUT_SECONDS);
+      cache.remove("admin_login_fail_count");
+      return { ok: false, error: "Login dikunci selama 15 menit karena 5 kali percobaan gagal berturut-turut." };
     }
+    cache.put("admin_login_fail_count", String(fails), ADMIN_CONFIG.LOGIN_LOCKOUT_SECONDS);
+    return { ok: false, error: "Username atau password salah." };
   }
-  var allowed = getAllowedAdminEmails_();
-  if (allowed.indexOf(email) === -1) {
-    throw new Error("Akses ditolak: akun Anda (" + email + ") tidak memiliki izin sebagai Pelaksana PPID BDK Bandung.");
+
+  cache.remove("admin_login_fail_count");
+  cache.remove("admin_login_locked_until");
+  var token = createSessionToken_(displayName);
+  return {
+    ok: true,
+    token: token,
+    username: displayName,
+    expiresInSeconds: ADMIN_CONFIG.SESSION_TTL_SECONDS
+  };
+}
+
+function logoutAdmin_(token) {
+  var raw = String(token || "").trim();
+  if (raw) {
+    CacheService.getScriptCache().remove("admin_sess_" + sha256Hex_(raw));
   }
-  return email;
+  return { ok: true };
+}
+
+function changeAdminCredentials_(token, payload) {
+  assertAdminToken_(token);
+  var req = payload || {};
+  var currentPass = String(req.currentPassword || "");
+  var newUser = String(req.newUsername || "").trim();
+  var newPass = String(req.newPassword || "");
+
+  var props = getAdminProps_();
+  var salt = props.getProperty("ADMIN_SALT") || "";
+  var storedPassHash = props.getProperty("ADMIN_PASS_HASH") || "";
+  var currentDisplay = props.getProperty("ADMIN_DISPLAY_NAME") || "admin";
+
+  if (!constantTimeEqual_(sha256Hex_(salt + ":p:" + currentPass), storedPassHash)) {
+    return { ok: false, error: "Password saat ini tidak sesuai." };
+  }
+  var targetUser = newUser || currentDisplay;
+  try {
+    setAdminCredentials(targetUser, newPass);
+  } catch (credErr) {
+    return { ok: false, error: credErr && credErr.message ? String(credErr.message) : "Gagal memperbarui kredensial." };
+  }
+  logoutAdmin_(token);
+  var freshToken = createSessionToken_(targetUser);
+  return { ok: true, token: freshToken, username: targetUser };
 }
 
 function doGet() {
+  return jsonOut_({
+    ok: true,
+    service: "PPID BDK Bandung Admin API",
+    version: "2.0",
+    configured: isAdminConfigured_()
+  });
+}
+
+function doPost(e) {
   try {
-    assertAdminAuthorized_();
-    return HtmlService.createHtmlOutputFromFile("Admin")
-      .setTitle("Dashboard Pelaksana PPID | BDK Bandung")
-      .addMetaTag("viewport", "width=device-width, initial-scale=1")
-      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.DEFAULT);
-  } catch (authErr) {
-    var currentEmail = escapeHtml_(getCurrentUserEmail_() || "Anonim / Tidak Login");
-    var html =
-      '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-      "<title>Akses Dibatasi | Dashboard Pelaksana PPID</title>" +
-      '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;font-family:system-ui,-apple-system,sans-serif;background:#F6F8FA;color:#0B1626}.card{max-width:520px;background:#fff;border:1px solid #CBD5E1;border-top:4px solid #B91C1C;border-radius:12px;padding:28px;line-height:1.6}h1{margin:0 0 10px 0;font-size:1.35rem;color:#991B1B}p{margin:0 0 12px 0;color:#334155}code{background:#F1F5F9;padding:2px 6px;border-radius:4px}</style>' +
-      '</head><body><main class="card">' +
-      "<h1>403: Akses Dibatasi</h1>" +
-      "<p>Dashboard Pelaksana PPID BDK Bandung hanya dapat diakses oleh akun Google resmi yang terdaftar pada daftar admin PPID.</p>" +
-      "<p>Akun terdeteksi saat ini: <code>" + currentEmail + "</code></p>" +
-      "<p>Silakan masuk menggunakan akun resmi pengelola PPID BDK Bandung atau hubungi admin untuk mendaftarkan akun Anda di tab <code>Pengaturan_Portal</code> (kunci <code>admin_emails</code>).</p>" +
-      "</main></body></html>";
-    return HtmlService.createHtmlOutput(html)
-      .setTitle("Akses Dibatasi | Dashboard Pelaksana PPID")
-      .addMetaTag("viewport", "width=device-width, initial-scale=1")
-      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.DEFAULT);
+    var rawBody = e && e.postData && e.postData.contents ? String(e.postData.contents) : "{}";
+    var body = JSON.parse(rawBody);
+    var action = String(body.action || "").trim();
+    var token = String(body.token || "").trim();
+    var payload = body.payload !== undefined ? body.payload : body;
+
+    if (action === "login") return jsonOut_(loginAdmin_(payload.username, payload.password));
+    if (action === "logout") return jsonOut_(logoutAdmin_(token));
+    if (action === "changeCredentials") return jsonOut_(changeAdminCredentials_(token, payload));
+    if (action === "bootstrap") return jsonOut_(getAdminBootstrap(token));
+    if (action === "updateTicketResponse") return jsonOut_(updateTicketResponse(payload, token));
+    if (action === "savePortalSettings") return jsonOut_(savePortalSettings(payload.updates || payload, token));
+    if (action === "saveOfficialRecord") return jsonOut_(saveOfficialRecord(payload, token));
+    if (action === "saveBeritaRecord") return jsonOut_(saveBeritaRecord(payload, token));
+    if (action === "uploadDriveAsset") return jsonOut_(uploadDriveAsset(payload, token));
+    if (action === "refreshPublicPortalCache") return jsonOut_(refreshPublicPortalCache(token));
+    return jsonOut_({ ok: false, error: "Aksi API admin tidak dikenal." });
+  } catch (err) {
+    var msg = err && err.message ? String(err.message) : "Terjadi kesalahan pada server admin.";
+    var unauthorized = /Sesi|Akses ditolak/i.test(msg);
+    return jsonOut_({ ok: false, unauthorized: unauthorized, error: msg });
   }
 }
 
@@ -258,17 +379,16 @@ function refreshPublicPortalCache_() {
   }
 }
 
-function refreshPublicPortalCache() {
-  assertAdminAuthorized_();
+function refreshPublicPortalCache(token) {
+  assertAdminToken_(token);
   var res = refreshPublicPortalCache_();
   return { ok: true, refreshed: res.refreshed, detail: res.detail };
 }
 
-function getAdminBootstrap() {
-  var userEmail = assertAdminAuthorized_();
+function getAdminBootstrap(token) {
+  var adminUser = assertAdminToken_(token);
   var ss = getSpreadsheet_();
   var tz = ss.getSpreadsheetTimeZone();
-  var adminEmails = getAllowedAdminEmails_();
 
   var permohonan = [];
   var pSheet = ss.getSheetByName("Permohonan");
@@ -394,7 +514,6 @@ function getAdminBootstrap() {
   };
 
   var settings = [];
-  var hasAdminEmailsRow = false;
   var sSheet = ss.getSheetByName("Pengaturan_Portal");
   if (sSheet && sSheet.getLastRow() > 1) {
     var sMap = getHeaderMap_(sSheet);
@@ -402,7 +521,6 @@ function getAdminBootstrap() {
     for (var si = 1; si < sRows.length; si++) {
       var key = String(sRows[si][(sMap.Kunci || 1) - 1] || "").trim();
       if (!key) continue;
-      if (key === "admin_emails") hasAdminEmailsRow = true;
       var imgRaw = String(sRows[si][(sMap.Link_GDrive_Gambar || 3) - 1] || "").trim();
       settings.push({
         rowNumber: si + 1,
@@ -413,16 +531,6 @@ function getAdminBootstrap() {
         description: String(sRows[si][(sMap.Keterangan || 4) - 1] || "").trim()
       });
     }
-  }
-  if (!hasAdminEmailsRow) {
-    settings.push({
-      rowNumber: 0,
-      key: "admin_emails",
-      value: adminEmails.join(", "),
-      imageLink: "",
-      imagePreviewUrl: "",
-      description: "Daftar email Google yang diizinkan mengakses Dashboard Pelaksana PPID (pisahkan dengan koma)"
-    });
   }
 
   var officials = [];
@@ -475,8 +583,7 @@ function getAdminBootstrap() {
 
   return {
     ok: true,
-    userEmail: userEmail,
-    adminEmails: adminEmails,
+    username: adminUser,
     remainingMailQuota: MailApp.getRemainingDailyQuota(),
     portalUrl: ADMIN_CONFIG.PORTAL_PUBLIC_URL,
     spreadsheetUrl: "https://docs.google.com/spreadsheets/d/" + ADMIN_CONFIG.SPREADSHEET_ID + "/edit",
@@ -534,8 +641,8 @@ function safeSendEmailResult_(to, subject, body, attachments) {
   }
 }
 
-function updateTicketResponse(input) {
-  assertAdminAuthorized_();
+function updateTicketResponse(input, token) {
+  assertAdminToken_(token);
   var req = input || {};
   var isKeb = String(req.type || "").toLowerCase() === "keberatan";
   var sheetName = isKeb ? "Keberatan" : "Permohonan";
@@ -746,8 +853,8 @@ function updateTicketResponse(input) {
   };
 }
 
-function savePortalSettings(updates) {
-  assertAdminAuthorized_();
+function savePortalSettings(updates, token) {
+  assertAdminToken_(token);
   var items = Array.isArray(updates) ? updates : [];
   if (items.length === 0) return { ok: false, error: "Tidak ada pengaturan yang diubah." };
 
@@ -805,8 +912,8 @@ function savePortalSettings(updates) {
   return { ok: true, updatedCount: updatedCount, cacheRefreshed: cacheRes.refreshed };
 }
 
-function saveOfficialRecord(record) {
-  assertAdminAuthorized_();
+function saveOfficialRecord(record, token) {
+  assertAdminToken_(token);
   var rec = record || {};
   var role = String(rec.role || "").trim();
   var name = String(rec.name || "").trim();
@@ -858,8 +965,8 @@ function saveOfficialRecord(record) {
   return { ok: true, rowNumber: targetRow, cacheRefreshed: cacheRes.refreshed };
 }
 
-function saveBeritaRecord(record) {
-  assertAdminAuthorized_();
+function saveBeritaRecord(record, token) {
+  assertAdminToken_(token);
   var rec = record || {};
   var title = String(rec.title || "").trim();
   var link = String(rec.link || "").trim();
@@ -914,8 +1021,8 @@ function saveBeritaRecord(record) {
   return { ok: true, rowNumber: targetRow, cacheRefreshed: cacheRes.refreshed };
 }
 
-function uploadDriveAsset(input) {
-  assertAdminAuthorized_();
+function uploadDriveAsset(input, token) {
+  assertAdminToken_(token);
   var req = input || {};
   var targetKey = String(req.targetKey || "").trim();
   var rawB64 = stripDataUrlPrefix_(req.base64);

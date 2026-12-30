@@ -858,6 +858,7 @@
         "</p>" +
         '<div class="action-row">' +
         '<a class="btn btn--primary" href="#permohonan/status?tiket=' + encodeURIComponent(s.ticketNumber || "") + '">Cek Status Tiket Sekarang</a>' +
+        '<button type="button" class="btn btn--secondary" data-copy-text="' + esc(s.ticketNumber) + '">Salin Nomor Tiket</button>' +
         '<button type="button" class="btn btn--secondary" data-action="reset-permohonan">Ajukan Permohonan Lain</button>' +
         "</div>" +
         "</div>"
@@ -967,6 +968,7 @@
         "</p>" +
         '<div class="action-row">' +
         '<a class="btn btn--primary" href="#permohonan/status?tiket=' + encodeURIComponent(s.ticketNumber || "") + '">Cek Status Tiket</a>' +
+        '<button type="button" class="btn btn--secondary" data-copy-text="' + esc(s.ticketNumber) + '">Salin Nomor Tiket</button>' +
         '<button type="button" class="btn btn--secondary" data-action="reset-keberatan">Kirim Keberatan Lain</button>' +
         "</div>" +
         "</div>"
@@ -1105,7 +1107,7 @@
         resultHtml =
           '<div class="card card--soft stack-md" role="status">' +
           '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">' +
-          '<strong class="mono" style="font-size:1.15rem">' + esc(t.ticketNumber) + "</strong>" +
+          '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><strong class="mono" style="font-size:1.15rem">' + esc(t.ticketNumber) + '</strong><button type="button" class="btn btn--secondary btn--sm" data-copy-text="' + esc(t.ticketNumber) + '">Salin</button></div>' +
           '<span class="badge ' + statusBadgeClass(t.status) + '">' + esc(t.status) + "</span>" +
           "</div>" +
           renderTicketTimeline(t, config) +
@@ -1337,7 +1339,8 @@
       "beranda": "Beranda",
       "profil": "Profil PPID",
       "standar-layanan": "Standar Layanan & Regulasi",
-      "laporan": "Laporan Layanan"
+      "laporan": "Laporan Layanan",
+      "admin": "Masuk & Dashboard Pelaksana"
     };
     if (r.page === "informasi") {
       var infoLabels = {
@@ -1369,6 +1372,7 @@
     if (page === "standar-layanan") return renderStandarLayanan(state, config);
     if (page === "permohonan") return renderPermohonanSection(state, route.tab, config, params);
     if (page === "laporan") return renderLaporan(state, config);
+    if (page === "admin") return root.PPIDAdmin ? root.PPIDAdmin.render(route) : "";
     return renderBeranda(state, config);
   }
 
@@ -1624,11 +1628,127 @@
       statusResult: null
     };
 
+    var typingTimerId = null;
+    var progressTimerId = null;
+    var topProgressEl = document.getElementById("top-progress-bar");
+    var toastRegionEl = document.getElementById("toast-region");
+
+    function showToast(type, title, desc) {
+      if (!toastRegionEl) return;
+      var item = document.createElement("div");
+      item.className = "toast toast--" + (type || "info");
+      item.setAttribute("role", type === "error" ? "alert" : "status");
+      var escFn = utils.escapeHtml;
+      item.innerHTML =
+        '<div class="toast__body">' +
+        '<strong class="toast__title">' + escFn(title || "") + "</strong>" +
+        (desc ? '<span class="toast__desc">' + escFn(desc) + "</span>" : "") +
+        "</div>" +
+        '<button type="button" class="toast__close" aria-label="Tutup notifikasi">&times;</button>' +
+        '<span class="toast__bar" aria-hidden="true"></span>';
+      item.querySelector(".toast__close").addEventListener("click", function () {
+        if (item.parentNode) item.parentNode.removeChild(item);
+      });
+      toastRegionEl.appendChild(item);
+      setTimeout(function () {
+        item.classList.add("is-leaving");
+        setTimeout(function () {
+          if (item.parentNode) item.parentNode.removeChild(item);
+        }, 220);
+      }, 4200);
+    }
+
+    root.PPIDToast = { show: showToast };
+
+    function triggerTopProgress() {
+      if (!topProgressEl) return;
+      if (progressTimerId) clearTimeout(progressTimerId);
+      topProgressEl.classList.remove("is-done");
+      topProgressEl.classList.remove("is-active");
+      void topProgressEl.offsetWidth;
+      topProgressEl.classList.add("is-active");
+      progressTimerId = setTimeout(function () {
+        topProgressEl.classList.add("is-done");
+        progressTimerId = setTimeout(function () {
+          topProgressEl.classList.remove("is-active", "is-done");
+        }, 260);
+      }, 280);
+    }
+
+    function stopHeroTypingEffect() {
+      if (typingTimerId !== null) {
+        clearTimeout(typingTimerId);
+        typingTimerId = null;
+      }
+    }
+
+    function initHeroTypingEffect() {
+      stopHeroTypingEffect();
+      if (prefersReducedMotion) return;
+      var inputEl = document.getElementById("global-search-input");
+      if (!inputEl) return;
+      var prompts = Array.isArray(config.HERO_TYPING_PROMPTS) && config.HERO_TYPING_PROMPTS.length > 0
+        ? config.HERO_TYPING_PROMPTS
+        : [
+            "Cari SK PPID, DIP, atau SOP layanan...",
+            "Cari DIPA, LKJiP, atau laporan keuangan BDK...",
+            "Cari alur permohonan & keberatan informasi..."
+          ];
+      var pIdx = 0;
+      var cIdx = 0;
+      var deleting = false;
+
+      function tick() {
+        var cur = document.getElementById("global-search-input");
+        if (!cur) {
+          stopHeroTypingEffect();
+          return;
+        }
+        if (document.activeElement === cur || String(cur.value || "").trim() !== "") {
+          typingTimerId = setTimeout(tick, 600);
+          return;
+        }
+        var text = prompts[pIdx];
+        if (!deleting) {
+          cIdx++;
+          cur.setAttribute("placeholder", text.slice(0, cIdx) + (cIdx < text.length ? "|" : ""));
+          if (cIdx >= text.length) {
+            deleting = true;
+            typingTimerId = setTimeout(tick, 1850);
+          } else {
+            typingTimerId = setTimeout(tick, 44);
+          }
+        } else {
+          cIdx--;
+          cur.setAttribute("placeholder", text.slice(0, Math.max(0, cIdx)) + "|");
+          if (cIdx <= 0) {
+            deleting = false;
+            pIdx = (pIdx + 1) % prompts.length;
+            typingTimerId = setTimeout(tick, 320);
+          } else {
+            typingTimerId = setTimeout(tick, 22);
+          }
+        }
+      }
+      typingTimerId = setTimeout(tick, 400);
+    }
+
     function syncHeaderStyle(page) {
       if (!headerEl) return;
       var isHome = page === "beranda";
       headerEl.classList.toggle("site-header--home", isHome);
-      headerEl.classList.toggle("site-header--over-hero", isHome && (window.scrollY || 0) < 48);
+      if (!isHome) {
+        headerEl.classList.remove("site-header--over-hero");
+        return;
+      }
+      var heroEl = document.querySelector(".nimbus-hero");
+      if (!heroEl) {
+        headerEl.classList.toggle("site-header--over-hero", (window.scrollY || 0) < 48);
+        return;
+      }
+      var heroBottom = heroEl.getBoundingClientRect().bottom;
+      var headerHeight = headerEl.offsetHeight || 68;
+      headerEl.classList.toggle("site-header--over-hero", heroBottom > headerHeight + 4);
     }
 
     function stopHeroDither() {
@@ -1724,7 +1844,7 @@
 
     function syncActiveNav(page) {
       if (!navEl) return;
-      var links = navEl.querySelectorAll(".nav-link");
+      var links = navEl.querySelectorAll(".nav-link, .nav-login-pill");
       for (var i = 0; i < links.length; i++) {
         var link = links[i];
         var active = link.getAttribute("data-page") === page;
@@ -1754,22 +1874,36 @@
       }
     }
 
-    function render() {
+    function render(animatePage) {
       syncDynamicChrome();
       var route = utils.parseHashRoute(window.location.hash);
       applyRoutePrefillToState(state, route);
       syncActiveNav(route.page);
-      syncHeaderStyle(route.page);
       document.title = getPageTitle(route, config);
       appEl.innerHTML = renderAppPage(route, state, config);
+      if (animatePage && !prefersReducedMotion) {
+        appEl.classList.remove("page-enter");
+        void appEl.offsetWidth;
+        appEl.classList.add("page-enter");
+      }
+      syncHeaderStyle(route.page);
       if (route.page === "beranda") {
         initHeroDitherCanvas();
+        initHeroTypingEffect();
       } else {
         stopHeroDither();
+        stopHeroTypingEffect();
+      }
+      if (route.page === "admin" && root.PPIDAdmin && typeof root.PPIDAdmin.mount === "function") {
+        root.PPIDAdmin.mount(appEl, config, function () { render(false); });
       }
     }
 
     window.addEventListener("scroll", function () {
+      var route = utils.parseHashRoute(window.location.hash);
+      syncHeaderStyle(route.page);
+    }, { passive: true });
+    window.addEventListener("resize", function () {
       var route = utils.parseHashRoute(window.location.hash);
       syncHeaderStyle(route.page);
     }, { passive: true });
@@ -1924,7 +2058,8 @@
       var nextRoute = utils.parseHashRoute(window.location.hash);
       var pageChanged = nextRoute.page !== lastRenderedPage;
       lastRenderedPage = nextRoute.page;
-      render();
+      triggerTopProgress();
+      render(pageChanged);
       if (pageChanged && typeof window.scrollTo === "function") {
         window.scrollTo(0, 0);
       }
@@ -1933,6 +2068,29 @@
     });
 
     appEl.addEventListener("click", function (e) {
+      var copyBtn = e.target.closest("[data-copy-text]");
+      if (copyBtn) {
+        var textToCopy = copyBtn.getAttribute("data-copy-text") || "";
+        if (!textToCopy) return;
+        var origText = copyBtn.getAttribute("data-orig-label") || copyBtn.textContent;
+        copyBtn.setAttribute("data-orig-label", origText);
+        var doneCopy = function () {
+          copyBtn.classList.add("btn--copied");
+          copyBtn.textContent = "Tersalin!";
+          showToast("success", "Disalin ke clipboard", textToCopy);
+          setTimeout(function () {
+            copyBtn.classList.remove("btn--copied");
+            copyBtn.textContent = origText;
+          }, 2000);
+        };
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(textToCopy).then(doneCopy).catch(doneCopy);
+        } else {
+          doneCopy();
+        }
+        return;
+      }
+
       var previewBtn = e.target.closest("[data-preview-doc-id]");
       if (previewBtn) {
         var docObj = findDocById(

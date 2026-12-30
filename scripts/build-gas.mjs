@@ -11,6 +11,7 @@ export function bundleForGas(frontendDir) {
   const cssPath = path.join(frontendDir, "styles.css");
   const configPath = path.join(frontendDir, "config.js");
   const utilsPath = path.join(frontendDir, "utils.js");
+  const adminPath = path.join(frontendDir, "admin.js");
   const appPath = path.join(frontendDir, "app.js");
   const logoPath = path.join(frontendDir, "assets", "logo-kemenag.png");
 
@@ -18,6 +19,7 @@ export function bundleForGas(frontendDir) {
   const css = fs.readFileSync(cssPath, "utf8");
   const configJs = escapeScriptCloseTags(fs.readFileSync(configPath, "utf8"));
   const utilsJs = escapeScriptCloseTags(fs.readFileSync(utilsPath, "utf8"));
+  const adminJs = fs.existsSync(adminPath) ? escapeScriptCloseTags(fs.readFileSync(adminPath, "utf8")) : "";
   const appJs = escapeScriptCloseTags(fs.readFileSync(appPath, "utf8"));
 
   if (fs.existsSync(logoPath)) {
@@ -52,6 +54,9 @@ export function bundleForGas(frontendDir) {
     () => `<script>\n${utilsJs}\n</script>`,
     "utils.js"
   );
+  if (/<script\s+defer\s+src=["']\.\/admin\.js["']\s*><\/script>/i.test(html)) {
+    html = html.replace(/<script\s+defer\s+src=["']\.\/admin\.js["']\s*><\/script>/i, () => `<script>\n${adminJs}\n</script>`);
+  }
   html = replaceRequired(
     html,
     /<script\s+defer\s+src=["']\.\/app\.js["']\s*><\/script>/i,

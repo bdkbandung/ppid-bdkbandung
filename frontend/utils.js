@@ -105,6 +105,11 @@
     if (page === "permohonan") {
       return { page: "permohonan", tab: normalizePermohonanTab(sub), params: params };
     }
+    if (page === "admin") {
+      var adminKey = String(sub || "").trim().toLowerCase();
+      var adminTab = (adminKey === "keberatan" || adminKey === "feedback" || adminKey === "cms") ? adminKey : "permohonan";
+      return { page: "admin", tab: adminTab, params: params };
+    }
     return { page: "beranda", tab: null, params: {} };
   }
 
