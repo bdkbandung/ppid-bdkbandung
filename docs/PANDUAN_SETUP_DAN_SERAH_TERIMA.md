@@ -156,8 +156,8 @@ Dashboard Pelaksana PPID ditempatkan pada project Apps Script terpisah agar endp
 Karena `Who has access` disetel `Only myself`, akun pemilik (`bdkbdg82@gmail.com`) wajib menjadi akun tunggal atau akun pertama (`/u/0/`) di Profil Chrome / jendela Incognito saat membuka URL Dashboard (menghindari bug multi-login Google Apps Script yang mengembalikan 404 pada `/u/1/`).
 
 ### 2. Menambah Akun PPID Resmi di Masa Depan
-1. **Opsi 1 (Transfer penuh ke 1 akun resmi PPID, paling ketat):** pindahkan kepemilikan `PPID_BDK_Bandung_Admin` ke akun resmi PPID, perbarui `ADMIN_CONFIG.OWNER_EMAIL` di `gas-admin/Code.gs`, jalankan ulang otorisasi OAuth, dan deploy ulang tetap dengan `Only myself`.
+1. **Opsi 1 (Transfer penuh ke 1 akun resmi PPID, paling ketat):** pindahkan kepemilikan `PPID_BDK_Bandung_Admin` ke akun resmi PPID, perbarui `ADMIN_CONFIG.ADMIN_EMAIL` dan `ADMIN_CONFIG.DEFAULT_ADMIN_EMAILS` di `gas-admin/Code.gs`, jalankan ulang otorisasi OAuth, dan deploy ulang tetap dengan `Only myself`.
 2. **Opsi 2 (Mendukung beberapa akun petugas PPID sekaligus):**
+   - Bagikan akses **Editor** pada folder `PPID_BDK_Bandung_Internal_Tim` (termasuk `PPID_BDK_Bandung_Database` dan `Jawaban_Permohonan_Private`) serta folder `PPID_BDK_Bandung_Publik` ke akun petugas PPID resmi tersebut.
    - Tambahkan daftar alamat email petugas (dipisah koma) pada tab `Pengaturan_Portal` kunci **`admin_emails`**.
-   - Pada `gas-admin/appsscript.json` dan dialog Deploy Web App, ubah `Who has access` menjadi **Anyone with a Google account** (`ANYONE`), sedangkan `assertAdminAuthorized_()` di `gas-admin/Code.gs` tetap memblokir setiap email di luar daftar `admin_emails` dengan halaman `403 Akses Dibatasi`.
-   - *(Catatan: pada akun Gmail konsumen non-Workspace, pastikan `Execute as` tetap diuji agar `Session.getActiveUser().getEmail()` terbaca untuk akun yang berwenang.)*
+   - Pada `gas-admin/appsscript.json` dan dialog Deploy Web App, ubah **`Execute as`** menjadi **User accessing the web app (`USER_ACCESSING`)** dan **`Who has access`** menjadi **Anyone with a Google account (`ANYONE`)**, sehingga `Session.getActiveUser().getEmail()` terbaca untuk setiap akun petugas yang berwenang, sementara `assertAdminAuthorized_()` di `gas-admin/Code.gs` tetap memblokir setiap email di luar daftar `admin_emails` dengan halaman `403 Akses Dibatasi`.

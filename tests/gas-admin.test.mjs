@@ -468,3 +468,143 @@ test("gas-admin/Admin.html memenuhi kontrak 4 tab, upload PDF/gambar, ekspor CSV
   assert.doesNotThrow(() => new vm.Script(scriptMatch[1], { filename: "Admin.html" }), "JS inline di Admin.html wajib valid tanpa syntax error");
   assert.ok(scriptMatch[1].includes("csvCell") && scriptMatch[1].includes("escapeHtml"), "Harus memiliki helper sanitasi CSV dan HTML escaping");
 });
+
+test("Review Fix I-1..I-8: otorisasi tanpa sentuh Sheets untuk anonim, sanitasi formula & URL, Feedback denominator, clear answerLink, PDF >15MB, kuota 0, uploadDriveAsset guard, dan Admin.html UX", () => {
+  // I-1: Anonymous session must be rejected BEFORE calling SpreadsheetApp.openById across ALL 7 RPCs
+  let openByIdCount = 0;
+  const anonEnv = createMockAdminGasEnv({ activeEmail: "" });
+  const origOpenById = anonEnv.context.SpreadsheetApp.openById;
+  anonEnv.context.SpreadsheetApp.openById = function (id) {
+    openByIdCount++;
+    return origOpenById(id);
+  };
+  assert.throws(() => anonEnv.context.getAdminBootstrap(), /Akses ditolak/i);
+  assert.throws(() => anonEnv.context.updateTicketResponse({ type: "permohonan", ticketNumber: "PPID-2026-0001", status: "Selesai", statusNote: "x" }), /Akses ditolak/i);
+  assert.throws(() => anonEnv.context.savePortalSettings([]), /Akses ditolak/i);
+  assert.throws(() => anonEnv.context.saveOfficialRecord({ role: "a", name: "b" }), /Akses ditolak/i);
+  assert.throws(() => anonEnv.context.saveBeritaRecord({ title: "a", link: "https://example.com" }), /Akses ditolak/i);
+  assert.throws(() => anonEnv.context.uploadDriveAsset({ targetKey: "standar", name: "a.pdf", base64: "" }), /Akses ditolak/i);
+  assert.throws(() => anonEnv.context.refreshPublicPortalCache(), /Akses ditolak/i);
+  assert.equal(openByIdCount, 0, "I-1: sesi anonim tidak boleh membuka Spreadsheet sama sekali");
+
+  // I-2: answerLink must reject formula/javascript schemes, savePortalSettings key neutralized, sanitizeSheetText_ handles leading \t/\r/\n
+  const env = createMockAdminGasEnv({ activeEmail: "bdkbdg82@gmail.com" });
+  const badFormulaLink = env.context.updateTicketResponse({
+    type: "permohonan",
+    ticketNumber: "PPID-2026-0001",
+    status: "Diproses",
+    statusNote: "\n=SUM(A1)",
+    answerLink: "=HYPERLINK(\"https://evil.test\",\"klik\")",
+    sendEmail: false
+  });
+  assert.equal(badFormulaLink.ok, false, "I-2: answerLink dengan formula/non-https wajib ditolak");
+
+  const badJsLink = env.context.updateTicketResponse({
+    type: "permohonan",
+    ticketNumber: "PPID-2026-0001",
+    status: "Diproses",
+    statusNote: "ok",
+    answerLink: "javascript:alert(1)",
+    sendEmail: false
+  });
+  assert.equal(badJsLink.ok, false, "I-2: answerLink javascript: wajib ditolak");
+
+  assert.ok(env.context.sanitizeSheetText_("\n=CMD()").startsWith("'"), "I-2: leading newline+formula harus dinetralkan");
+  assert.ok(env.context.sanitizeSheetText_("\t+1+1").startsWith("'"), "I-2: leading tab+plus harus dinetralkan");
+  assert.ok(env.context.sanitizeSheetText_("-2+3").startsWith("'"), "I-2: leading minus harus dinetralkan");
+  assert.ok(env.context.sanitizeSheetText_("@SUM(1)").startsWith("'"), "I-2: leading @ harus dinetralkan");
+
+  env.context.savePortalSettings([{ key: "=EVIL_KEY", value: "@val", imageLink: "" }]);
+  const pengaturanRows = env.sheetsData.Pengaturan_Portal;
+  const lastKey = pengaturanRows[pengaturanRows.length - 1][0];
+  assert.ok(String(lastKey).startsWith("'"), "I-2: key baru di savePortalSettings harus dinetralkan dari formula");
+
+  // I-3: Feedback summary must ignore blank/out-of-range scores and not coerce "" to 0
+  env.sheetsData.Feedback.push(
+    ["2026-12-30 10:00:00", "PPID-2026-0002", "Permohonan", "a@b.com", "", "", "", "Ya", "Kosong", "Selesai"],
+    ["2026-12-30 10:05:00", "PPID-2026-0003", "Permohonan", "c@d.com", 4, "", 5, "Sebagian", "Parsial", "Selesai"]
+  );
+  const boot = env.context.getAdminBootstrap();
+  assert.equal(boot.ok, true);
+  assert.equal(boot.feedbackSummary.count, 2, "I-3: baris skor kosong tidak boleh masuk denominator");
+  assert.equal(boot.feedbackSummary.avgScore, 4.5, "I-3: rata-rata keseluruhan (5+4)/2 = 4.5");
+  assert.equal(boot.feedbackSummary.avgSpeed, 4, "I-3: skor kecepatan kosong tidak boleh dihitung sebagai 0 (tetap 4 dari baris valid)");
+  assert.equal(boot.feedbackSummary.avgEase, 5, "I-3: rata-rata kemudahan (5+5)/2 = 5");
+
+  // I-6: Clearing answerLink with "" clears the stored link in Sheets
+  env.sheetsData.Permohonan[1][20] = "https://drive.google.com/file/d/OLD_ID/view";
+  const cleared = env.context.updateTicketResponse({
+    type: "permohonan",
+    ticketNumber: "PPID-2026-0001",
+    status: "Diproses",
+    statusNote: "Menghapus tautan lama",
+    answerLink: "",
+    sendEmail: false
+  });
+  assert.equal(cleared.ok, true);
+  assert.equal(cleared.answerLink, "", "I-6: answerLink kosong eksplisit harus menghapus link lama");
+  assert.equal(env.sheetsData.Permohonan[1][20], "");
+
+  // I-8: PDF > 15 MB rejected in updateTicketResponse & mailQuota = 0 still persists Sheets
+  const tooBigPdf = Buffer.alloc(15 * 1024 * 1024 + 16, 0x20);
+  tooBigPdf.write("%PDF-1.4\n", 0, "ascii");
+  const bigRes = env.context.updateTicketResponse({
+    type: "permohonan",
+    ticketNumber: "PPID-2026-0001",
+    status: "Selesai",
+    statusNote: "PDF terlalu besar",
+    pdfUpload: { name: "besar.pdf", mimeType: "application/pdf", base64: tooBigPdf.toString("base64") },
+    sendEmail: true
+  });
+  assert.equal(bigRes.ok, false, "I-8: PDF > 15 MB wajib ditolak");
+
+  const zeroQuotaEnv = createMockAdminGasEnv({ activeEmail: "bdkbdg82@gmail.com", mailQuota: 0 });
+  const quotaRes = zeroQuotaEnv.context.updateTicketResponse({
+    type: "permohonan",
+    ticketNumber: "PPID-2026-0001",
+    status: "Diproses",
+    statusNote: "Tetap tersimpan saat kuota 0",
+    sendEmail: true
+  });
+  assert.equal(quotaRes.ok, true);
+  assert.equal(quotaRes.emailSent, false);
+  assert.match(quotaRes.notifText, /kuota/i);
+  assert.equal(zeroQuotaEnv.sheetsData.Permohonan[1][15], "Diproses");
+
+  // I-8: uploadDriveAsset rejects fake image, fake PDF, oversized image (>5MB)
+  const fakeImg = env.context.uploadDriveAsset({
+    targetKey: "assets",
+    name: "xss.png",
+    mimeType: "image/png",
+    base64: Buffer.from("<svg onload=alert(1)>").toString("base64")
+  });
+  assert.equal(fakeImg.ok, false, "I-8: uploadDriveAsset wajib tolak SVG/HTML disamarkan sebagai PNG");
+
+  const fakePdfAsset = env.context.uploadDriveAsset({
+    targetKey: "standar",
+    name: "sop.pdf",
+    mimeType: "application/pdf",
+    base64: Buffer.from("<html>fake</html>").toString("base64")
+  });
+  assert.equal(fakePdfAsset.ok, false, "I-8: uploadDriveAsset wajib tolak HTML disamarkan sebagai PDF");
+
+  const bigImgBuf = Buffer.alloc(5 * 1024 * 1024 + 16, 0x00);
+  bigImgBuf[0] = 0x89; bigImgBuf[1] = 0x50; bigImgBuf[2] = 0x4e; bigImgBuf[3] = 0x47;
+  const bigImg = env.context.uploadDriveAsset({
+    targetKey: "assets",
+    name: "besar.png",
+    mimeType: "image/png",
+    base64: bigImgBuf.toString("base64")
+  });
+  assert.equal(bigImg.ok, false, "I-8: uploadDriveAsset wajib tolak gambar > 5 MB");
+
+  // I-2, I-4, I-5: Admin.html csvCell neutralizes leading newline+formula, search updates targeted list container, CMS forms guard double-submit
+  const html = fs.readFileSync(path.resolve("gas-admin/Admin.html"), "utf8");
+  const csvMatch = html.match(/function csvCell\(val\) \{[\s\S]*?\n      \}/);
+  assert.ok(csvMatch, "csvCell harus ditemukan di Admin.html");
+  const csvFn = new vm.Script("(" + csvMatch[0] + ")").runInNewContext({});
+  assert.equal(csvFn("\n=1+1"), "\"'\n=1+1\"", "I-2: csvCell harus menetralkan awalan newline + formula");
+  assert.equal(csvFn(" =SUM(A1)"), "\"' =SUM(A1)\"", "I-2: csvCell harus menetralkan awalan spasi + formula");
+  assert.ok(html.includes('id="ticket-list-container"'), "I-5: pencarian tiket wajib memperbarui kontainer daftar tanpa menghancurkan form detail");
+  assert.ok(html.includes("if (state.submittingCms) return;"), "I-4: form pejabat dan berita wajib menolak double-submit saat submittingCms aktif");
+});

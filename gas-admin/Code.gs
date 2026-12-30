@@ -60,10 +60,10 @@ function escapeHtml_(str) {
 }
 
 function sanitizeSheetText_(val) {
-  var s = String(val === null || val === undefined ? "" : val).trim();
+  var raw = String(val === null || val === undefined ? "" : val);
+  var s = raw.trim();
   if (!s) return "";
-  var first = s.charAt(0);
-  if (first === "=" || first === "+" || first === "-" || first === "@" || first === "\t" || first === "\r") {
+  if (/^[\s\t\r\n]*[=+\-@]|^[\t\r\n]/.test(raw)) {
     return "'" + s;
   }
   return s;
@@ -198,9 +198,17 @@ function getCurrentUserEmail_() {
 
 function assertAdminAuthorized_() {
   var email = getCurrentUserEmail_();
+  if (!email) {
+    throw new Error("Akses ditolak: akun Anda (tidak teridentifikasi) tidak memiliki izin sebagai Pelaksana PPID BDK Bandung.");
+  }
+  for (var i = 0; i < ADMIN_CONFIG.DEFAULT_ADMIN_EMAILS.length; i++) {
+    if (String(ADMIN_CONFIG.DEFAULT_ADMIN_EMAILS[i] || "").trim().toLowerCase() === email) {
+      return email;
+    }
+  }
   var allowed = getAllowedAdminEmails_();
-  if (!email || allowed.indexOf(email) === -1) {
-    throw new Error("Akses ditolak: akun Anda (" + (email || "tidak teridentifikasi") + ") tidak memiliki izin sebagai Pelaksana PPID BDK Bandung.");
+  if (allowed.indexOf(email) === -1) {
+    throw new Error("Akses ditolak: akun Anda (" + email + ") tidak memiliki izin sebagai Pelaksana PPID BDK Bandung.");
   }
   return email;
 }
@@ -332,6 +340,9 @@ function getAdminBootstrap() {
   var sumEase = 0;
   var yesCount = 0;
   var fSheet = ss.getSheetByName("Feedback");
+  var validFbCount = 0;
+  var speedCount = 0;
+  var easeCount = 0;
   if (fSheet && fSheet.getLastRow() > 1) {
     var fMap = getHeaderMap_(fSheet);
     var fRows = fSheet.getDataRange().getValues();
@@ -339,14 +350,24 @@ function getAdminBootstrap() {
       var fr = fRows[f];
       var fTicket = String(fr[(fMap.Nomor_Tiket || 2) - 1] || "").trim();
       if (!fTicket) continue;
-      var sOver = Number(fr[(fMap.Skor_Keseluruhan || 5) - 1]);
-      var sSpd = Number(fr[(fMap.Skor_Kecepatan || 6) - 1]);
-      var sEas = Number(fr[(fMap.Skor_Kemudahan || 7) - 1]);
+      var rawOver = fr[(fMap.Skor_Keseluruhan || 5) - 1];
+      var rawSpd = fr[(fMap.Skor_Kecepatan || 6) - 1];
+      var rawEas = fr[(fMap.Skor_Kemudahan || 7) - 1];
+      var sOver = rawOver === "" || rawOver === null || rawOver === undefined ? NaN : Number(rawOver);
+      var sSpd = rawSpd === "" || rawSpd === null || rawSpd === undefined ? NaN : Number(rawSpd);
+      var sEas = rawEas === "" || rawEas === null || rawEas === undefined ? NaN : Number(rawEas);
       var matchVal = String(fr[(fMap.Informasi_Sesuai || 8) - 1] || "").trim();
       if (!isNaN(sOver) && sOver >= 1 && sOver <= 5) {
+        validFbCount++;
         sumOverall += sOver;
-        sumSpeed += isNaN(sSpd) ? sOver : sSpd;
-        sumEase += isNaN(sEas) ? sOver : sEas;
+        if (!isNaN(sSpd) && sSpd >= 1 && sSpd <= 5) {
+          sumSpeed += sSpd;
+          speedCount++;
+        }
+        if (!isNaN(sEas) && sEas >= 1 && sEas <= 5) {
+          sumEase += sEas;
+          easeCount++;
+        }
         if (matchVal.toLowerCase() === "ya") yesCount++;
       }
       feedback.push({
@@ -364,13 +385,12 @@ function getAdminBootstrap() {
     }
   }
 
-  var fbCount = feedback.length;
   var feedbackSummary = {
-    count: fbCount,
-    avgScore: fbCount > 0 ? roundOneDecimal_(sumOverall / fbCount) : null,
-    avgSpeed: fbCount > 0 ? roundOneDecimal_(sumSpeed / fbCount) : null,
-    avgEase: fbCount > 0 ? roundOneDecimal_(sumEase / fbCount) : null,
-    matchPct: fbCount > 0 ? roundOneDecimal_((yesCount / fbCount) * 100) : null
+    count: validFbCount,
+    avgScore: validFbCount > 0 ? roundOneDecimal_(sumOverall / validFbCount) : null,
+    avgSpeed: speedCount > 0 ? roundOneDecimal_(sumSpeed / speedCount) : null,
+    avgEase: easeCount > 0 ? roundOneDecimal_(sumEase / easeCount) : null,
+    matchPct: validFbCount > 0 ? roundOneDecimal_((yesCount / validFbCount) * 100) : null
   };
 
   var settings = [];
@@ -523,13 +543,17 @@ function updateTicketResponse(input) {
   var ticketUpper = String(req.ticketNumber || "").trim().toUpperCase();
   var status = String(req.status || "").trim();
   var statusNote = String(req.statusNote || "").trim();
-  var answerLink = String(req.answerLink || "").trim();
+  var hasAnswerLinkInput = Object.prototype.hasOwnProperty.call(req, "answerLink") && req.answerLink !== undefined;
+  var answerLink = hasAnswerLinkInput ? String(req.answerLink || "").trim() : "";
   var sendEmail = req.sendEmail !== false;
 
   if (!ticketUpper) return { ok: false, error: "Nomor tiket wajib diisi." };
   if (allowedStatuses.indexOf(status) === -1) return { ok: false, error: "Status tidak valid untuk " + sheetName + "." };
   if (!statusNote) return { ok: false, error: "Catatan petugas wajib diisi sebelum menyimpan." };
 
+  if (answerLink && !/^https?:\/\//i.test(answerLink)) {
+    return { ok: false, error: "Tautan jawaban harus berupa URL http:// atau https:// yang valid." };
+  }
   if (answerLink && isDriveFolderUrl_(answerLink)) {
     return { ok: false, error: "Tautan jawaban adalah folder Drive, bukan file spesifik. Unggah file PDF atau tempel link file PDF langsung." };
   }
@@ -594,7 +618,7 @@ function updateTicketResponse(input) {
         targetRow = i + 1;
         applicantName = String(rows[i][nameCol - 1] || "").trim();
         applicantEmail = String(rows[i][emailCol - 1] || "").trim();
-        if (!answerLink) {
+        if (!hasAnswerLinkInput && !uploadedBlob) {
           answerLink = String(rows[i][answerCol - 1] || "").trim();
         }
         break;
@@ -615,7 +639,7 @@ function updateTicketResponse(input) {
     sheet.getRange(targetRow, statusCol).setValue(status);
     sheet.getRange(targetRow, noteCol).setValue(sanitizeSheetText_(statusNote));
     sheet.getRange(targetRow, updatedCol).setValue(nowStr);
-    sheet.getRange(targetRow, answerCol).setValue(answerLink);
+    sheet.getRange(targetRow, answerCol).setValue(answerLink ? sanitizeSheetText_(answerLink) : "");
     sheet.getRange(targetRow, sendFlagCol).setValue(false);
 
     if (sendEmail) {
@@ -727,48 +751,54 @@ function savePortalSettings(updates) {
   var items = Array.isArray(updates) ? updates : [];
   if (items.length === 0) return { ok: false, error: "Tidak ada pengaturan yang diubah." };
 
-  var ss = getSpreadsheet_();
-  var sheet = ss.getSheetByName("Pengaturan_Portal");
-  if (!sheet) return { ok: false, error: "Tab Pengaturan_Portal tidak ditemukan." };
-
-  var hMap = getHeaderMap_(sheet);
-  var keyCol = hMap.Kunci || 1;
-  var valCol = hMap.Nilai || 2;
-  var imgCol = hMap.Link_GDrive_Gambar || 3;
-  var descCol = hMap.Keterangan || 4;
-
-  var rows = sheet.getDataRange().getValues();
-  var keyRowMap = {};
-  for (var i = 1; i < rows.length; i++) {
-    var k = String(rows[i][keyCol - 1] || "").trim();
-    if (k) keyRowMap[k] = i + 1;
-  }
-
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return { ok: false, error: "Sistem sedang sibuk. Coba lagi beberapa detik." };
   var updatedCount = 0;
-  for (var u = 0; u < items.length; u++) {
-    var item = items[u] || {};
-    var key = String(item.key || "").trim();
-    if (!key) continue;
-    var cleanVal = sanitizeSheetText_(item.value);
-    var cleanImg = String(item.imageLink || "").trim();
-    if (cleanImg && (!/^https?:\/\//i.test(cleanImg) || isDriveFolderUrl_(cleanImg))) {
-      return { ok: false, error: "Link gambar untuk kunci " + key + " harus berupa URL file gambar atau Google Drive yang valid (bukan folder)." };
+  try {
+    var ss = getSpreadsheet_();
+    var sheet = ss.getSheetByName("Pengaturan_Portal");
+    if (!sheet) return { ok: false, error: "Tab Pengaturan_Portal tidak ditemukan." };
+
+    var hMap = getHeaderMap_(sheet);
+    var keyCol = hMap.Kunci || 1;
+    var valCol = hMap.Nilai || 2;
+    var imgCol = hMap.Link_GDrive_Gambar || 3;
+    var descCol = hMap.Keterangan || 4;
+
+    var rows = sheet.getDataRange().getValues();
+    var keyRowMap = {};
+    for (var i = 1; i < rows.length; i++) {
+      var k = String(rows[i][keyCol - 1] || "").trim();
+      if (k) keyRowMap[k] = i + 1;
     }
-    var targetRow = keyRowMap[key];
-    if (targetRow) {
-      sheet.getRange(targetRow, valCol).setValue(cleanVal);
-      if (Object.prototype.hasOwnProperty.call(item, "imageLink")) {
-        sheet.getRange(targetRow, imgCol).setValue(cleanImg);
+
+    for (var u = 0; u < items.length; u++) {
+      var item = items[u] || {};
+      var key = String(item.key || "").trim();
+      if (!key) continue;
+      var cleanVal = sanitizeSheetText_(item.value);
+      var cleanImg = String(item.imageLink || "").trim();
+      if (cleanImg && (!/^https?:\/\//i.test(cleanImg) || isDriveFolderUrl_(cleanImg))) {
+        return { ok: false, error: "Link gambar untuk kunci " + key + " harus berupa URL file gambar atau Google Drive yang valid (bukan folder)." };
       }
-    } else {
-      var newRow = findNextEmptyDataRow_(sheet, keyCol);
-      sheet.getRange(newRow, keyCol).setValue(key);
-      sheet.getRange(newRow, valCol).setValue(cleanVal);
-      sheet.getRange(newRow, imgCol).setValue(cleanImg);
-      sheet.getRange(newRow, descCol).setValue(sanitizeSheetText_(item.description || ""));
-      keyRowMap[key] = newRow;
+      var targetRow = keyRowMap[key];
+      if (targetRow) {
+        sheet.getRange(targetRow, valCol).setValue(cleanVal);
+        if (Object.prototype.hasOwnProperty.call(item, "imageLink")) {
+          sheet.getRange(targetRow, imgCol).setValue(cleanImg);
+        }
+      } else {
+        var newRow = findNextEmptyDataRow_(sheet, keyCol);
+        sheet.getRange(newRow, keyCol).setValue(sanitizeSheetText_(key));
+        sheet.getRange(newRow, valCol).setValue(cleanVal);
+        sheet.getRange(newRow, imgCol).setValue(cleanImg);
+        sheet.getRange(newRow, descCol).setValue(sanitizeSheetText_(item.description || ""));
+        keyRowMap[key] = newRow;
+      }
+      updatedCount++;
     }
-    updatedCount++;
+  } finally {
+    lock.releaseLock();
   }
 
   var cacheRes = refreshPublicPortalCache_();
@@ -787,35 +817,42 @@ function saveOfficialRecord(record) {
     return { ok: false, error: "Link foto pejabat harus berupa URL file gambar Google Drive yang valid." };
   }
 
-  var ss = getSpreadsheet_();
-  var sheet = ss.getSheetByName("Pejabat_PPID");
-  if (!sheet) return { ok: false, error: "Tab Pejabat_PPID tidak ditemukan." };
-
-  var hMap = getHeaderMap_(sheet);
-  var ordCol = hMap.Urutan || 1;
-  var roleCol = hMap.Jabatan_PPID || 2;
-  var nameCol = hMap.Nama_Pejabat || 3;
-  var dutyCol = hMap.Peran_Tugas || 4;
-  var photoCol = hMap.Link_GDrive_Foto || 5;
-  var activeCol = hMap.Aktif || 6;
-
-  var targetRow = Number(rec.rowNumber || 0);
-  if (!targetRow || targetRow < 2 || targetRow > sheet.getLastRow()) {
-    targetRow = findNextEmptyDataRow_(sheet, roleCol);
-  }
-
-  var orderVal = Number(rec.order);
-  sheet.getRange(targetRow, ordCol).setValue(isNaN(orderVal) || orderVal < 1 ? (targetRow - 1) : orderVal);
-  sheet.getRange(targetRow, roleCol).setValue(sanitizeSheetText_(role));
-  sheet.getRange(targetRow, nameCol).setValue(sanitizeSheetText_(name));
-  sheet.getRange(targetRow, dutyCol).setValue(sanitizeSheetText_(rec.duty || ""));
-  sheet.getRange(targetRow, photoCol).setValue(photoLink);
-  sheet.getRange(targetRow, activeCol).setValue(rec.active !== false);
-
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return { ok: false, error: "Sistem sedang sibuk. Coba lagi beberapa detik." };
+  var targetRow = 0;
   try {
-    var cbRule = SpreadsheetApp.newDataValidation().requireCheckbox().setAllowInvalid(false).build();
-    sheet.getRange(targetRow, activeCol).setDataValidation(cbRule);
-  } catch (ignoreVal) {}
+    var ss = getSpreadsheet_();
+    var sheet = ss.getSheetByName("Pejabat_PPID");
+    if (!sheet) return { ok: false, error: "Tab Pejabat_PPID tidak ditemukan." };
+
+    var hMap = getHeaderMap_(sheet);
+    var ordCol = hMap.Urutan || 1;
+    var roleCol = hMap.Jabatan_PPID || 2;
+    var nameCol = hMap.Nama_Pejabat || 3;
+    var dutyCol = hMap.Peran_Tugas || 4;
+    var photoCol = hMap.Link_GDrive_Foto || 5;
+    var activeCol = hMap.Aktif || 6;
+
+    targetRow = Number(rec.rowNumber || 0);
+    if (!targetRow || targetRow < 2 || targetRow > sheet.getLastRow()) {
+      targetRow = findNextEmptyDataRow_(sheet, roleCol);
+    }
+
+    var orderVal = Number(rec.order);
+    sheet.getRange(targetRow, ordCol).setValue(isNaN(orderVal) || orderVal < 1 ? (targetRow - 1) : orderVal);
+    sheet.getRange(targetRow, roleCol).setValue(sanitizeSheetText_(role));
+    sheet.getRange(targetRow, nameCol).setValue(sanitizeSheetText_(name));
+    sheet.getRange(targetRow, dutyCol).setValue(sanitizeSheetText_(rec.duty || ""));
+    sheet.getRange(targetRow, photoCol).setValue(photoLink);
+    sheet.getRange(targetRow, activeCol).setValue(rec.active !== false);
+
+    try {
+      var cbRule = SpreadsheetApp.newDataValidation().requireCheckbox().setAllowInvalid(false).build();
+      sheet.getRange(targetRow, activeCol).setDataValidation(cbRule);
+    } catch (ignoreVal) {}
+  } finally {
+    lock.releaseLock();
+  }
 
   var cacheRes = refreshPublicPortalCache_();
   return { ok: true, rowNumber: targetRow, cacheRefreshed: cacheRes.refreshed };
@@ -835,36 +872,43 @@ function saveBeritaRecord(record) {
     return { ok: false, error: "Link gambar berita tidak valid." };
   }
 
-  var ss = getSpreadsheet_();
-  var sheet = ss.getSheetByName("Berita_Portal");
-  if (!sheet) return { ok: false, error: "Tab Berita_Portal tidak ditemukan." };
-
-  var hMap = getHeaderMap_(sheet);
-  var dateCol = hMap.Tanggal || 1;
-  var catCol = hMap.Kategori || 2;
-  var titleCol = hMap.Judul || 3;
-  var linkCol = hMap.Link_Berita || 4;
-  var imgCol = hMap.Link_Gambar || 5;
-  var excCol = hMap.Ringkasan || 6;
-  var activeCol = hMap.Aktif || 7;
-
-  var targetRow = Number(rec.rowNumber || 0);
-  if (!targetRow || targetRow < 2 || targetRow > sheet.getLastRow()) {
-    targetRow = findNextEmptyDataRow_(sheet, titleCol);
-  }
-
-  sheet.getRange(targetRow, dateCol).setValue(sanitizeSheetText_(rec.date || Utilities.formatDate(new Date(), ss.getSpreadsheetTimeZone(), "dd MMM yyyy")));
-  sheet.getRange(targetRow, catCol).setValue(sanitizeSheetText_(rec.category || "Berita"));
-  sheet.getRange(targetRow, titleCol).setValue(sanitizeSheetText_(title));
-  sheet.getRange(targetRow, linkCol).setValue(link);
-  sheet.getRange(targetRow, imgCol).setValue(imageLink);
-  sheet.getRange(targetRow, excCol).setValue(sanitizeSheetText_(rec.excerpt || ""));
-  sheet.getRange(targetRow, activeCol).setValue(rec.active !== false);
-
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return { ok: false, error: "Sistem sedang sibuk. Coba lagi beberapa detik." };
+  var targetRow = 0;
   try {
-    var cbRule = SpreadsheetApp.newDataValidation().requireCheckbox().setAllowInvalid(false).build();
-    sheet.getRange(targetRow, activeCol).setDataValidation(cbRule);
-  } catch (ignoreVal) {}
+    var ss = getSpreadsheet_();
+    var sheet = ss.getSheetByName("Berita_Portal");
+    if (!sheet) return { ok: false, error: "Tab Berita_Portal tidak ditemukan." };
+
+    var hMap = getHeaderMap_(sheet);
+    var dateCol = hMap.Tanggal || 1;
+    var catCol = hMap.Kategori || 2;
+    var titleCol = hMap.Judul || 3;
+    var linkCol = hMap.Link_Berita || 4;
+    var imgCol = hMap.Link_Gambar || 5;
+    var excCol = hMap.Ringkasan || 6;
+    var activeCol = hMap.Aktif || 7;
+
+    targetRow = Number(rec.rowNumber || 0);
+    if (!targetRow || targetRow < 2 || targetRow > sheet.getLastRow()) {
+      targetRow = findNextEmptyDataRow_(sheet, titleCol);
+    }
+
+    sheet.getRange(targetRow, dateCol).setValue(sanitizeSheetText_(rec.date || Utilities.formatDate(new Date(), ss.getSpreadsheetTimeZone(), "dd MMM yyyy")));
+    sheet.getRange(targetRow, catCol).setValue(sanitizeSheetText_(rec.category || "Berita"));
+    sheet.getRange(targetRow, titleCol).setValue(sanitizeSheetText_(title));
+    sheet.getRange(targetRow, linkCol).setValue(link);
+    sheet.getRange(targetRow, imgCol).setValue(imageLink);
+    sheet.getRange(targetRow, excCol).setValue(sanitizeSheetText_(rec.excerpt || ""));
+    sheet.getRange(targetRow, activeCol).setValue(rec.active !== false);
+
+    try {
+      var cbRule = SpreadsheetApp.newDataValidation().requireCheckbox().setAllowInvalid(false).build();
+      sheet.getRange(targetRow, activeCol).setDataValidation(cbRule);
+    } catch (ignoreVal) {}
+  } finally {
+    lock.releaseLock();
+  }
 
   var cacheRes = refreshPublicPortalCache_();
   return { ok: true, rowNumber: targetRow, cacheRefreshed: cacheRes.refreshed };

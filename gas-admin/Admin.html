@@ -452,7 +452,7 @@
 
       function csvCell(val) {
         var s = String(val === null || val === undefined ? "" : val);
-        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        if (/^[\s\t\r\n]*[=+\-@]|^[\t\r\n]/.test(s)) s = "'" + s;
         return '"' + s.replace(/"/g, '""') + '"';
       }
 
@@ -580,23 +580,7 @@
           return '<option value="' + escapeHtml(st) + '"' + (st === filterStatus ? " selected" : "") + ">" + escapeHtml(st) + "</option>";
         }).join("");
 
-        var listHtml = "";
-        if (filtered.length === 0) {
-          listHtml = '<div class="card card--soft"><p style="margin:0;color:var(--text-muted)">Tidak ada tiket yang cocok dengan filter saat ini.</p></div>';
-        } else {
-          listHtml = '<ul class="ticket-list" aria-label="Daftar tiket ' + (isKeb ? "keberatan" : "permohonan") + '">';
-          for (var i = 0; i < filtered.length; i++) {
-            var it = filtered[i];
-            var active = selectedItem && selectedItem.ticketNumber === it.ticketNumber;
-            listHtml +=
-              '<li><button type="button" class="ticket-item-btn' + (active ? " is-active" : "") + '" data-select-ticket="' + escapeHtml(it.ticketNumber) + '" data-ticket-type="' + type + '">' +
-              '<div class="ticket-item__top"><strong class="mono">' + escapeHtml(it.ticketNumber) + '</strong><span class="badge ' + badgeClassForStatus(it.status) + '">' + escapeHtml(it.status) + "</span></div>" +
-              "<strong>" + escapeHtml(it.name || "Pemohon") + "</strong>" +
-              '<span class="ticket-item__meta">' + escapeHtml(it.timestamp) + " | " + escapeHtml(it.email) + "</span>" +
-              "</button></li>";
-          }
-          listHtml += "</ul>";
-        }
+        var listHtml = buildTicketListHtml(type, filtered, selectedItem);
 
         var detailHtml = "";
         if (!selectedItem) {
@@ -669,11 +653,30 @@
           '<div class="field"><label class="field__label" for="ticket-status-filter">Filter Status</label><select id="ticket-status-filter" class="select" data-filter-status="' + type + '">' + statusOptionsFilter + "</select></div>" +
           "</div>" +
           '<div class="workspace">' +
-          '<div>' + listHtml + "</div>" +
+          '<div id="ticket-list-container">' + listHtml + "</div>" +
           detailHtml +
           "</div>" +
           "</div>"
         );
+      }
+
+      function buildTicketListHtml(type, filtered, selectedItem) {
+        var isKeb = type === "keberatan";
+        if (filtered.length === 0) {
+          return '<div class="card card--soft"><p style="margin:0;color:var(--text-muted)">Tidak ada tiket yang cocok dengan filter saat ini.</p></div>';
+        }
+        var out = '<ul class="ticket-list" aria-label="Daftar tiket ' + (isKeb ? "keberatan" : "permohonan") + '">';
+        for (var i = 0; i < filtered.length; i++) {
+          var it = filtered[i];
+          var active = selectedItem && selectedItem.ticketNumber === it.ticketNumber;
+          out +=
+            '<li><button type="button" class="ticket-item-btn' + (active ? " is-active" : "") + '" data-select-ticket="' + escapeHtml(it.ticketNumber) + '" data-ticket-type="' + type + '">' +
+            '<div class="ticket-item__top"><strong class="mono">' + escapeHtml(it.ticketNumber) + '</strong><span class="badge ' + badgeClassForStatus(it.status) + '">' + escapeHtml(it.status) + "</span></div>" +
+            "<strong>" + escapeHtml(it.name || "Pemohon") + "</strong>" +
+            '<span class="ticket-item__meta">' + escapeHtml(it.timestamp) + " | " + escapeHtml(it.email) + "</span>" +
+            "</button></li>";
+        }
+        return out + "</ul>";
       }
 
       function renderFeedbackTab() {
@@ -1023,14 +1026,20 @@
       panelRoot.addEventListener("input", function (e) {
         var qType = e.target.getAttribute("data-filter-query");
         if (qType) {
-          var pos = e.target.selectionStart;
           if (qType === "keberatan") state.kebQuery = e.target.value;
           else state.permQuery = e.target.value;
-          render();
-          var inp = document.getElementById("ticket-search");
-          if (inp) {
-            inp.focus();
-            if (typeof pos === "number") inp.setSelectionRange(pos, pos);
+          var listBox = document.getElementById("ticket-list-container");
+          if (listBox && state.data) {
+            var isKeb = qType === "keberatan";
+            var allItems = isKeb ? (state.data.keberatan || []) : (state.data.permohonan || []);
+            var filterStatus = isKeb ? state.kebFilterStatus : state.permFilterStatus;
+            var filtered = filterTickets(allItems, filterStatus, e.target.value);
+            var selKey = isKeb ? state.selectedKeberatan : state.selectedPermohonan;
+            var selObj = null;
+            for (var k = 0; k < allItems.length; k++) {
+              if (allItems[k].ticketNumber === selKey) { selObj = allItems[k]; break; }
+            }
+            listBox.innerHTML = buildTicketListHtml(qType, filtered, selObj);
           }
         }
       });
@@ -1179,6 +1188,7 @@
         }
 
         if (form.id === "form-save-official") {
+          if (state.submittingCms) return;
           var offPayload = {
             rowNumber: Number(document.getElementById("off-row").value || 0),
             order: Number(document.getElementById("off-order").value || 1),
@@ -1188,7 +1198,12 @@
             photoLink: document.getElementById("off-photo").value,
             active: document.getElementById("off-active").checked
           };
+          state.submittingCms = true;
+          var offBtn = form.querySelector('button[type="submit"]');
+          if (offBtn) offBtn.disabled = true;
           runServer("saveOfficialRecord", offPayload, function (res) {
+            state.submittingCms = false;
+            if (offBtn) offBtn.disabled = false;
             if (!res || !res.ok) {
               setBanner("error", (res && res.error) || "Gagal menyimpan pejabat.");
               return;
@@ -1196,12 +1211,15 @@
             setBanner("success", "Data pejabat PPID berhasil disimpan.");
             loadBootstrap(false);
           }, function (err) {
+            state.submittingCms = false;
+            if (offBtn) offBtn.disabled = false;
             setBanner("error", err.message);
           });
           return;
         }
 
         if (form.id === "form-save-berita") {
+          if (state.submittingCms) return;
           var berPayload = {
             rowNumber: Number(document.getElementById("ber-row").value || 0),
             date: document.getElementById("ber-date").value,
@@ -1212,7 +1230,12 @@
             excerpt: document.getElementById("ber-excerpt").value,
             active: document.getElementById("ber-active").checked
           };
+          state.submittingCms = true;
+          var berBtn = form.querySelector('button[type="submit"]');
+          if (berBtn) berBtn.disabled = true;
           runServer("saveBeritaRecord", berPayload, function (res) {
+            state.submittingCms = false;
+            if (berBtn) berBtn.disabled = false;
             if (!res || !res.ok) {
               setBanner("error", (res && res.error) || "Gagal menyimpan berita.");
               return;
@@ -1220,6 +1243,8 @@
             setBanner("success", "Data berita portal berhasil disimpan.");
             loadBootstrap(false);
           }, function (err) {
+            state.submittingCms = false;
+            if (berBtn) berBtn.disabled = false;
             setBanner("error", err.message);
           });
         }
