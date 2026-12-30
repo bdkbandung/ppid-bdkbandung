@@ -443,3 +443,28 @@ test("CMS Admin: savePortalSettings, saveOfficialRecord, saveBeritaRecord, dan u
   });
   assert.equal(badTarget.ok, false);
 });
+
+test("gas-admin/Admin.html memenuhi kontrak 4 tab, upload PDF/gambar, ekspor CSV aman formula, aksesibilitas antislop, dan validitas syntax JS", () => {
+  const html = fs.readFileSync(path.resolve("gas-admin/Admin.html"), "utf8");
+  assert.ok(html.includes('lang="id"'), "Harus menyertakan lang=id");
+  assert.ok(html.includes("<header") && html.includes("<main"), "Harus memakai landmark semantik");
+  assert.ok(html.includes('role="tablist"') && html.includes('role="tab"'), "Harus memakai semantik WAI-ARIA tablist");
+  assert.ok(
+    html.includes('data-tab="permohonan"') &&
+    html.includes('data-tab="keberatan"') &&
+    html.includes('data-tab="feedback"') &&
+    html.includes('data-tab="cms"'),
+    "Harus menyediakan seluruh 4 tab dashboard"
+  );
+  assert.ok(html.includes("updateTicketResponse"), "Harus terhubung ke RPC updateTicketResponse");
+  assert.ok(html.includes("uploadDriveAsset"), "Harus terhubung ke RPC uploadDriveAsset");
+  assert.ok(html.includes("savePortalSettings") && html.includes("saveOfficialRecord") && html.includes("saveBeritaRecord"), "Harus terhubung ke seluruh RPC CMS");
+  assert.ok(html.includes("44px") && html.includes(":focus-visible") && html.includes("cursor: pointer"), "Harus mematuhi R-03, R-32, R-39");
+  assert.equal(html.includes("\u2014"), false, "R-02: nol em dash di Admin.html");
+
+  // Extract inline script and verify valid JS syntax + CSV formula neutralization helper
+  const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
+  assert.ok(scriptMatch && scriptMatch[1], "Admin.html harus memiliki blok script inline");
+  assert.doesNotThrow(() => new vm.Script(scriptMatch[1], { filename: "Admin.html" }), "JS inline di Admin.html wajib valid tanpa syntax error");
+  assert.ok(scriptMatch[1].includes("csvCell") && scriptMatch[1].includes("escapeHtml"), "Harus memiliki helper sanitasi CSV dan HTML escaping");
+});

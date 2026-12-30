@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Pelaksana PPID | BDK Bandung</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #F6F8FA;
+      --bg-surface: #FFFFFF;
+      --bg-soft: #F1F5F9;
+      --bg-header: #0B1626;
+      --primary: #0D5C56;
+      --primary-hover: #094540;
+      --primary-soft: #E6F4F1;
+      --primary-border: #99D5CB;
+      --text: #0B1626;
+      --text-secondary: #334155;
+      --text-muted: #475569;
+      --border: #CBD5E1;
+      --border-light: #E2E8F0;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+      --success: #065F46;
+      --success-bg: #ECFDF5;
+      --warn: #92400E;
+      --warn-bg: #FFFBEB;
+      --focus: #0284C7;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-body: "Schibsted Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; overflow-x: hidden; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg-canvas);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 0.95rem;
+      min-height: 100vh;
+    }
+    a, button, select, summary, input[type="checkbox"], input[type="file"] { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: 0.6; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+    .mono { font-family: var(--font-mono); }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    .container {
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Header */
+    .admin-header {
+      background: var(--bg-header);
+      color: #FFFFFF;
+      border-bottom: 3px solid var(--primary);
+      padding: 14px 0;
+    }
+    .admin-header__inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .admin-brand h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+    }
+    .admin-brand p {
+      margin: 2px 0 0 0;
+      font-size: 0.84rem;
+      color: rgba(255, 255, 255, 0.84);
+    }
+    .admin-header__tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #FFFFFF;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+    .btn--sm { min-height: 44px; padding: 6px 12px; font-size: 0.85rem; }
+    .btn--primary { background: var(--primary); color: #FFFFFF; }
+    .btn--primary:hover { background: var(--primary-hover); color: #FFFFFF; }
+    .btn--secondary { background: var(--bg-surface); color: var(--text); border-color: var(--border); }
+    .btn--secondary:hover { background: var(--bg-soft); }
+    .btn--ghost-dark {
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+    .btn--ghost-dark:hover { background: rgba(255, 255, 255, 0.2); color: #FFFFFF; }
+
+    /* Navigation Tabs */
+    .tabs-bar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .tablist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 0;
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .tab-btn:hover { background: var(--bg-soft); color: var(--text); }
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+    .tab-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      background: rgba(11, 22, 38, 0.08);
+      color: inherit;
+    }
+    .tab-btn[aria-selected="true"] .tab-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+
+    /* Main Layout */
+    .admin-main { padding: 20px 0 48px; }
+    .stack-xs > * + * { margin-top: 6px; }
+    .stack-sm > * + * { margin-top: 12px; }
+    .stack-md > * + * { margin-top: 18px; }
+    .stack-lg > * + * { margin-top: 28px; }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+    .card--soft { background: var(--bg-soft); }
+
+    .banner {
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+    .banner--success { background: var(--success-bg); border-color: #6EE7B7; color: var(--success); }
+    .banner--error { background: var(--danger-bg); border-color: #FCA5A5; color: var(--danger); }
+    .banner--info { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .kpi-tile {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+    .kpi-tile__val {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-tile__label { font-size: 0.84rem; color: var(--text-muted); font-weight: 600; margin-top: 4px; }
+
+    /* Filters & Split Workspace */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+    }
+    .filter-row > .field { flex: 1 1 220px; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .ticket-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 680px;
+      overflow-y: auto;
+    }
+    .ticket-item-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      min-height: 64px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text);
+      font-family: var(--font-body);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ticket-item-btn:hover { background: var(--bg-soft); border-color: var(--primary); }
+    .ticket-item-btn.is-active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .ticket-item__top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .ticket-item__meta { font-size: 0.82rem; color: var(--text-muted); overflow-wrap: anywhere; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .badge--teal { background: var(--primary-soft); color: var(--primary); }
+    .badge--success { background: var(--success-bg); color: var(--success); }
+    .badge--warn { background: var(--warn-bg); color: var(--warn); }
+    .badge--danger { background: var(--danger-bg); color: var(--danger); }
+
+    /* Form controls */
+    .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .field__label { font-weight: 700; font-size: 0.88rem; color: var(--text); }
+    .field__hint { font-size: 0.8rem; color: var(--text-muted); margin: 0; overflow-wrap: anywhere; }
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 0.94rem;
+    }
+    .textarea { min-height: 92px; resize: vertical; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      font-weight: 600;
+    }
+    .checkbox-row input { width: 20px; height: 20px; accent-color: var(--primary); flex-shrink: 0; }
+    .action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+    .detail-kv {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-soft);
+      border: 1px solid var(--border-light);
+      font-size: 0.9rem;
+    }
+    .detail-kv p { margin: 0; overflow-wrap: anywhere; }
+
+    /* Tables */
+    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    table { width: 100%; border-collapse: collapse; background: var(--bg-surface); font-size: 0.88rem; }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+    th { background: var(--bg-soft); font-weight: 700; color: var(--text); white-space: nowrap; }
+
+    .thumb-preview {
+      width: 64px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
+    @media (min-width: 720px) {
+      .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .form-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .detail-kv { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1040px) {
+      .workspace { grid-template-columns: 380px minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="admin-header">
+    <div class="container admin-header__inner">
+      <div class="admin-brand">
+        <h1>Dashboard Pelaksana PPID BDK Bandung</h1>
+        <p>Panel Internal Pengelolaan Permohonan, Keberatan, Feedback ZI, dan Pengaturan Portal</p>
+      </div>
+      <div class="admin-header__tools">
+        <span id="meta-user-email" class="meta-pill">Memuat akun...</span>
+        <span id="meta-mail-quota" class="meta-pill mono">Kuota Email: -</span>
+        <a id="link-public-portal" class="btn btn--ghost-dark btn--sm" href="https://bdkbandung.github.io/ppid-bdkbandung/" target="_blank" rel="noopener noreferrer">Portal Publik</a>
+        <a id="link-sheets" class="btn btn--ghost-dark btn--sm" href="https://docs.google.com/spreadsheets/d/1R0FKFfhnBGtZoN6kJCnagqRfJ_nGAoVgOTPsuFvRRD8/edit" target="_blank" rel="noopener noreferrer">Google Sheets</a>
+        <button id="btn-reload-all" type="button" class="btn btn--primary btn--sm">Segarkan Data</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs-bar" aria-label="Menu Dashboard Pelaksana">
+    <div class="container">
+      <div id="admin-tablist" class="tablist" role="tablist">
+        <button type="button" class="tab-btn" role="tab" id="tab-permohonan" data-tab="permohonan" aria-selected="true" tabindex="0">
+          Permohonan Informasi <span id="count-permohonan" class="tab-count">0</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-keberatan" data-tab="keberatan" aria-selected="false" tabindex="-1">
+          Pengajuan Keberatan <span id="count-keberatan" class="tab-count">0</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-feedback" data-tab="feedback" aria-selected="false" tabindex="-1">
+          Feedback &amp; Rekap ZI <span id="count-feedback" class="tab-count">0</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-cms" data-tab="cms" aria-selected="false" tabindex="-1">
+          Pengaturan Portal &amp; Media
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="admin-main" class="container admin-main">
+    <div id="global-banner" role="status" aria-live="polite" hidden></div>
+    <div id="panel-root">
+      <div class="card">
+        <p style="margin:0;color:var(--text-muted)">Memuat data operasional PPID BDK Bandung dari Google Sheets...</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var state = {
+        loading: true,
+        activeTab: "permohonan",
+        data: null,
+        selectedPermohonan: "",
+        selectedKeberatan: "",
+        permFilterStatus: "",
+        permQuery: "",
+        kebFilterStatus: "",
+        kebQuery: "",
+        submittingTicket: false,
+        submittingCms: false,
+        uploadingAsset: false,
+        lastUploadedAsset: null,
+        banner: null
+      };
+
+      function escapeHtml(val) {
+        return String(val === null || val === undefined ? "" : val)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function safeUrl(raw) {
+        var s = String(raw || "").trim();
+        return /^https?:\/\//i.test(s) ? s : "";
+      }
+
+      function csvCell(val) {
+        var s = String(val === null || val === undefined ? "" : val);
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+
+      function badgeClassForStatus(st) {
+        var s = String(st || "").toLowerCase();
+        if (s === "selesai") return "badge--success";
+        if (s === "ditolak") return "badge--danger";
+        if (s.indexOf("perbaikan") !== -1 || s.indexOf("perpanjangan") !== -1) return "badge--warn";
+        return "badge--teal";
+      }
+
+      function setBanner(type, message) {
+        state.banner = message ? { type: type, message: message } : null;
+        var el = document.getElementById("global-banner");
+        if (!el) return;
+        if (!state.banner) {
+          el.hidden = true;
+          el.className = "";
+          el.textContent = "";
+          return;
+        }
+        el.hidden = false;
+        el.className = "banner banner--" + (type === "error" ? "error" : type === "success" ? "success" : "info");
+        el.setAttribute("role", type === "error" ? "alert" : "status");
+        el.textContent = message;
+      }
+
+      function runServer(fnName, arg, onSuccess, onFailure) {
+        if (typeof google === "undefined" || !google.script || !google.script.run) {
+          onFailure(new Error("Lingkungan Google Apps Script (google.script.run) tidak aktif. Buka halaman ini melalui URL Web App Apps Script."));
+          return;
+        }
+        var runner = google.script.run
+          .withSuccessHandler(onSuccess)
+          .withFailureHandler(function (err) {
+            onFailure(new Error((err && err.message) ? err.message : String(err || "Terjadi kesalahan server.")));
+          });
+        if (arg === undefined) runner[fnName]();
+        else runner[fnName](arg);
+      }
+
+      function readFileAsBase64(file) {
+        return new Promise(function (resolve, reject) {
+          var reader = new FileReader();
+          reader.onload = function () { resolve(String(reader.result || "")); };
+          reader.onerror = function () { reject(new Error("Gagal membaca berkas " + file.name)); };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function syncHeaderChrome() {
+        var d = state.data;
+        if (!d) return;
+        var userEl = document.getElementById("meta-user-email");
+        var quotaEl = document.getElementById("meta-mail-quota");
+        var portalLink = document.getElementById("link-public-portal");
+        var sheetLink = document.getElementById("link-sheets");
+        if (userEl) userEl.textContent = "Admin: " + (d.userEmail || "-");
+        if (quotaEl) quotaEl.textContent = "Kuota Email: " + Number(d.remainingMailQuota || 0) + "/hari";
+        if (portalLink && safeUrl(d.portalUrl)) portalLink.href = d.portalUrl;
+        if (sheetLink && safeUrl(d.spreadsheetUrl)) sheetLink.href = d.spreadsheetUrl;
+
+        var cPerm = document.getElementById("count-permohonan");
+        var cKeb = document.getElementById("count-keberatan");
+        var cFb = document.getElementById("count-feedback");
+        if (cPerm) cPerm.textContent = String((d.permohonan || []).length);
+        if (cKeb) cKeb.textContent = String((d.keberatan || []).length);
+        if (cFb) cFb.textContent = String((d.feedback || []).length);
+      }
+
+      function syncTabs() {
+        var btns = document.querySelectorAll('#admin-tablist [role="tab"]');
+        for (var i = 0; i < btns.length; i++) {
+          var active = btns[i].getAttribute("data-tab") === state.activeTab;
+          btns[i].setAttribute("aria-selected", active ? "true" : "false");
+          btns[i].setAttribute("tabindex", active ? "0" : "-1");
+        }
+      }
+
+      function filterTickets(list, statusFilter, query) {
+        var q = String(query || "").trim().toLowerCase();
+        var st = String(statusFilter || "").trim().toLowerCase();
+        return (list || []).filter(function (item) {
+          if (st && String(item.status || "").toLowerCase() !== st) return false;
+          if (!q) return true;
+          var hay = [item.ticketNumber, item.name, item.email, item.infoDetail, item.reason, item.relatedTicket].join(" ").toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+      }
+
+      function renderTicketWorkspace(type) {
+        var d = state.data || {};
+        var isKeb = type === "keberatan";
+        var allItems = isKeb ? (d.keberatan || []) : (d.permohonan || []);
+        var statuses = isKeb ? (d.keberatanStatuses || []) : (d.permohonanStatuses || []);
+        var filterStatus = isKeb ? state.kebFilterStatus : state.permFilterStatus;
+        var query = isKeb ? state.kebQuery : state.permQuery;
+        var filtered = filterTickets(allItems, filterStatus, query);
+
+        var selectedKey = isKeb ? state.selectedKeberatan : state.selectedPermohonan;
+        var selectedItem = null;
+        for (var s = 0; s < filtered.length; s++) {
+          if (filtered[s].ticketNumber === selectedKey) {
+            selectedItem = filtered[s];
+            break;
+          }
+        }
+        if (!selectedItem && filtered.length > 0) {
+          selectedItem = filtered[0];
+          if (isKeb) state.selectedKeberatan = selectedItem.ticketNumber;
+          else state.selectedPermohonan = selectedItem.ticketNumber;
+        }
+
+        var countDone = 0;
+        var countReject = 0;
+        var countProcess = 0;
+        for (var c = 0; c < allItems.length; c++) {
+          var cst = String(allItems[c].status || "").toLowerCase();
+          if (cst === "selesai") countDone++;
+          else if (cst === "ditolak") countReject++;
+          else countProcess++;
+        }
+
+        var statusOptionsFilter = '<option value="">Semua Status</option>' + statuses.map(function (st) {
+          return '<option value="' + escapeHtml(st) + '"' + (st === filterStatus ? " selected" : "") + ">" + escapeHtml(st) + "</option>";
+        }).join("");
+
+        var listHtml = "";
+        if (filtered.length === 0) {
+          listHtml = '<div class="card card--soft"><p style="margin:0;color:var(--text-muted)">Tidak ada tiket yang cocok dengan filter saat ini.</p></div>';
+        } else {
+          listHtml = '<ul class="ticket-list" aria-label="Daftar tiket ' + (isKeb ? "keberatan" : "permohonan") + '">';
+          for (var i = 0; i < filtered.length; i++) {
+            var it = filtered[i];
+            var active = selectedItem && selectedItem.ticketNumber === it.ticketNumber;
+            listHtml +=
+              '<li><button type="button" class="ticket-item-btn' + (active ? " is-active" : "") + '" data-select-ticket="' + escapeHtml(it.ticketNumber) + '" data-ticket-type="' + type + '">' +
+              '<div class="ticket-item__top"><strong class="mono">' + escapeHtml(it.ticketNumber) + '</strong><span class="badge ' + badgeClassForStatus(it.status) + '">' + escapeHtml(it.status) + "</span></div>" +
+              "<strong>" + escapeHtml(it.name || "Pemohon") + "</strong>" +
+              '<span class="ticket-item__meta">' + escapeHtml(it.timestamp) + " | " + escapeHtml(it.email) + "</span>" +
+              "</button></li>";
+          }
+          listHtml += "</ul>";
+        }
+
+        var detailHtml = "";
+        if (!selectedItem) {
+          detailHtml = '<div class="card"><p style="margin:0;color:var(--text-muted)">Pilih salah satu tiket di sisi kiri untuk memeriksa detail dan mengirim jawaban resmi.</p></div>';
+        } else {
+          var statusOptionsForm = statuses.map(function (st) {
+            return '<option value="' + escapeHtml(st) + '"' + (st === selectedItem.status ? " selected" : "") + ">" + escapeHtml(st) + "</option>";
+          }).join("");
+
+          var attachUrl = safeUrl(selectedItem.attachmentFolderUrl);
+          var attachBtn = attachUrl
+            ? '<a class="btn btn--secondary btn--sm" href="' + escapeHtml(attachUrl) + '" target="_blank" rel="noopener noreferrer">Buka Folder Lampiran Pemohon (Drive Private)</a>'
+            : '<span class="field__hint">Tidak ada folder lampiran pemohon pada tiket ini.</span>';
+
+          var existingAnsUrl = safeUrl(selectedItem.answerLink);
+          var existingAnsHint = existingAnsUrl
+            ? '<p class="field__hint">Jawaban tersimpan saat ini: <a href="' + escapeHtml(existingAnsUrl) + '" target="_blank" rel="noopener noreferrer">Buka File Jawaban di Drive</a></p>'
+            : "";
+
+          var specificInfoHtml = isKeb
+            ? '<p><strong>Terkait Tiket Permohonan:</strong> <span class="mono">' + escapeHtml(selectedItem.relatedTicket || "-") + "</span></p>" +
+              "<p><strong>Alasan Keberatan:</strong> " + escapeHtml(selectedItem.reason || "-") + "</p>" +
+              '<p style="grid-column:1/-1"><strong>Kasus Posisi / Uraian:</strong> ' + escapeHtml(selectedItem.detail || "-") + "</p>"
+            : "<p><strong>Kategori PERKI:</strong> " + escapeHtml(selectedItem.category || "-") + "</p>" +
+              "<p><strong>Organisasi / Pekerjaan:</strong> " + escapeHtml([selectedItem.organization, selectedItem.occupation].filter(Boolean).join(" / ") || "-") + "</p>" +
+              '<p><strong>No. Identitas:</strong> <span class="mono">' + escapeHtml(selectedItem.identityNumber || "-") + "</span></p>" +
+              "<p><strong>Cara Memperoleh / Salinan:</strong> " + escapeHtml([selectedItem.obtainMethod, selectedItem.copyMethod].filter(Boolean).join(" | ")) + "</p>" +
+              '<p style="grid-column:1/-1"><strong>Alamat:</strong> ' + escapeHtml(selectedItem.address || "-") + "</p>" +
+              '<p style="grid-column:1/-1"><strong>Rincian Informasi Dimohon:</strong> ' + escapeHtml(selectedItem.infoDetail || "-") + "</p>" +
+              '<p style="grid-column:1/-1"><strong>Tujuan Penggunaan:</strong> ' + escapeHtml(selectedItem.purpose || "-") + "</p>";
+
+          detailHtml =
+            '<section class="card stack-md" aria-label="Detail dan Tindak Lanjut Tiket">' +
+            '<div class="ticket-item__top">' +
+            '<div><h2 class="mono" style="margin:0">' + escapeHtml(selectedItem.ticketNumber) + '</h2><p class="field__hint">Masuk: ' + escapeHtml(selectedItem.timestamp) + " | Pembaruan terakhir: " + escapeHtml(selectedItem.updatedAt || "-") + "</p></div>" +
+            '<span class="badge ' + badgeClassForStatus(selectedItem.status) + '">' + escapeHtml(selectedItem.status) + "</span>" +
+            "</div>" +
+            '<div class="detail-kv">' +
+            "<p><strong>Nama Pemohon:</strong> " + escapeHtml(selectedItem.name) + "</p>" +
+            "<p><strong>Email:</strong> " + escapeHtml(selectedItem.email) + "</p>" +
+            '<p><strong>No. HP / WA:</strong> <span class="mono">' + escapeHtml(selectedItem.phone || "-") + "</span></p>" +
+            "<p><strong>Notifikasi Terakhir:</strong> " + escapeHtml(selectedItem.lastNotif || "Belum ada notifikasi status") + "</p>" +
+            specificInfoHtml +
+            "</div>" +
+            '<div>' + attachBtn + "</div>" +
+            '<form id="form-ticket-response" class="stack-sm" data-ticket-type="' + type + '" data-ticket-number="' + escapeHtml(selectedItem.ticketNumber) + '">' +
+            '<h3 style="margin:0">Tindak Lanjut &amp; Pengiriman Jawaban Resmi</h3>' +
+            '<div class="form-grid-2">' +
+            '<div class="field"><label class="field__label" for="resp-status">Ubah Status Layanan</label><select id="resp-status" name="status" class="select">' + statusOptionsForm + "</select></div>" +
+            '<div class="field"><label class="field__label" for="resp-pdf-file">Unggah File PDF Jawaban (Otomatis ke Drive Private, maks. 15 MB)</label><input id="resp-pdf-file" name="pdf_file" type="file" accept=".pdf,application/pdf" class="input"><p class="field__hint">File PDF otomatis disimpan ke folder Restricted <code>Jawaban_Permohonan_Private</code> dan langsung dilampirkan pada email ke pemohon.</p></div>' +
+            "</div>" +
+            '<div class="field"><label class="field__label" for="resp-answer-link">Atau Tempel Link File PDF Jawaban / Tautan Resmi (Opsional)</label><input id="resp-answer-link" name="answer_link" type="url" class="input" placeholder="https://drive.google.com/file/d/.../view atau https://..." value="' + escapeHtml(selectedItem.answerLink || "") + '">' + existingAnsHint + "</div>" +
+            '<div class="field"><label class="field__label" for="resp-note">Catatan Petugas (tampil di Cek Status publik &amp; email pemohon)</label><textarea id="resp-note" name="status_note" class="textarea" required>' + escapeHtml(selectedItem.statusNote || "") + "</textarea></div>" +
+            '<label class="checkbox-row"><input id="resp-send-email" name="send_email" type="checkbox" checked><span>Kirim email pembaruan status (+ lampiran PDF bila Selesai/Ditolak) ke ' + escapeHtml(selectedItem.email) + " sekarang</span></label>" +
+            '<div class="action-row"><button type="submit" class="btn btn--primary"' + (state.submittingTicket ? " disabled" : "") + ">" + (state.submittingTicket ? "Menyimpan & Mengirim..." : "Simpan & Kirim Tindak Lanjut") + "</button></div>" +
+            "</form>" +
+            "</section>";
+        }
+
+        return (
+          '<div class="stack-md">' +
+          '<div class="kpi-grid">' +
+          '<div class="kpi-tile"><div class="kpi-tile__val">' + allItems.length + '</div><div class="kpi-tile__label">Total ' + (isKeb ? "Keberatan" : "Permohonan") + "</div></div>" +
+          '<div class="kpi-tile"><div class="kpi-tile__val">' + countProcess + '</div><div class="kpi-tile__label">Aktif / Diproses</div></div>' +
+          '<div class="kpi-tile"><div class="kpi-tile__val">' + countDone + '</div><div class="kpi-tile__label">Selesai</div></div>' +
+          '<div class="kpi-tile"><div class="kpi-tile__val">' + countReject + '</div><div class="kpi-tile__label">Ditolak</div></div>' +
+          "</div>" +
+          '<div class="card filter-row">' +
+          '<div class="field"><label class="field__label" for="ticket-search">Cari Nomor Tiket / Nama / Email</label><input id="ticket-search" class="input" type="search" data-filter-query="' + type + '" value="' + escapeHtml(query) + '" placeholder="Contoh: PPID-2026-0001 atau nama pemohon..."></div>' +
+          '<div class="field"><label class="field__label" for="ticket-status-filter">Filter Status</label><select id="ticket-status-filter" class="select" data-filter-status="' + type + '">' + statusOptionsFilter + "</select></div>" +
+          "</div>" +
+          '<div class="workspace">' +
+          '<div>' + listHtml + "</div>" +
+          detailHtml +
+          "</div>" +
+          "</div>"
+        );
+      }
+
+      function renderFeedbackTab() {
+        var d = state.data || {};
+        var fb = d.feedback || [];
+        var sum = d.feedbackSummary || {};
+        function fmt(v) { return typeof v === "number" && !isNaN(v) ? v.toFixed(1) + " / 5" : "-"; }
+        var matchTxt = typeof sum.matchPct === "number" && !isNaN(sum.matchPct) ? sum.matchPct + "%" : "-";
+
+        var tableHtml = "";
+        if (fb.length === 0) {
+          tableHtml = '<div class="card card--soft"><p style="margin:0;color:var(--text-muted)">Belum ada penilaian kepuasan dari pemohon.</p></div>';
+        } else {
+          tableHtml =
+            '<div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Nomor Tiket</th><th>Layanan</th><th>Skor (Keseluruhan / Cepat / Mudah)</th><th>Sesuai</th><th>Saran &amp; Masukan</th></tr></thead><tbody>' +
+            fb.map(function (r) {
+              return "<tr>" +
+                "<td>" + escapeHtml(r.timestamp) + "</td>" +
+                '<td class="mono"><strong>' + escapeHtml(r.ticketNumber) + "</strong></td>" +
+                "<td>" + escapeHtml(r.serviceType) + "</td>" +
+                '<td class="mono">' + r.scoreOverall + " / " + r.scoreSpeed + " / " + r.scoreEase + "</td>" +
+                "<td>" + escapeHtml(r.infoMatch) + "</td>" +
+                "<td>" + escapeHtml(r.suggestion || "-") + "</td>" +
+                "</tr>";
+            }).join("") +
+            "</tbody></table></div>";
+        }
+
+        return (
+          '<div class="stack-md">' +
+          '<div class="kpi-grid">' +
+          '<div class="kpi-tile"><div class="kpi-tile__val">' + Number(sum.count || 0) + '</div><div class="kpi-tile__label">Jumlah Responden</div></div>' +
+          '<div class="kpi-tile"><div class="kpi-tile__val">' + fmt(sum.avgScore) + '</div><div class="kpi-tile__label">Rata-Rata Keseluruhan</div></div>' +
+          '<div class="kpi-tile"><div class="kpi-tile__val">' + fmt(sum.avgSpeed) + " / " + fmt(sum.avgEase) + '</div><div class="kpi-tile__label">Kecepatan / Kemudahan</div></div>' +
+          '<div class="kpi-tile"><div class="kpi-tile__val">' + matchTxt + '</div><div class="kpi-tile__label">Informasi Sesuai Penuh (Ya)</div></div>' +
+          "</div>" +
+          '<section class="card stack-sm">' +
+          '<div class="ticket-item__top">' +
+          '<h2 style="margin:0">Daftar Penilaian &amp; Saran Pemohon (Audit ZI)</h2>' +
+          '<button type="button" class="btn btn--primary btn--sm" data-action="export-feedback-csv"' + (fb.length === 0 ? " disabled" : "") + ">Unduh CSV Rekap ZI</button>" +
+          "</div>" +
+          tableHtml +
+          "</section>" +
+          "</div>"
+        );
+      }
+
+      function renderCmsTab() {
+        var d = state.data || {};
+        var folders = d.publicFolders || {};
+        var folderOpts = Object.keys(folders).map(function (k) {
+          return '<option value="' + escapeHtml(k) + '">' + escapeHtml(folders[k]) + "</option>";
+        }).join("");
+
+        var settings = d.settings || [];
+        var settingsRowsHtml = settings.map(function (s, idx) {
+          var isLong = s.key === "profil_ringkas" || s.key === "maklumat_pelayanan" || s.key === "biaya_layanan";
+          var valInput = isLong
+            ? '<textarea class="textarea" data-setting-val="' + idx + '">' + escapeHtml(s.value) + "</textarea>"
+            : '<input class="input" type="text" data-setting-val="' + idx + '" value="' + escapeHtml(s.value) + '">';
+          var thumb = s.imagePreviewUrl
+            ? '<img class="thumb-preview" src="' + escapeHtml(s.imagePreviewUrl) + '" alt="Pratinjau ' + escapeHtml(s.key) + '" width="64" height="44" referrerpolicy="no-referrer">'
+            : "";
+          return (
+            "<tr>" +
+            '<td><strong class="mono">' + escapeHtml(s.key) + '</strong><p class="field__hint">' + escapeHtml(s.description) + "</p></td>" +
+            "<td>" + valInput + "</td>" +
+            '<td><div class="stack-xs"><input class="input" type="url" data-setting-img="' + idx + '" value="' + escapeHtml(s.imageLink) + '" placeholder="Opsional: link file gambar Drive">' + thumb + "</div></td>" +
+            "</tr>"
+          );
+        }).join("");
+
+        var officials = d.officials || [];
+        var officialsHtml = officials.map(function (o) {
+          return (
+            "<tr>" +
+            '<td class="mono">' + o.order + "</td>" +
+            "<td><strong>" + escapeHtml(o.role) + "</strong><br>" + escapeHtml(o.name) + "</td>" +
+            "<td>" + escapeHtml(o.duty || "-") + "</td>" +
+            '<td>' + (o.photoPreviewUrl ? '<img class="thumb-preview" src="' + escapeHtml(o.photoPreviewUrl) + '" alt="Foto ' + escapeHtml(o.name) + '" width="64" height="44" referrerpolicy="no-referrer">' : "-") + "</td>" +
+            '<td><span class="badge ' + (o.active ? "badge--success" : "badge--warn") + '">' + (o.active ? "Aktif" : "Nonaktif") + "</span></td>" +
+            '<td><button type="button" class="btn btn--secondary btn--sm" data-edit-official="' + o.rowNumber + '">Edit</button></td>' +
+            "</tr>"
+          );
+        }).join("");
+
+        var news = d.news || [];
+        var newsHtml = news.length === 0
+          ? '<tr><td colspan="5" style="color:var(--text-muted)">Belum ada berita khusus di tab Berita_Portal (Beranda otomatis menampilkan 6 berita dari bdkbandung.kemenag.go.id).</td></tr>'
+          : news.map(function (n) {
+              return "<tr>" +
+                "<td>" + escapeHtml(n.date) + "</td>" +
+                "<td>" + escapeHtml(n.category) + "</td>" +
+                '<td><a href="' + escapeHtml(safeUrl(n.link) || "#") + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(n.title) + "</a></td>" +
+                '<td><span class="badge ' + (n.active ? "badge--success" : "badge--warn") + '">' + (n.active ? "Aktif" : "Nonaktif") + "</span></td>" +
+                '<td><button type="button" class="btn btn--secondary btn--sm" data-edit-berita="' + n.rowNumber + '">Edit</button></td>' +
+                "</tr>";
+            }).join("");
+
+        var uploadResultHtml = "";
+        if (state.lastUploadedAsset) {
+          var up = state.lastUploadedAsset;
+          uploadResultHtml =
+            '<div class="banner banner--success" style="margin-top:12px;margin-bottom:0">' +
+            "Berhasil diunggah: <strong>" + escapeHtml(up.fileName) + "</strong>. " +
+            'Link Drive: <code class="mono">' + escapeHtml(up.viewUrl) + "</code>" +
+            "</div>";
+        }
+
+        return (
+          '<div class="stack-lg">' +
+          '<div class="form-grid-2">' +
+          '<section class="card stack-sm">' +
+          '<h2 style="margin:0">1. Unggah Dokumen PDF Publik (Folder 01-07)</h2>' +
+          '<p class="field__hint">Dokumen PDF langsung masuk ke Google Drive Publik dan otomatis muncul sebagai Embed PDF di portal.</p>' +
+          '<form id="form-upload-public-pdf" class="stack-sm">' +
+          '<div class="field"><label class="field__label" for="up-pdf-folder">Pilih Folder Tujuan</label><select id="up-pdf-folder" name="targetKey" class="select">' + folderOpts + "</select></div>" +
+          '<div class="field"><label class="field__label" for="up-pdf-file">Pilih File PDF (maks. 15 MB)</label><input id="up-pdf-file" name="file" type="file" accept=".pdf,application/pdf" class="input" required></div>' +
+          '<div><button type="submit" class="btn btn--primary"' + (state.uploadingAsset ? " disabled" : "") + ">" + (state.uploadingAsset ? "Mengunggah..." : "Unggah PDF ke Drive Publik") + "</button></div>" +
+          "</form>" +
+          "</section>" +
+          '<section class="card stack-sm">' +
+          '<h2 style="margin:0">2. Unggah Foto Aset Portal (00_Aset_Gambar_Portal)</h2>' +
+          '<p class="field__hint">Unggah foto Hero, foto Kepala BDK, Logo, atau foto Pejabat (JPG/PNG/WEBP, maks. 5 MB).</p>' +
+          '<form id="form-upload-asset-img" class="stack-sm">' +
+          '<div class="field"><label class="field__label" for="up-img-setting">Pasang Otomatis ke Pengaturan (Opsional)</label><select id="up-img-setting" name="settingKey" class="select"><option value="hero_bg_image">Foto Latar Hero Beranda (hero_bg_image)</option><option value="nama_kepala_bdk">Foto Kepala BDK (nama_kepala_bdk)</option><option value="logo_instansi">Logo Instansi (logo_instansi)</option><option value="">Hanya Unggah ke Folder Aset (untuk Foto Pejabat / Berita)</option></select></div>' +
+          '<div class="field"><label class="field__label" for="up-img-file">Pilih File Gambar</label><input id="up-img-file" name="file" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="input" required></div>' +
+          '<div><button type="submit" class="btn btn--primary"' + (state.uploadingAsset ? " disabled" : "") + ">" + (state.uploadingAsset ? "Mengunggah..." : "Unggah Gambar") + "</button></div>" +
+          "</form>" +
+          uploadResultHtml +
+          "</section>" +
+          "</div>" +
+
+          '<section class="card stack-sm">' +
+          '<div class="ticket-item__top">' +
+          '<div><h2 style="margin:0">3. Pengaturan Portal (Pengaturan_Portal)</h2><p class="field__hint">Ubah nama pimpinan, LHKPN, kontak, maklumat, atau daftar email admin (<code>admin_emails</code>) tanpa sentuh kode.</p></div>' +
+          '<button type="button" class="btn btn--secondary btn--sm" data-action="refresh-public-cache">Segarkan Cache Portal Publik</button>' +
+          "</div>" +
+          '<form id="form-save-settings" class="stack-sm">' +
+          '<div class="table-wrap"><table><thead><tr><th>Kunci Pengaturan</th><th>Nilai Teks</th><th>Link Gambar Google Drive</th></tr></thead><tbody>' + settingsRowsHtml + "</tbody></table></div>" +
+          '<div><button type="submit" class="btn btn--primary"' + (state.submittingCms ? " disabled" : "") + ">" + (state.submittingCms ? "Menyimpan..." : "Simpan Semua Pengaturan") + "</button></div>" +
+          "</form>" +
+          "</section>" +
+
+          '<section class="card stack-md">' +
+          '<h2 style="margin:0">4. Struktur Pejabat PPID (Pejabat_PPID)</h2>' +
+          '<div class="table-wrap"><table><thead><tr><th>Urutan</th><th>Jabatan &amp; Nama</th><th>Peran / Tugas</th><th>Foto</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' + officialsHtml + "</tbody></table></div>" +
+          '<form id="form-save-official" class="card card--soft stack-sm">' +
+          '<h3 id="official-form-title" style="margin:0">Tambah / Perbarui Pejabat PPID</h3>' +
+          '<input type="hidden" id="off-row" name="rowNumber" value="0">' +
+          '<div class="form-grid-2">' +
+          '<div class="field"><label class="field__label" for="off-order">Urutan Tampil</label><input id="off-order" name="order" type="number" min="1" class="input" value="' + (officials.length + 1) + '"></div>' +
+          '<div class="field"><label class="field__label" for="off-role">Jabatan PPID</label><input id="off-role" name="role" type="text" class="input" required placeholder="Contoh: PPID Pelaksana"></div>' +
+          '<div class="field"><label class="field__label" for="off-name">Nama Pejabat</label><input id="off-name" name="name" type="text" class="input" required></div>' +
+          '<div class="field"><label class="field__label" for="off-photo">Link Foto Google Drive (Opsional)</label><input id="off-photo" name="photoLink" type="url" class="input" placeholder="https://drive.google.com/file/d/.../view"></div>' +
+          "</div>" +
+          '<div class="field"><label class="field__label" for="off-duty">Peran &amp; Tugas</label><input id="off-duty" name="duty" type="text" class="input"></div>' +
+          '<label class="checkbox-row"><input id="off-active" name="active" type="checkbox" checked><span>Tampilkan pejabat ini di halaman Profil</span></label>' +
+          '<div class="action-row"><button type="submit" class="btn btn--primary">Simpan Pejabat</button><button type="button" class="btn btn--secondary" data-action="reset-official-form">Reset Form</button></div>' +
+          "</form>" +
+          "</section>" +
+
+          '<section class="card stack-md">' +
+          '<h2 style="margin:0">5. Berita Khusus PPID (Berita_Portal)</h2>' +
+          '<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Kategori</th><th>Judul</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' + newsHtml + "</tbody></table></div>" +
+          '<form id="form-save-berita" class="card card--soft stack-sm">' +
+          '<h3 id="berita-form-title" style="margin:0">Tambah / Perbarui Berita Khusus PPID</h3>' +
+          '<input type="hidden" id="ber-row" name="rowNumber" value="0">' +
+          '<div class="form-grid-2">' +
+          '<div class="field"><label class="field__label" for="ber-date">Tanggal Tampil</label><input id="ber-date" name="date" type="text" class="input" placeholder="Contoh: 30 Des 2026"></div>' +
+          '<div class="field"><label class="field__label" for="ber-cat">Kategori</label><input id="ber-cat" name="category" type="text" class="input" value="Berita"></div>' +
+          '<div class="field"><label class="field__label" for="ber-title">Judul Berita</label><input id="ber-title" name="title" type="text" class="input" required></div>' +
+          '<div class="field"><label class="field__label" for="ber-link">URL Artikel Berita (https://...)</label><input id="ber-link" name="link" type="url" class="input" required placeholder="https://bdkbandung.kemenag.go.id/berita/..."></div>' +
+          "</div>" +
+          '<div class="field"><label class="field__label" for="ber-img">Link Gambar Thumbnail (Drive atau URL https://...)</label><input id="ber-img" name="imageLink" type="url" class="input"></div>' +
+          '<div class="field"><label class="field__label" for="ber-excerpt">Ringkasan Singkat</label><textarea id="ber-excerpt" name="excerpt" class="textarea"></textarea></div>' +
+          '<label class="checkbox-row"><input id="ber-active" name="active" type="checkbox" checked><span>Tampilkan berita ini di Beranda</span></label>' +
+          '<div class="action-row"><button type="submit" class="btn btn--primary">Simpan Berita</button><button type="button" class="btn btn--secondary" data-action="reset-berita-form">Reset Form</button></div>' +
+          "</form>" +
+          "</section>" +
+          "</div>"
+        );
+      }
+
+      function render() {
+        syncTabs();
+        syncHeaderChrome();
+        var root = document.getElementById("panel-root");
+        if (!root) return;
+        if (state.loading && !state.data) {
+          root.innerHTML = '<div class="card"><p style="margin:0;color:var(--text-muted)">Memuat data operasional PPID BDK Bandung...</p></div>';
+          return;
+        }
+        if (!state.data) {
+          root.innerHTML = '<div class="card"><p style="margin:0;color:var(--danger)">Data gagal dimuat. Klik tombol <strong>Segarkan Data</strong> di atas.</p></div>';
+          return;
+        }
+        if (state.activeTab === "keberatan") root.innerHTML = renderTicketWorkspace("keberatan");
+        else if (state.activeTab === "feedback") root.innerHTML = renderFeedbackTab();
+        else if (state.activeTab === "cms") root.innerHTML = renderCmsTab();
+        else root.innerHTML = renderTicketWorkspace("permohonan");
+      }
+
+      function loadBootstrap(showNotice) {
+        state.loading = true;
+        render();
+        runServer("getAdminBootstrap", undefined, function (res) {
+          state.loading = false;
+          if (!res || !res.ok) {
+            setBanner("error", (res && res.error) || "Gagal memuat data dashboard.");
+            render();
+            return;
+          }
+          state.data = res;
+          if (showNotice) setBanner("success", "Data dashboard berhasil disegarkan.");
+          render();
+        }, function (err) {
+          state.loading = false;
+          setBanner("error", err.message);
+          render();
+        });
+      }
+
+      function exportFeedbackCsv() {
+        var rows = (state.data && state.data.feedback) || [];
+        if (rows.length === 0) return;
+        var header = ["Timestamp", "Nomor_Tiket", "Jenis_Layanan", "Skor_Keseluruhan", "Skor_Kecepatan", "Skor_Kemudahan", "Informasi_Sesuai", "Saran_Masukan", "Status_Saat_Feedback"];
+        var lines = [header.map(csvCell).join(",")];
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          lines.push([
+            r.timestamp, r.ticketNumber, r.serviceType, r.scoreOverall, r.scoreSpeed,
+            r.scoreEase, r.infoMatch, r.suggestion, r.statusAtFeedback
+          ].map(csvCell).join(","));
+        }
+        var blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "rekap-feedback-ppid-bdk-bandung.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      document.getElementById("btn-reload-all").addEventListener("click", function () {
+        loadBootstrap(true);
+      });
+
+      var tablistEl = document.getElementById("admin-tablist");
+      tablistEl.addEventListener("click", function (e) {
+        var btn = e.target.closest('[role="tab"]');
+        if (!btn) return;
+        state.activeTab = btn.getAttribute("data-tab") || "permohonan";
+        render();
+      });
+      tablistEl.addEventListener("keydown", function (e) {
+        var cur = e.target.closest('[role="tab"]');
+        if (!cur) return;
+        var tabs = Array.prototype.slice.call(tablistEl.querySelectorAll('[role="tab"]'));
+        var idx = tabs.indexOf(cur);
+        var next = -1;
+        if (e.key === "ArrowRight") next = (idx + 1) % tabs.length;
+        else if (e.key === "ArrowLeft") next = (idx - 1 + tabs.length) % tabs.length;
+        else if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = tabs.length - 1;
+        if (next === -1) return;
+        e.preventDefault();
+        state.activeTab = tabs[next].getAttribute("data-tab") || "permohonan";
+        render();
+        tabs[next].focus();
+      });
+
+      var panelRoot = document.getElementById("panel-root");
+      panelRoot.addEventListener("click", function (e) {
+        var selectBtn = e.target.closest("[data-select-ticket]");
+        if (selectBtn) {
+          var tType = selectBtn.getAttribute("data-ticket-type");
+          var tNum = selectBtn.getAttribute("data-select-ticket");
+          if (tType === "keberatan") state.selectedKeberatan = tNum;
+          else state.selectedPermohonan = tNum;
+          render();
+          return;
+        }
+
+        var editOff = e.target.closest("[data-edit-official]");
+        if (editOff && state.data) {
+          var rowNum = Number(editOff.getAttribute("data-edit-official"));
+          var found = (state.data.officials || []).filter(function (o) { return o.rowNumber === rowNum; })[0];
+          if (found) {
+            document.getElementById("off-row").value = String(found.rowNumber);
+            document.getElementById("off-order").value = String(found.order);
+            document.getElementById("off-role").value = found.role;
+            document.getElementById("off-name").value = found.name;
+            document.getElementById("off-duty").value = found.duty;
+            document.getElementById("off-photo").value = found.photoLink;
+            document.getElementById("off-active").checked = !!found.active;
+            document.getElementById("official-form-title").textContent = "Edit Pejabat Baris #" + found.rowNumber;
+            document.getElementById("off-name").focus();
+          }
+          return;
+        }
+
+        var editBer = e.target.closest("[data-edit-berita]");
+        if (editBer && state.data) {
+          var bRow = Number(editBer.getAttribute("data-edit-berita"));
+          var foundB = (state.data.news || []).filter(function (n) { return n.rowNumber === bRow; })[0];
+          if (foundB) {
+            document.getElementById("ber-row").value = String(foundB.rowNumber);
+            document.getElementById("ber-date").value = foundB.date;
+            document.getElementById("ber-cat").value = foundB.category;
+            document.getElementById("ber-title").value = foundB.title;
+            document.getElementById("ber-link").value = foundB.link;
+            document.getElementById("ber-img").value = foundB.imageLink;
+            document.getElementById("ber-excerpt").value = foundB.excerpt;
+            document.getElementById("ber-active").checked = !!foundB.active;
+            document.getElementById("berita-form-title").textContent = "Edit Berita Baris #" + foundB.rowNumber;
+            document.getElementById("ber-title").focus();
+          }
+          return;
+        }
+
+        var actBtn = e.target.closest("[data-action]");
+        if (!actBtn) return;
+        var act = actBtn.getAttribute("data-action");
+        if (act === "export-feedback-csv") {
+          exportFeedbackCsv();
+        } else if (act === "refresh-public-cache") {
+          setBanner("info", "Menyegarkan cache portal publik...");
+          runServer("refreshPublicPortalCache", undefined, function (res) {
+            setBanner(res && res.refreshed ? "success" : "info", "Segarkan cache portal publik selesai (" + ((res && res.detail) || "OK") + ").");
+          }, function (err) {
+            setBanner("error", err.message);
+          });
+        } else if (act === "reset-official-form") {
+          document.getElementById("off-row").value = "0";
+          document.getElementById("form-save-official").reset();
+          document.getElementById("official-form-title").textContent = "Tambah / Perbarui Pejabat PPID";
+        } else if (act === "reset-berita-form") {
+          document.getElementById("ber-row").value = "0";
+          document.getElementById("form-save-berita").reset();
+          document.getElementById("berita-form-title").textContent = "Tambah / Perbarui Berita Khusus PPID";
+        }
+      });
+
+      panelRoot.addEventListener("input", function (e) {
+        var qType = e.target.getAttribute("data-filter-query");
+        if (qType) {
+          var pos = e.target.selectionStart;
+          if (qType === "keberatan") state.kebQuery = e.target.value;
+          else state.permQuery = e.target.value;
+          render();
+          var inp = document.getElementById("ticket-search");
+          if (inp) {
+            inp.focus();
+            if (typeof pos === "number") inp.setSelectionRange(pos, pos);
+          }
+        }
+      });
+
+      panelRoot.addEventListener("change", function (e) {
+        var sType = e.target.getAttribute("data-filter-status");
+        if (sType) {
+          if (sType === "keberatan") state.kebFilterStatus = e.target.value;
+          else state.permFilterStatus = e.target.value;
+          render();
+        }
+      });
+
+      panelRoot.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var form = e.target;
+
+        if (form.id === "form-ticket-response") {
+          var tType = form.getAttribute("data-ticket-type");
+          var tNum = form.getAttribute("data-ticket-number");
+          var fileInput = document.getElementById("resp-pdf-file");
+          var file = fileInput && fileInput.files && fileInput.files[0];
+          if (file && file.size > 15 * 1024 * 1024) {
+            setBanner("error", "Ukuran PDF jawaban melebihi batas maksimal 15 MB. Kompres PDF terlebih dahulu.");
+            return;
+          }
+
+          var payload = {
+            type: tType,
+            ticketNumber: tNum,
+            status: document.getElementById("resp-status").value,
+            statusNote: document.getElementById("resp-note").value,
+            answerLink: document.getElementById("resp-answer-link").value,
+            sendEmail: document.getElementById("resp-send-email").checked
+          };
+
+          state.submittingTicket = true;
+          render();
+
+          var filePromise = file
+            ? readFileAsBase64(file).then(function (b64) { return { name: file.name, mimeType: file.type || "application/pdf", base64: b64 }; })
+            : Promise.resolve(null);
+
+          filePromise.then(function (pdfUpload) {
+            if (pdfUpload) payload.pdfUpload = pdfUpload;
+            runServer("updateTicketResponse", payload, function (res) {
+              state.submittingTicket = false;
+              if (!res || !res.ok) {
+                setBanner("error", (res && res.error) || "Gagal memperbarui tiket.");
+                render();
+                return;
+              }
+              var msg = "Tiket " + res.ticketNumber + " diperbarui ke " + res.status + ".";
+              if (res.notifText) msg += " Status email: " + res.notifText;
+              setBanner(res.emailSent || !payload.sendEmail ? "success" : "error", msg);
+              loadBootstrap(false);
+            }, function (err) {
+              state.submittingTicket = false;
+              setBanner("error", err.message);
+              render();
+            });
+          }).catch(function (readErr) {
+            state.submittingTicket = false;
+            setBanner("error", readErr.message);
+            render();
+          });
+          return;
+        }
+
+        if (form.id === "form-upload-public-pdf" || form.id === "form-upload-asset-img") {
+          var isImg = form.id === "form-upload-asset-img";
+          var fInput = document.getElementById(isImg ? "up-img-file" : "up-pdf-file");
+          var upFile = fInput && fInput.files && fInput.files[0];
+          if (!upFile) {
+            setBanner("error", "Pilih berkas yang akan diunggah terlebih dahulu.");
+            return;
+          }
+          var maxBytes = isImg ? (5 * 1024 * 1024) : (15 * 1024 * 1024);
+          if (upFile.size > maxBytes) {
+            setBanner("error", "Ukuran file melebihi batas maksimal (" + (isImg ? "5 MB" : "15 MB") + ").");
+            return;
+          }
+          state.uploadingAsset = true;
+          render();
+          readFileAsBase64(upFile).then(function (b64) {
+            var req = {
+              targetKey: isImg ? "assets" : document.getElementById("up-pdf-folder").value,
+              settingKey: isImg ? document.getElementById("up-img-setting").value : "",
+              name: upFile.name,
+              mimeType: upFile.type,
+              base64: b64
+            };
+            runServer("uploadDriveAsset", req, function (res) {
+              state.uploadingAsset = false;
+              if (!res || !res.ok) {
+                setBanner("error", (res && res.error) || "Gagal mengunggah berkas.");
+                render();
+                return;
+              }
+              state.lastUploadedAsset = res;
+              setBanner("success", "Berkas " + res.fileName + " berhasil diunggah ke Google Drive Publik.");
+              loadBootstrap(false);
+            }, function (err) {
+              state.uploadingAsset = false;
+              setBanner("error", err.message);
+              render();
+            });
+          }).catch(function (err) {
+            state.uploadingAsset = false;
+            setBanner("error", err.message);
+            render();
+          });
+          return;
+        }
+
+        if (form.id === "form-save-settings") {
+          var settings = (state.data && state.data.settings) || [];
+          var updates = [];
+          for (var i = 0; i < settings.length; i++) {
+            var vEl = form.querySelector('[data-setting-val="' + i + '"]');
+            var iEl = form.querySelector('[data-setting-img="' + i + '"]');
+            updates.push({
+              key: settings[i].key,
+              value: vEl ? vEl.value : settings[i].value,
+              imageLink: iEl ? iEl.value : settings[i].imageLink,
+              description: settings[i].description
+            });
+          }
+          state.submittingCms = true;
+          render();
+          runServer("savePortalSettings", updates, function (res) {
+            state.submittingCms = false;
+            if (!res || !res.ok) {
+              setBanner("error", (res && res.error) || "Gagal menyimpan pengaturan.");
+              render();
+              return;
+            }
+            setBanner("success", "Pengaturan portal (" + res.updatedCount + " baris) berhasil disimpan.");
+            loadBootstrap(false);
+          }, function (err) {
+            state.submittingCms = false;
+            setBanner("error", err.message);
+            render();
+          });
+          return;
+        }
+
+        if (form.id === "form-save-official") {
+          var offPayload = {
+            rowNumber: Number(document.getElementById("off-row").value || 0),
+            order: Number(document.getElementById("off-order").value || 1),
+            role: document.getElementById("off-role").value,
+            name: document.getElementById("off-name").value,
+            duty: document.getElementById("off-duty").value,
+            photoLink: document.getElementById("off-photo").value,
+            active: document.getElementById("off-active").checked
+          };
+          runServer("saveOfficialRecord", offPayload, function (res) {
+            if (!res || !res.ok) {
+              setBanner("error", (res && res.error) || "Gagal menyimpan pejabat.");
+              return;
+            }
+            setBanner("success", "Data pejabat PPID berhasil disimpan.");
+            loadBootstrap(false);
+          }, function (err) {
+            setBanner("error", err.message);
+          });
+          return;
+        }
+
+        if (form.id === "form-save-berita") {
+          var berPayload = {
+            rowNumber: Number(document.getElementById("ber-row").value || 0),
+            date: document.getElementById("ber-date").value,
+            category: document.getElementById("ber-cat").value,
+            title: document.getElementById("ber-title").value,
+            link: document.getElementById("ber-link").value,
+            imageLink: document.getElementById("ber-img").value,
+            excerpt: document.getElementById("ber-excerpt").value,
+            active: document.getElementById("ber-active").checked
+          };
+          runServer("saveBeritaRecord", berPayload, function (res) {
+            if (!res || !res.ok) {
+              setBanner("error", (res && res.error) || "Gagal menyimpan berita.");
+              return;
+            }
+            setBanner("success", "Data berita portal berhasil disimpan.");
+            loadBootstrap(false);
+          }, function (err) {
+            setBanner("error", err.message);
+          });
+        }
+      });
+
+      loadBootstrap(false);
+    })();
+  </script>
+</body>
+</html>
