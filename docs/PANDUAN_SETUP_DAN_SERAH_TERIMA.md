@@ -137,3 +137,27 @@ git push origin main
 
 ### 4. Migrasi ke Server BDK Sendiri (Opsional di Masa Depan)
 Seluruh isi folder `frontend/` adalah HTML/CSS/JS statis murni tanpa proses build maupun runtime server. Cukup unggah isi `frontend/` ke direktori web server (`public_html` cPanel / Nginx / Apache) dan portal langsung berjalan penuh.
+
+---
+
+## Bagian E: Setup & Transfer Dashboard Pelaksana PPID (`gas-admin/`)
+
+Dashboard Pelaksana PPID ditempatkan pada project Apps Script terpisah agar endpoint publik (`gas/Code.gs`) tetap minimal dan bebas dari fungsi administratif:
+
+- **Nama Project Apps Script:** `PPID_BDK_Bandung_Admin` (berada di folder Restricted `PPID_BDK_Bandung_Internal_Tim`)
+- **Script ID:** `1-0y-JmmSFGdhRaoKLSR3KgAJ9hrVFcJzBX0O3c5HLHyjdWsRedDsFE10`
+- **File Sumber di Repo:** `gas-admin/appsscript.json`, `gas-admin/Code.gs`, `gas-admin/Admin.html`
+- **Deployment Aktif (v1.0):**
+  - **URL Web App (`/exec`):** `https://script.google.com/macros/s/AKfycbwYqsiXxESocUbBRw3SDMwgcphdn-PFrYcJDe2aNx24xou1yRawY7vT-oHGs5-U5Yc9/exec`
+  - **Execute as:** `Me (bdkbdg82@gmail.com)` (`USER_DEPLOYING`)
+  - **Who has access:** `Only myself` (`MYSELF`, bukan `Anyone`)
+
+### 1. Catatan Akses Multi-Login Google Chrome
+Karena `Who has access` disetel `Only myself`, akun pemilik (`bdkbdg82@gmail.com`) wajib menjadi akun tunggal atau akun pertama (`/u/0/`) di Profil Chrome / jendela Incognito saat membuka URL Dashboard (menghindari bug multi-login Google Apps Script yang mengembalikan 404 pada `/u/1/`).
+
+### 2. Menambah Akun PPID Resmi di Masa Depan
+1. **Opsi 1 (Transfer penuh ke 1 akun resmi PPID, paling ketat):** pindahkan kepemilikan `PPID_BDK_Bandung_Admin` ke akun resmi PPID, perbarui `ADMIN_CONFIG.OWNER_EMAIL` di `gas-admin/Code.gs`, jalankan ulang otorisasi OAuth, dan deploy ulang tetap dengan `Only myself`.
+2. **Opsi 2 (Mendukung beberapa akun petugas PPID sekaligus):**
+   - Tambahkan daftar alamat email petugas (dipisah koma) pada tab `Pengaturan_Portal` kunci **`admin_emails`**.
+   - Pada `gas-admin/appsscript.json` dan dialog Deploy Web App, ubah `Who has access` menjadi **Anyone with a Google account** (`ANYONE`), sedangkan `assertAdminAuthorized_()` di `gas-admin/Code.gs` tetap memblokir setiap email di luar daftar `admin_emails` dengan halaman `403 Akses Dibatasi`.
+   - *(Catatan: pada akun Gmail konsumen non-Workspace, pastikan `Execute as` tetap diuji agar `Session.getActiveUser().getEmail()` terbaca untuk akun yang berwenang.)*

@@ -9,6 +9,7 @@ Panduan operasional ini ditujukan bagi **Masyarakat / Pemohon Informasi** dan **
 | Kebutuhan | Akses | Tautan Resmi |
 | --- | --- | --- |
 | **Portal Publik PPID** | Publik | https://bdkbandung.github.io/ppid-bdkbandung/ |
+| **Dashboard Pelaksana PPID (Admin 4 Tab)** | **KHUSUS PETUGAS (`bdkbdg82@gmail.com` / `Only myself`)** | https://script.google.com/macros/s/AKfycbwYqsiXxESocUbBRw3SDMwgcphdn-PFrYcJDe2aNx24xou1yRawY7vT-oHGs5-U5Yc9/exec |
 | **Google Drive Publik** (`00` Aset + `01`-`07` PDF) | Publik (Viewer) / Petugas (Editor) | https://drive.google.com/drive/folders/1mLTDwXVIa3gDhPjGKCczi71t3_MOZ0Xn |
 | **Folder Aset Gambar Portal** (`00_Aset_Gambar_Portal`) | Publik (Viewer) / Petugas (Editor) | https://drive.google.com/drive/folders/111vEn4_dBUtEk00oTYTFtw0OYQfERhTs |
 | **Google Drive Internal Rahasia** (`PPID_BDK_Bandung_Internal_Tim`) | **KHUSUS PETUGAS (Restricted)** | https://drive.google.com/drive/folders/1ffIXYY0OVyj2luf0-XbzVOb5s1sRKme9 |
@@ -179,10 +180,32 @@ Gunakan tab **`Permohonan`** (tiket `PPID-...`) atau tab **`Keberatan`** (tiket 
 
 ---
 
-## 5. Rencana Pengembangan Tahap Berikutnya (Roadmap)
+## 5. Panduan Dashboard Pelaksana PPID (Web App Khusus Petugas)
 
-Untuk memudahkan operasional petugas tanpa membuka Google Sheets secara langsung, tahap berikutnya yang telah disepakati adalah membangun **Dashboard Pelaksana PPID (`gas-admin/`)** sebagai project Google Apps Script terpisah dengan proteksi akses non-`Anyone` (khusus `bdkbdg82@gmail.com` dan daftar email admin PPID resmi) yang mencakup **4 tab**:
-1. **Tab Permohonan Informasi** (tindak lanjut status + unggah PDF jawaban langsung ke `Jawaban_Permohonan_Private` & kirim email otomatis).
-2. **Tab Pengajuan Keberatan** (tindak lanjut Atasan PPID + unggah tanggapan PDF & kirim email otomatis).
-3. **Tab Feedback Pemohon** (pantau skor kepuasan & saran masukan untuk Audit ZI).
-4. **Tab Pengaturan Portal & Pejabat** (kelola foto Hero, nama/foto pejabat, LHKPN, kontak, dan berita langsung dari antarmuka web).
+Selain mengelola data melalui Google Sheets, Tim Pelaksana PPID kini memiliki **Dashboard Pelaksana PPID** berbentuk Web App terpisah (`PPID_BDK_Bandung_Admin`) dengan akses tertutup **khusus akun `bdkbdg82@gmail.com`** (bukan publik).
+
+- **Tautan Bookmark Dashboard:** https://script.google.com/macros/s/AKfycbwYqsiXxESocUbBRw3SDMwgcphdn-PFrYcJDe2aNx24xou1yRawY7vT-oHGs5-U5Yc9/exec
+
+### Catatan Penting Saat Membuka (Multi-Login Chrome)
+Google Apps Script memiliki keterbatasan pada browser yang login ke beberapa akun Google sekaligus (*multi-login*): jika `bdkbdg82@gmail.com` bukan akun pertama (`/u/0/`) di jendela Chrome tersebut, Google dapat menampilkan pesan *Halaman Tidak Ditemukan (404)*.
+- **Solusi terbaik:** Buat **Profil Chrome khusus BDK Bandung** (atau buka jendela **Incognito**) lalu login **hanya** menggunakan akun **`bdkbdg82@gmail.com`**, kemudian buka tautan bookmark Dashboard di atas.
+
+### Cara Menggunakan 4 Tab Dashboard Pelaksana
+1. **Tab 1: Permohonan Informasi**
+   - Filter tiket berdasarkan status atau cari berdasarkan Nomor Tiket / Nama / Email.
+   - Klik salah satu tiket untuk melihat rincian pemohon serta tombol **Buka Folder Lampiran Pemohon (Drive Private)** untuk memeriksa KTP/berkas persyaratan.
+   - Pilih **Ubah Status Layanan**, isi **Catatan Petugas**, lalu pilih salah satu:
+     - **Unggah File PDF Jawaban (maks. 15 MB):** file otomatis disimpan ke folder Restricted `Jawaban_Permohonan_Private` dengan nama `<NOMOR_TIKET>_<nama>.pdf`, tautannya dicatat ke Google Sheets, dan langsung dilampirkan ke email pemohon.
+     - **Atau Tempel Link File PDF Jawaban / Tautan Resmi** jika file sudah ada di Drive.
+   - Biarkan centang **Kirim email pembaruan status** aktif, lalu klik **Simpan & Kirim Tindak Lanjut**. Cache portal publik ikut disegarkan otomatis.
+2. **Tab 2: Pengajuan Keberatan**
+   - Alur kerja identik untuk tiket keberatan (`KEB-...`) yang ditindaklanjuti Atasan PPID, dengan penyimpanan ke kolom `Link_Tanggapan_Resmi`.
+3. **Tab 3: Feedback & Rekap ZI**
+   - Memantau 4 indikator nyata (Jumlah Responden, Rata-Rata Keseluruhan, Kecepatan/Kemudahan, Persentase Informasi Sesuai Penuh) serta tabel saran pemohon.
+   - Klik **Unduh CSV Rekap ZI** untuk mengunduh file `rekap-feedback-ppid-bdk-bandung.csv` (aman dibuka di Excel) sebagai bahan laporan Zona Integritas.
+4. **Tab 4: Pengaturan Portal & Media**
+   - **Unggah Dokumen PDF Publik (`01`-`07`):** pilih folder tujuan (`01_Profil` s.d. `07_Laporan`), pilih file PDF (maks. 15 MB), klik unggah; dokumen langsung tampil sebagai Embed PDF di portal publik.
+   - **Unggah Foto Aset Portal (`00_Aset_Gambar_Portal`):** unggah foto JPG/PNG/WEBP (maks. 5 MB) dan pilih pemasangan otomatis ke `hero_bg_image`, `nama_kepala_bdk`, atau `logo_instansi`.
+   - **Pengaturan Portal (`Pengaturan_Portal`):** ubah teks pimpinan, LHKPN, kontak, maklumat, atau daftar email admin (`admin_emails`), lalu klik **Simpan Semua Pengaturan**.
+   - **Struktur Pejabat PPID (`Pejabat_PPID`) & Berita Khusus (`Berita_Portal`):** tambah, ubah, atau nonaktifkan baris langsung dari form web.
+   - **Segarkan Cache Portal Publik:** tombol cepat untuk memaksa portal publik memuat perubahan terbaru seketika.
