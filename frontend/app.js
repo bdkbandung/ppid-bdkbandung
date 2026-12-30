@@ -1738,17 +1738,20 @@
       var isHome = page === "beranda";
       headerEl.classList.toggle("site-header--home", isHome);
       if (!isHome) {
-        headerEl.classList.remove("site-header--over-hero");
+        headerEl.classList.remove("site-header--over-hero", "site-header--hero-scrolled");
         return;
       }
       var heroEl = document.querySelector(".nimbus-hero");
       if (!heroEl) {
         headerEl.classList.toggle("site-header--over-hero", (window.scrollY || 0) < 48);
+        headerEl.classList.remove("site-header--hero-scrolled");
         return;
       }
       var heroBottom = heroEl.getBoundingClientRect().bottom;
       var headerHeight = headerEl.offsetHeight || 68;
-      headerEl.classList.toggle("site-header--over-hero", heroBottom > headerHeight + 4);
+      var overHero = heroBottom > headerHeight + 4;
+      headerEl.classList.toggle("site-header--over-hero", overHero);
+      headerEl.classList.toggle("site-header--hero-scrolled", overHero && (window.scrollY || 0) > 24);
     }
 
     function stopHeroDither() {

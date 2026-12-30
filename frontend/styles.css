@@ -182,6 +182,11 @@ textarea:disabled {
   border-bottom-color: transparent;
 }
 
+.site-header--over-hero.site-header--hero-scrolled {
+  background: rgba(11, 22, 38, 0.78);
+  border-bottom-color: rgba(255, 255, 255, 0.14);
+}
+
 .site-header__inner {
   display: flex;
   flex-wrap: wrap;

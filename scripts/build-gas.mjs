@@ -37,29 +37,29 @@ export function bundleForGas(frontendDir) {
 
   html = replaceRequired(
     html,
-    /<link\s+rel=["']stylesheet["']\s+href=["']\.\/styles\.css["']\s*\/?>/i,
+    /<link\s+rel=["']stylesheet["']\s+href=["']\.\/styles\.css(?:\?[^"']*)?["']\s*\/?>/i,
     () => `<style>\n${css}\n</style>`,
     "styles.css"
   );
 
   html = replaceRequired(
     html,
-    /<script\s+defer\s+src=["']\.\/config\.js["']\s*><\/script>/i,
+    /<script\s+defer\s+src=["']\.\/config\.js(?:\?[^"']*)?["']\s*><\/script>/i,
     () => `<script>\n${configJs}\n</script>`,
     "config.js"
   );
   html = replaceRequired(
     html,
-    /<script\s+defer\s+src=["']\.\/utils\.js["']\s*><\/script>/i,
+    /<script\s+defer\s+src=["']\.\/utils\.js(?:\?[^"']*)?["']\s*><\/script>/i,
     () => `<script>\n${utilsJs}\n</script>`,
     "utils.js"
   );
-  if (/<script\s+defer\s+src=["']\.\/admin\.js["']\s*><\/script>/i.test(html)) {
-    html = html.replace(/<script\s+defer\s+src=["']\.\/admin\.js["']\s*><\/script>/i, () => `<script>\n${adminJs}\n</script>`);
+  if (/<script\s+defer\s+src=["']\.\/admin\.js(?:\?[^"']*)?["']\s*><\/script>/i.test(html)) {
+    html = html.replace(/<script\s+defer\s+src=["']\.\/admin\.js(?:\?[^"']*)?["']\s*><\/script>/i, () => `<script>\n${adminJs}\n</script>`);
   }
   html = replaceRequired(
     html,
-    /<script\s+defer\s+src=["']\.\/app\.js["']\s*><\/script>/i,
+    /<script\s+defer\s+src=["']\.\/app\.js(?:\?[^"']*)?["']\s*><\/script>/i,
     () => `<script>\n${appJs}\n</script>`,
     "app.js"
   );
