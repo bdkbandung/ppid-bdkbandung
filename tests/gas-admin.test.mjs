@@ -525,4 +525,6 @@ test("Frontend GitHub Pages #admin, Navbar Hero-to-White, Typing Effect, dan 6 E
   assert.ok(appJs.includes("initHeroTypingEffect") && appJs.includes("getBoundingClientRect().bottom"));
   assert.ok(appJs.includes("triggerTopProgress") && appJs.includes("data-copy-text") && appJs.includes("PPIDToast"));
   assert.ok(css.includes(".top-progress-bar") && css.includes(".page-enter") && css.includes(".toast__bar") && css.includes(".btn__spinner") && css.includes(".btn--copied"));
+  assert.ok(adminJs.includes('"#admin/" + nextTab'), "Klik tab dashboard harus memperbarui hash rute agar tidak tertimpa tab default");
+  assert.ok(css.includes(".form-input,") && css.includes(".page-header__meta"), "Form kontrol #admin dan badge header mobile wajib memiliki styling & flex-wrap");
 });

@@ -660,8 +660,13 @@
     appEl.addEventListener("click", function (e) {
       var tabBtn = e.target.closest("[data-admin-tab]");
       if (tabBtn) {
-        adminState.activeTab = tabBtn.getAttribute("data-admin-tab") || "permohonan";
-        rerenderFn();
+        var nextTab = tabBtn.getAttribute("data-admin-tab") || "permohonan";
+        adminState.activeTab = nextTab;
+        if (root.location && root.location.hash !== "#admin/" + nextTab) {
+          root.location.hash = "#admin/" + nextTab;
+        } else {
+          rerenderFn();
+        }
         return;
       }
 
